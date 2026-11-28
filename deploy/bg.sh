@@ -50,7 +50,7 @@ start() { # slot release
   done
   echo "slot $1 su 127.0.0.1:$(port "$1") release $2"
 }
-relsync() { rsync -a $1 --exclude node_modules --exclude .next --exclude .git --exclude deploy --exclude '*_pre-modification*' --exclude '*.bak' --include '.env.example' --exclude '.env*' --exclude '/x_*' --exclude 'client_secret*.json' --exclude /handoff.md --exclude /status.md --exclude /ARCHITECTURE.md --exclude /README.md --exclude /CLAUDE.md --exclude /AGENTS.md --exclude /docker-compose.yml --exclude /tests "$D/../" "$2"; }
+relsync() { rsync -a $1 --exclude node_modules --exclude .next --exclude .git --exclude deploy --exclude '*_pre-modification*' --exclude '*.bak' --include '.env.example' --exclude '.env*' --exclude '/x_*' --exclude 'client_secret*.json' --exclude /.claude --exclude /.impeccable --exclude /handoff.md --exclude /status.md --exclude /ARCHITECTURE.md --exclude /README.md --exclude /CLAUDE.md --exclude /AGENTS.md --exclude /docker-compose.yml --exclude /tests "$D/../" "$2"; }
 armed() { [ -s "$S/previous" ]; }   # file vuoto = disarmato (nessun file viene cancellato)
 case "${1:-status}" in
   build) # controlli PRIMA di creare qualsiasi directory (nessuna release parziale per un rifiuto); la release è utilizzabile solo con il marcatore .build-ok scritto alla fine
