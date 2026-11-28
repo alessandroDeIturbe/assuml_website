@@ -24,7 +24,7 @@ export default function RamificazioniPage() {
 
   return (
     <div className="min-h-screen"
-      style={{ background: 'linear-gradient(135deg,#bfdbfe 0%,#e0f2fe 25%,#fef9c3 60%,#fde68a 100%)', color: '#1e1b4b' }}>
+      style={{ background: '#FFFFFF', color: '#1e1b4b' }}>
 
       {/* ── HERO ─────────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-6 pt-28 pb-20 relative">

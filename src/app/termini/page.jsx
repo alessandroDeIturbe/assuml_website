@@ -10,7 +10,7 @@ const LI = 'mt-2 text-neutral-600 dark:text-neutral-300 leading-relaxed'
 export default function TerminiPage() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-20">
-      <h1 className="font-black text-5xl tracking-tight text-neutral-900 dark:text-white leading-none">
+      <h1 className="text-5xl tracking-tight text-neutral-900 dark:text-white leading-none">
         Termini e condizioni
       </h1>
       <p className="mt-4 text-sm font-mono text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p>

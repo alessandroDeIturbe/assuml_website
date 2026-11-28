@@ -74,23 +74,20 @@ export default function CisiamoPage() {
   }, [])
 
   return (
-    <div className="-mt-14 pt-14 min-h-screen transition-colors duration-300
-      bg-gradient-to-br from-purple-100 via-blue-100 to-emerald-100
-      dark:from-purple-950 dark:via-slate-950 dark:to-emerald-950
-      text-indigo-950 dark:text-white">
+    <div className="min-h-screen bg-white dark:bg-[#121212] text-neutral-900 dark:text-white">
 
       <div className="max-w-6xl mx-auto px-6">
 
         {/* ── Header ─────────────────────────────────────────────────── */}
-        <section className="py-20 relative border-b border-indigo-950/10 dark:border-white/[0.08]">
+        <section className="py-20 relative border-b border-neutral-900/10 dark:border-white/[0.08]">
 
           {isAdmin && (
             <Link href="/admin/projects/cisiamo"
               className="absolute top-6 right-0 flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono
-                border border-indigo-950/20 dark:border-white/20
-                text-indigo-950/75 dark:text-white/65
-                hover:text-indigo-950 dark:hover:text-white
-                hover:border-indigo-950/50 dark:hover:border-white/50
+                border border-neutral-900/20 dark:border-white/20
+                text-neutral-900/75 dark:text-white/65
+                hover:text-neutral-900 dark:hover:text-white
+                hover:border-neutral-900/50 dark:hover:border-white/50
                 transition">
               ✏ {t('common.edit')}
             </Link>
@@ -110,14 +107,12 @@ export default function CisiamoPage() {
 
           {/* "CiSIamo" solido · "Podcast" gradiente viola→smeraldo */}
           <h1 className="font-black leading-none tracking-tight text-slate-950 dark:text-white mb-6"
-            style={{ fontSize: 'clamp(3rem,9vw,6.5rem)' }}>
+            style={{ fontSize: 'clamp(3rem,9vw,6rem)' }}>
             {t('podcast.title1')}<br />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-teal-400 dark:from-purple-500 dark:to-teal-400">
-              {t('podcast.title2')}
-            </span>
+            {t('podcast.title2')}
           </h1>
 
-          <p className="text-base max-w-xl leading-relaxed mb-10 text-indigo-950/75 dark:text-white/75">
+          <p className="text-base max-w-xl leading-relaxed mb-10 text-neutral-900/75 dark:text-white/75">
             {g('subtitle')}
           </p>
 
@@ -136,19 +131,19 @@ export default function CisiamoPage() {
         </section>
 
         {/* ── Ultimi episodi (YouTube RSS) ───────────────────────────── */}
-        <section className="py-16 border-b border-indigo-950/10 dark:border-white/[0.08]">
-          <p className="text-xs font-mono uppercase tracking-widest mb-10 text-indigo-950/75 dark:text-white/75">
+        <section className="py-16 border-b border-neutral-900/10 dark:border-white/[0.08]">
+          <p className="text-xs font-mono uppercase tracking-widest mb-10 text-neutral-900/75 dark:text-white/75">
             {t('podcast.episodesLabel')}
           </p>
 
           {rssStatus === 'loading' && (
-            <p className="text-sm text-indigo-950/70 dark:text-white/65 font-mono">{t('common.loading')}</p>
+            <p className="text-sm text-neutral-900/70 dark:text-white/65 font-mono">{t('common.loading')}</p>
           )}
           {rssStatus === 'error' && (
-            <p className="text-sm text-indigo-950/70 dark:text-white/65 font-mono">
+            <p className="text-sm text-neutral-900/70 dark:text-white/65 font-mono">
               {t('podcast.episodesError')}
               {' '}<a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer"
-                className="underline underline-offset-4 hover:text-indigo-950 dark:hover:text-white transition">
+                className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white transition">
                 YouTube →
               </a>
             </p>
@@ -158,7 +153,7 @@ export default function CisiamoPage() {
               {episodes.map(ep => (
                 <a key={ep.videoId} href={ep.url} target="_blank" rel="noopener noreferrer"
                   className="group block overflow-hidden transition hover:opacity-90">
-                  <div className="relative aspect-video overflow-hidden bg-indigo-950/10 dark:bg-white/[0.06]">
+                  <div className="relative aspect-video overflow-hidden bg-neutral-900/10 dark:bg-white/[0.06]">
                     <img src={ep.thumb} alt={ep.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
                     {/* Play overlay */}
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-black/40">
@@ -168,8 +163,8 @@ export default function CisiamoPage() {
                     </div>
                   </div>
                   <div className="pt-3 pb-1">
-                    <p className="text-xs font-mono text-indigo-950/70 dark:text-white/65 mb-1">{ep.published}</p>
-                    <p className="text-sm font-semibold leading-snug line-clamp-2 text-indigo-950 dark:text-white">{ep.title}</p>
+                    <p className="text-xs font-mono text-neutral-900/70 dark:text-white/65 mb-1">{ep.published}</p>
+                    <p className="text-sm font-semibold leading-snug line-clamp-2 text-neutral-900 dark:text-white">{ep.title}</p>
                   </div>
                 </a>
               ))}
@@ -178,17 +173,17 @@ export default function CisiamoPage() {
         </section>
 
         {/* ── Chi siamo ──────────────────────────────────────────────── */}
-        <section className="py-16 border-b border-indigo-950/10 dark:border-white/[0.08]">
+        <section className="py-16 border-b border-neutral-900/10 dark:border-white/[0.08]">
           <div className="grid md:grid-cols-[1fr_2fr] gap-12">
             <div>
-              <p className="text-xs font-mono uppercase tracking-[0.3em] mb-3 text-indigo-950/75 dark:text-white/75">
+              <p className="text-xs font-mono uppercase tracking-[0.3em] mb-3 text-neutral-900/75 dark:text-white/75">
                 {t('podcast.projectLabel')}
               </p>
-              <h2 className="font-black text-3xl leading-tight text-indigo-950 dark:text-white">
+              <h2 className="font-black text-3xl leading-tight text-neutral-900 dark:text-white">
                 {t('podcast.whoTitle')}
               </h2>
             </div>
-            <div className="space-y-4 text-base leading-relaxed text-indigo-950/75 dark:text-white/75">
+            <div className="space-y-4 text-base leading-relaxed text-neutral-900/75 dark:text-white/75">
               <p>{g('whoPara1')}</p>
               <p>{g('whoPara2')}</p>
             </div>
@@ -197,18 +192,18 @@ export default function CisiamoPage() {
 
         {/* ── Festival partner ───────────────────────────────────────── */}
         <section className="py-16">
-          <p className="text-xs font-mono uppercase tracking-widest mb-10 text-indigo-950/75 dark:text-white/75">
+          <p className="text-xs font-mono uppercase tracking-widest mb-10 text-neutral-900/75 dark:text-white/75">
             {t('podcast.partnersLabel')}
           </p>
-          <div className="grid sm:grid-cols-2 gap-px bg-indigo-950/10 dark:bg-white/[0.08]">
+          <div className="grid sm:grid-cols-2 gap-px bg-neutral-900/10 dark:bg-white/[0.08]">
             {Array.isArray(partners) && partners.map(({ name, role, href }) => (
               <Link key={name} href={href}
                 className="p-8 block transition
                   bg-white/65 dark:bg-white/[0.04]
                   hover:bg-white/80 dark:hover:bg-white/[0.07]">
                 <span className="inline-block w-1.5 h-1.5 rounded-full mb-4 bg-amber-500" />
-                <p className="font-semibold text-base text-indigo-950 dark:text-white">{name}</p>
-                <p className="text-xs font-mono mt-1 text-indigo-950/75 dark:text-white/75">{role}</p>
+                <p className="font-semibold text-base text-neutral-900 dark:text-white">{name}</p>
+                <p className="text-xs font-mono mt-1 text-neutral-900/75 dark:text-white/75">{role}</p>
               </Link>
             ))}
           </div>

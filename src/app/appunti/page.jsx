@@ -39,9 +39,8 @@ export default async function AppuntiPage() {
   return (
     <div className="max-w-6xl mx-auto px-6">
       <section className="py-20 border-b border-neutral-200 dark:border-neutral-700">
-        <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D4D] mb-6" />
         <div className="flex items-end justify-between gap-8 flex-wrap">
-          <h1 className="font-black text-5xl sm:text-6xl md:text-7xl break-words tracking-tight text-neutral-900 dark:text-white leading-none">
+          <h1 className="text-5xl sm:text-6xl md:text-7xl break-words tracking-tight text-neutral-900 dark:text-white leading-none">
             Appunti<br />&amp; Dispense
           </h1>
           <Link

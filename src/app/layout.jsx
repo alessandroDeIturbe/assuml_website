@@ -3,6 +3,7 @@ import { Work_Sans, Archivo } from 'next/font/google'
 import Navbar      from '@/components/Navbar'
 import Footer      from '@/components/Footer'
 import ThemeProvider from '@/components/ThemeProvider'
+import ToneRoot      from '@/components/ToneRoot'
 
 // Work Sans per tutto il testo, Archivo (con asse di larghezza) per i titoli
 const sans    = Work_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
@@ -22,11 +23,13 @@ export default function RootLayout({ children }) {
           Vai al contenuto
         </a>
         <ThemeProvider>
-          <Navbar />
-          <main id="main" className="pt-14 min-h-screen">
-            {children}
-          </main>
-          <Footer />
+          <ToneRoot>
+            <Navbar />
+            <main id="main" className="pt-14 min-h-screen">
+              {children}
+            </main>
+            <Footer />
+          </ToneRoot>
         </ThemeProvider>
       </body>
     </html>

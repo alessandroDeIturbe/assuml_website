@@ -6,7 +6,7 @@ export default function ContattiPage() {
 
       {/* Header */}
       <section className="py-20 border-b border-neutral-200 dark:border-neutral-800">
-        <h1 className="font-black text-6xl tracking-tight text-neutral-900 dark:text-white leading-none">
+        <h1 className="text-[clamp(2.25rem,12vw,3.75rem)] tracking-tight text-neutral-900 dark:text-white leading-none">
           Contatti
         </h1>
         <p className="mt-6 text-neutral-600 dark:text-neutral-300 text-lg max-w-xl">
@@ -18,7 +18,6 @@ export default function ContattiPage() {
       <section className="py-20 grid md:grid-cols-3 gap-4">
 
         <div className="bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-800 p-10 space-y-3">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D4D]" />
           <h2 className="font-bold text-sm uppercase tracking-widest text-neutral-500 dark:text-neutral-400">Studenti</h2>
           <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
             Per domande su upload di materiali, acquisti, account o problemi tecnici.
@@ -29,7 +28,6 @@ export default function ContattiPage() {
         </div>
 
         <div className="bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-800 p-10 space-y-3">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#00CFCF]" />
           <h2 className="font-bold text-sm uppercase tracking-widest text-neutral-500 dark:text-neutral-400">Sponsor & Partner</h2>
           <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
             Per proposte di sponsorizzazione, partnership istituzionali e collaborazioni con festival.
@@ -40,7 +38,6 @@ export default function ContattiPage() {
         </div>
 
         <div className="bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-800 p-10 space-y-3">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#AAFF00]" />
           <h2 className="font-bold text-sm uppercase tracking-widest text-neutral-500 dark:text-neutral-400">Press & Media</h2>
           <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
             Per richieste di interviste, materiale stampa e comunicati ufficiali.

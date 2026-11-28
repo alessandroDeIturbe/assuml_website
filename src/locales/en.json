@@ -34,7 +34,13 @@
     "eventiTitle": "Events",
     "eventiDesc": "Concerts, meetings and the Ramificazioni festival: the association's calendar.",
     "eventiCta": "See the calendar →",
-    "noteCount": "notes available"
+    "noteCount": "notes available",
+    "associazioneDesc": "The association that represents the students of the Conservatorio della Svizzera Italiana.",
+    "associazioneCta": "Discover ASSUML →",
+    "ramificazioniDesc": "A festival of contemporary music, electroacoustics and sound arts, co-produced by ASSUML.",
+    "ramificazioniCta": "Go to the festival →",
+    "shopDesc": "Official ASSUML merchandise. Every purchase supports the association.",
+    "shopCta": "Go to the shop →"
   },
   "appunti": {
     "title": "Notes & Materials",

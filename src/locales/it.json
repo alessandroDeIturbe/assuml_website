@@ -34,7 +34,13 @@
     "eventiTitle": "Eventi",
     "eventiDesc": "Concerti, incontri e il festival Ramificazioni: il calendario dell'associazione.",
     "eventiCta": "Vedi il calendario →",
-    "noteCount": "dispense disponibili"
+    "noteCount": "dispense disponibili",
+    "associazioneDesc": "L'associazione che rappresenta gli studenti del Conservatorio della Svizzera Italiana.",
+    "associazioneCta": "Scopri ASSUML →",
+    "ramificazioniDesc": "Festival di musica contemporanea, elettroacustica e arti sonore, coprodotto da ASSUML.",
+    "ramificazioniCta": "Vai al festival →",
+    "shopDesc": "Gadget ufficiali ASSUML. Ogni acquisto contribuisce ai fondi dell'associazione.",
+    "shopCta": "Vai allo shop →"
   },
   "appunti": {
     "title": "Appunti & Dispense",

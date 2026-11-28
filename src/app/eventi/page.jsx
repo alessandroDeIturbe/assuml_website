@@ -20,8 +20,7 @@ export default async function EventiPage() {
     <div className="max-w-6xl mx-auto px-6">
 
       <section className="py-20 border-b border-neutral-200 dark:border-neutral-800">
-        <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D4D] mb-6" />
-        <h1 className="font-black text-6xl tracking-tight text-neutral-900 dark:text-white leading-none">
+        <h1 className="text-[clamp(2.25rem,12vw,3.75rem)] tracking-tight text-neutral-900 dark:text-white leading-none">
           Eventi <AdminEditLink href="/admin" title="Gestisci eventi" />
         </h1>
         <p className="mt-6 text-neutral-500 dark:text-neutral-400 text-base max-w-xl">

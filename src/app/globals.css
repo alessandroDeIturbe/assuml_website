@@ -10,6 +10,7 @@
     --color-muted:   #6B6B6B;
     --color-border:  #E0E0E0;
     --color-surface: #F5F5F5;
+    --tone:          #00CFCF;
   }
 
   html {
@@ -50,6 +51,16 @@
 
   p { text-wrap: pretty; }
 
+  /* Titolo di pagina su campo del tono della pagina (testo sempre nero) */
+  main h1:not([data-plain]) {
+    width: fit-content;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    padding: 0.06em 0.18em 0.1em;
+    background-color: var(--tone);
+    color: #0A0A0A !important;
+  }
+
   /* Selezione testo con colore brand */
   ::selection {
     background: #00CFCF;
@@ -65,6 +76,14 @@
 
 /* ── Utility custom ────────────────────────────────────────────────────── */
 @layer utilities {
+  /* Barra spettro: i 9 toni a gradini netti, nessun sfumato */
+  .spectrum-bar {
+    height: 6px;
+    background: linear-gradient(90deg,
+      #FF4D4D 0 11.11%, #DB8809 0 22.22%, #ADAD00 0 33.33%, #53C97C 0 44.44%, #00CFCF 0 55.55%,
+      #13DEC1 0 66.66%, #0CEFA7 0 77.77%, #61FA78 0 88.88%, #AAFF00 0 100%);
+  }
+
   /* Griglia editoriale asimmetrica */
   .grid-editorial {
     display: grid;

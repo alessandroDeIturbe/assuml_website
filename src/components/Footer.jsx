@@ -32,7 +32,8 @@ const COLS = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212]">
+    <footer className="bg-white dark:bg-[#121212]">
+      <div className="spectrum-bar" aria-hidden="true" />
       <div className="max-w-6xl mx-auto px-6 py-8 md:py-10">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 lg:gap-10">
 
@@ -58,7 +59,7 @@ export default function Footer() {
           {/* Link columns */}
           {COLS.map(col => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="text-xs font-mono uppercase tracking-widest text-neutral-600 dark:text-neutral-400 mb-3">{col.title}</h2>
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-white mb-3">{col.title}</h2>
               <ul>
                 {col.links.map(({ href, label }) => (
                   <li key={href}>

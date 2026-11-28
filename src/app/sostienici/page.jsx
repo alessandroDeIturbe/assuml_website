@@ -35,8 +35,7 @@ export default function SostienicPage() {
 
       {/* Header */}
       <section className="py-20 border-b border-neutral-200 dark:border-neutral-700">
-        <span aria-hidden="true" className="block h-1 w-10 bg-[#AAFF00] mb-6" />
-        <h1 className="font-black text-5xl sm:text-6xl md:text-7xl break-words tracking-tight text-neutral-900 dark:text-white leading-none">
+        <h1 className="text-5xl sm:text-6xl md:text-7xl break-words tracking-tight text-neutral-900 dark:text-white leading-none">
           Sostienici
         </h1>
         <p className="mt-6 text-neutral-600 dark:text-neutral-400 text-lg max-w-xl">

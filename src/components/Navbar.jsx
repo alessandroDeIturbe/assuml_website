@@ -140,7 +140,7 @@ export default function Navbar() {
             <li key={item.label} className="relative">
               {item.href ? (
                 <Link href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}
-                  className={`px-3 py-1.5 text-sm font-medium hover:text-neutral-900 dark:hover:text-white transition-colors duration-150 block ${isActive(item.href) ? 'text-neutral-900 dark:text-white underline underline-offset-8 decoration-2 decoration-[#FF4D4D]' : 'text-neutral-600 dark:text-neutral-400'}`}>
+                  className={`px-3 py-1.5 text-sm font-medium hover:text-neutral-900 dark:hover:text-white transition-colors duration-150 block ${isActive(item.href) ? 'text-neutral-900 dark:text-white underline underline-offset-8 decoration-4 decoration-[var(--tone)]' : 'text-neutral-600 dark:text-neutral-400'}`}>
                   {item.label}
                 </Link>
               ) : (
@@ -325,6 +325,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
+      <div className="spectrum-bar" aria-hidden="true" />
     </header>
   )
 }
