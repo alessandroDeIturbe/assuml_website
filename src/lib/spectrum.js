@@ -13,3 +13,10 @@ export function toneFor(pathname = '/') {
   const key = Object.keys(ROUTE_TONE).find(r => pathname === r || pathname.startsWith(r + '/'))
   return key === undefined ? SPECTRUM[4] : SPECTRUM[ROUTE_TONE[key]]
 }
+
+// Tono della pagina e tono vicino (per la sovrastampa a registro sfalsato)
+export function tonesFor(pathname = '/') {
+  const key = Object.keys(ROUTE_TONE).find(r => pathname === r || pathname.startsWith(r + '/'))
+  const i = key === undefined ? 4 : ROUTE_TONE[key]
+  return [SPECTRUM[i], SPECTRUM[i === SPECTRUM.length - 1 ? i - 1 : i + 1]]
+}

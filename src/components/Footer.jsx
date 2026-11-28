@@ -1,5 +1,6 @@
 import Link  from 'next/link'
 import Image from 'next/image'
+import StaffBand from '@/components/mixed/StaffBand'
 
 const COLS = [
   {
@@ -34,6 +35,9 @@ export default function Footer() {
   return (
     <footer className="bg-white dark:bg-[#121212]">
       <div className="spectrum-bar" aria-hidden="true" />
+      <div className="max-w-6xl mx-auto px-6 pt-8 text-neutral-900 dark:text-white">
+        <StaffBand className="w-full h-auto" />
+      </div>
       <div className="max-w-6xl mx-auto px-6 py-8 md:py-10">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 lg:gap-10">
 

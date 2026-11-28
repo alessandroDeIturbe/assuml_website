@@ -2,6 +2,8 @@
 import Link from 'next/link'
 import { useLang } from '@/contexts/LanguageContext'
 import { SPECTRUM } from '@/lib/spectrum'
+import StaffBand from '@/components/mixed/StaffBand'
+import HandMark from '@/components/mixed/HandMark'
 
 // Sei porte, ognuna nel tono della propria pagina (stessa mappa di lib/spectrum): lette in ordine
 // attraversano lo spettro del logo e due campi vicini non sono mai dello stesso colore.
@@ -21,7 +23,7 @@ function Doors({ items, tall, noteCount, t }) {
     <section aria-label="ASSUML" className="grid md:grid-cols-3 border-b-2 border-neutral-900 dark:border-white">
       {items.map(({ title, desc, cta, href, tone, count }, i) => (
         <Link key={href} href={href} style={{ background: SPECTRUM[tone] }}
-          className={`group flex flex-col justify-between gap-12 p-6 md:p-8 text-neutral-900 transition-shadow duration-150 hover:shadow-[inset_0_-10px_0_#0A0A0A] focus-visible:outline-neutral-900 focus-visible:outline-offset-[-8px] ${tall ? 'min-h-[18rem] md:min-h-[24rem]' : 'min-h-[14rem] md:min-h-[16rem]'} ${i < items.length - 1 ? 'border-b-2 md:border-b-0 md:border-r-2 border-neutral-900 dark:border-white' : ''}`}>
+          className={`mm-grain mm-halftone ${i % 2 ? 'mm-halftone-flip' : ''} group flex flex-col justify-between gap-12 p-6 md:p-8 text-neutral-900 transition-shadow duration-150 hover:shadow-[inset_0_-10px_0_#0A0A0A] focus-visible:outline-neutral-900 focus-visible:outline-offset-[-8px] ${tall ? 'min-h-[18rem] md:min-h-[24rem]' : 'min-h-[14rem] md:min-h-[16rem]'} ${i < items.length - 1 ? 'border-b-2 md:border-b-0 md:border-r-2 border-neutral-900 dark:border-white' : ''}`}>
           <div className="space-y-3">
             <h2 className={`${tall ? 'text-4xl md:text-5xl' : 'text-3xl md:text-4xl'} whitespace-pre-line`}>{t(title).replace(' & ', '\n& ')}</h2>
             <p className="text-base max-w-xs">{t(desc)}</p>
@@ -41,9 +43,12 @@ export default function TranslatedHome({ noteCount = null }) {
       {/* ── Hero: titolo su griglia, azioni a filo ──────────────────── */}
       <section className="border-b-2 border-neutral-900 dark:border-white">
         <div className="max-w-6xl mx-auto px-6 pt-12 pb-10 md:pt-20 md:pb-14 grid md:grid-cols-12 gap-x-6 gap-y-8">
-          <h1 data-plain className="md:col-span-9 text-[clamp(2.75rem,9vw,6rem)] text-neutral-900 dark:text-white break-words">
-            {t('home.hero')}
-          </h1>
+          <div className="md:col-span-9">
+            <h1 data-plain className="text-[clamp(2.75rem,9vw,6rem)] text-neutral-900 dark:text-white break-words">
+              {t('home.hero')}
+            </h1>
+            <HandMark variant="underline" className="mt-1 w-40 md:w-64 h-auto text-neutral-900 dark:text-white" />
+          </div>
           <div className="md:col-span-3 md:col-start-10 md:self-end space-y-6">
             <p className="text-base text-neutral-700 dark:text-neutral-300 max-w-xs">{t('home.tagline')}</p>
             <div className="flex flex-wrap gap-3">
@@ -57,6 +62,9 @@ export default function TranslatedHome({ noteCount = null }) {
               </Link>
             </div>
           </div>
+        </div>
+        <div className="max-w-6xl mx-auto px-6 pb-8 text-neutral-900 dark:text-white">
+          <StaffBand className="w-full h-auto" />
         </div>
       </section>
 

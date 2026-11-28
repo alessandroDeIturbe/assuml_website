@@ -11,6 +11,7 @@
     --color-border:  #E0E0E0;
     --color-surface: #F5F5F5;
     --tone:          #00CFCF;
+    --tone2:         #13DEC1;
   }
 
   html {
@@ -51,14 +52,37 @@
 
   p { text-wrap: pretty; }
 
-  /* Titolo di pagina su campo del tono della pagina (testo sempre nero) */
+  /* Titolo di pagina su campo del tono della pagina (testo sempre nero),
+     con sovrastampa a registro sfalsato del tono vicino e grana, come una stampa riso */
   main h1:not([data-plain]) {
+    position: relative;
+    isolation: isolate;
     width: fit-content;
     overflow-wrap: anywhere;
     max-width: 100%;
     padding: 0.06em 0.18em 0.1em;
     background-color: var(--tone);
     color: #0A0A0A !important;
+  }
+  main h1:not([data-plain])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--tone2);
+    mix-blend-mode: multiply;
+    transform: translate(-0.14em, 0.12em);
+  }
+  main h1:not([data-plain])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+    opacity: 0.2;
   }
 
   /* Selezione testo con colore brand */
@@ -83,6 +107,44 @@
       #FF4D4D 0 11.11%, #DB8809 0 22.22%, #ADAD00 0 33.33%, #53C97C 0 44.44%, #00CFCF 0 55.55%,
       #13DEC1 0 66.66%, #0CEFA7 0 77.77%, #61FA78 0 88.88%, #AAFF00 0 100%);
   }
+
+  /* Materiali misti: grana di carta e mezzitoni di stampa, dietro il testo, mai interattivi */
+  .mm-grain, .mm-halftone { position: relative; isolation: isolate; overflow: hidden; }
+  .mm-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+    opacity: 0.22;
+  }
+  .mm-halftone::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 70%;
+    height: 70%;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(circle, #0A0A0A 1.5px, transparent 2px);
+    background-size: 9px 9px;
+    opacity: 0.5;
+    -webkit-mask-image: radial-gradient(circle at 100% 0, #000, transparent 72%);
+    mask-image: radial-gradient(circle at 100% 0, #000, transparent 72%);
+  }
+  .mm-halftone-flip::before {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    -webkit-mask-image: radial-gradient(circle at 0 100%, #000, transparent 72%);
+    mask-image: radial-gradient(circle at 0 100%, #000, transparent 72%);
+  }
+  /* Foto reali (quando arrivano): bianco e nero che prende il tono del campo dietro */
+  .mm-photo { filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
 
   /* Griglia editoriale asimmetrica */
   .grid-editorial {
