@@ -106,7 +106,7 @@ case "${1:-status}" in
     health "$(port "$pv")" || { echo "rollback annullato, live invariato"; exit 1; }
     cur=$(active); echo "$cur" > "$S/previous"; rel_of "$cur" > "$S/previous.release"
     echo "$pv" > "$S/active.tmp" && mv "$S/active.tmp" "$S/active"; echo "live: $pv ($want)" ;;
-  logrotate) for f in "$S"/*.log; do copytruncate_log "$f" "${BG_LOG_MAX_MB:-20}"; done ;;   # tutti i *.log di state/<env> (slot, launchd-*.log del proxy/stack/slot, build) oltre BG_LOG_MAX_MB (default 20); pianificato da `launchd.sh install` (agente logrotate, ogni giorno 04:15)
+  logrotate) for f in "$S"/*.log; do copytruncate_log "$f" "${BG_LOG_MAX_MB:-20}"; done; node --env-file="$D/env/$BG_ENV.env" "$D/retention.mjs" --apply || echo "retention: ERRORE (vedi sopra); la rotazione dei log è comunque fatta" ;;   # retention 30 giorni (privacy): ricevute, backup, log ruotati   # tutti i *.log di state/<env> (slot, launchd-*.log del proxy/stack/slot, build) oltre BG_LOG_MAX_MB (default 20); pianificato da `launchd.sh install` (agente logrotate, ogni giorno 04:15)
   stop) stop "$2" ;;
   proxy) STATE_DIR="$S" PROXY_PORT=$P exec node "$D/proxy.mjs" ;;
   status) echo "env=$BG_ENV active=$(active) ($(rel_of "$(active)")) previous=$(cat "$S/previous" 2>/dev/null || echo -) ($(cat "$S/previous.release" 2>/dev/null || echo -)) epoch=$EPOCH"
