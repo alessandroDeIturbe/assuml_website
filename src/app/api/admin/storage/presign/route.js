@@ -1,19 +1,10 @@
 import { NextResponse } from 'next/server'
 import { requireAdmin }  from '@/lib/auth'
-import { presignedGet }  from '@/lib/minio'
 
-export async function GET(req) {
+// DISMESSO: emetteva URL firmati con l'endpoint S3 (loopback in produzione: irraggiungibile dal browser e vietato esporre lo storage).
+// Il download admin passa da /api/admin/storage/download (stream same-origin autenticato, attachment, nosniff, no-store).
+export async function GET() {
   const session = await requireAdmin()
   if (session instanceof Response) return session
-
-  const { searchParams } = new URL(req.url)
-  const key = searchParams.get('key')
-  if (!key) return NextResponse.json({ error: 'key mancante' }, { status: 400 })
-
-  try {
-    const url = await presignedGet(key, 120) // 2 min TTL per admin
-    return NextResponse.json({ url })
-  } catch (e) {
-    return NextResponse.json({ error: e?.message ?? 'Errore' }, { status: 502 })
-  }
+  return NextResponse.json({ error: 'Endpoint dismesso: usare /api/admin/storage/download' }, { status: 410, headers: { 'Cache-Control': 'no-store' } })
 }

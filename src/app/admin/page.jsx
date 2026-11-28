@@ -1,4 +1,4 @@
-import { auth } from '@/lib/auth'
+import { auth, isAdminSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import AdminClient from './AdminClient'
@@ -6,11 +6,9 @@ import AdminClient from './AdminClient'
 export const metadata = { title: 'Pannello Admin — ASSUML' }
 export const dynamic = 'force-dynamic'
 
-const ADMIN_EMAIL = 'studenti@conservatorio.ch'
-
 export default async function AdminPage() {
   const session = await auth()
-  if (!session?.user || session.user.email !== ADMIN_EMAIL) redirect('/')
+  if (!isAdminSession(session)) redirect('/')
 
   const [notes, announcements, pendingPurchases, events, convenzioni, committee] = await Promise.all([
     prisma.note.findMany({

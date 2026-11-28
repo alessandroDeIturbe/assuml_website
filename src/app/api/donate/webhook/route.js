@@ -1,52 +1,34 @@
-// src/app/api/donate/webhook/route.js
-// POST — Stripe webhook: aggiorna Donation a COMPLETED o FAILED.
-// Configurare in Stripe Dashboard: endpoint = https://<domain>/api/donate/webhook
-// Event: checkout.session.completed
-
-import { NextResponse } from 'next/server'
-import Stripe from 'stripe'
-import { prisma } from '@/lib/prisma'
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2024-04-10' })
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+// POST — Stripe webhook: aggiorna Donation a COMPLETED o FAILED (fail-closed).
+import { NextResponse }          from 'next/server'
+import { prisma }                from '@/lib/prisma'
+import { verifyWebhook, webhookError } from '@/lib/stripe'
 
 export async function POST(req) {
   const rawBody = await req.text()
-  const sig     = req.headers.get('stripe-signature')
-
   let event
   try {
-    event = stripe.webhooks.constructEvent(rawBody, sig, webhookSecret)
+    event = verifyWebhook(rawBody, req.headers.get('stripe-signature'), process.env.STRIPE_WEBHOOK_SECRET)
   } catch (e) {
-    console.error('[webhook] signature error', e.message)
-    return NextResponse.json({ error: 'Firma webhook non valida' }, { status: 400 })
+    return webhookError(e)
   }
 
-  if (event.type === 'checkout.session.completed') {
-    const session    = event.data.object
-    const donationId = session.metadata?.donationId
+  const session    = event.data.object
+  const donationId = session.metadata?.donationId
+  if (!donationId) return NextResponse.json({ received: true })
 
-    if (donationId) {
-      await prisma.donation.update({
-        where: { id: donationId },
-        data: {
-          status:   'COMPLETED',
-          stripeId: session.id,
-        },
-      })
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+    if (session.payment_status === 'paid' && session.currency === 'chf') {
+      const d = await prisma.donation.findUnique({ where: { id: donationId }, select: { amount: true } })
+      if (d && session.amount_total === Math.round(d.amount * 100)) {
+        try {
+          await prisma.donation.updateMany({ where: { id: donationId, status: 'PENDING' }, data: { status: 'COMPLETED', stripeId: session.id } })
+        } catch (e) {
+          if (e.code !== 'P2002') throw e
+        }
+      } else console.error('[donate/webhook] importo non corrispondente', session.id)
     }
+  } else if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
+    await prisma.donation.updateMany({ where: { id: donationId, status: 'PENDING' }, data: { status: 'FAILED' } })
   }
-
-  if (event.type === 'checkout.session.expired') {
-    const session    = event.data.object
-    const donationId = session.metadata?.donationId
-    if (donationId) {
-      await prisma.donation.updateMany({
-        where: { id: donationId, status: 'PENDING' },
-        data:  { status: 'FAILED' },
-      })
-    }
-  }
-
   return NextResponse.json({ received: true })
 }

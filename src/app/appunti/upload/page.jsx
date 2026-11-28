@@ -2,8 +2,8 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 
-const ACCEPTED = '.pdf,.jpg,.jpeg,.png,.webp'
-const MAX_MB   = 50
+const ACCEPTED = '.pdf'
+const MAX_MB   = 25
 
 export default function UploadPage() {
   const router = useRouter()
@@ -20,7 +20,12 @@ export default function UploadPage() {
   // Modificato per accettare direttamente il file f o l'evento classico
   function handleFileSelection(f) {
     if (!f) return
-    if (f.size > MAX_MB * 1024 * 1024) { setErrorMsg(`File troppo grande (max ${MAX_MB} MB)`); return }
+    if (f.size > MAX_MB * 1024 * 1024) {
+      setFile(null)
+      if (fileRef.current) fileRef.current.value = ''
+      setErrorMsg(`File troppo grande (max ${MAX_MB} MiB)`)
+      return
+    }
     setFile(f)
     setErrorMsg('')
     if (!title) setTitle(f.name.replace(/\.[^.]+$/, ''))
@@ -108,7 +113,7 @@ export default function UploadPage() {
             ? <p className="text-sm font-mono font-bold text-neutral-900 dark:text-white">{file.name} · {(file.size/1024/1024).toFixed(1)} MB</p>
             : <>
                 <p className="text-sm text-neutral-500">Trascina qui o clicca per selezionare</p>
-                <p className="text-xs font-mono text-neutral-400 mt-1">PDF, JPG, PNG · max {MAX_MB} MB</p>
+                <p className="text-xs font-mono text-neutral-400 mt-1">Solo PDF · max {MAX_MB} MiB</p>
               </>
           }
         </div>

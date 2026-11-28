@@ -1,3 +1,5 @@
+# ATTENZIONE: SOLO SVILUPPO LOCALE. Credenziali di esempio, porte su tutte le interfacce.
+# Per test/produzione usare deploy/compose.yml con segreti generati da deploy/gen-secrets.sh.
 services:
   db:
     image: postgres:16-alpine

@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
+import { consoleLink } from '@/lib/consolelink'
 
 const STATUS_LABEL = {
   PENDING_APPROVAL: { label: 'In revisione', color: '#D4AF37' },
@@ -80,13 +81,35 @@ export default function AdminClient({ initialNotes, initialAnnouncements, initia
   const [annStatus, setAnnStatus] = useState(null)
 
   // ── Moderazione appunti ───────────────────────────────────────────────
+  // ETag del file visionato per nota: l'approvazione vale solo per quel contenuto
+  const [seenEtag, setSeenEtag] = useState({})
+  async function viewNote(noteId) {
+    setSeenEtag(s => ({ ...s, [noteId]: null }))
+    // Aprire immediatamente nel gesto dell'utente, prima delle operazioni asincrone.
+    const popup = window.open('', '_blank')
+    if (!popup) { alert('Popup bloccato: consenti i popup e riprova'); return }
+    try {
+      const res = await fetch(`/api/notes/${noteId}/stream`)
+      if (!res.ok || !res.headers.get('x-file-etag')) throw new Error('File non disponibile')
+      const blob = await res.blob()
+      if (popup.closed) throw new Error('Finestra chiusa')
+      const url = URL.createObjectURL(blob)
+      try { popup.location.href = url } catch (e) { URL.revokeObjectURL(url); throw e }
+      setTimeout(() => URL.revokeObjectURL(url), 60000)
+      setSeenEtag(s => ({ ...s, [noteId]: res.headers.get('x-file-etag') }))
+    } catch (e) {
+      popup.close()
+      alert(e.message || 'File non disponibile')
+    }
+  }
   async function moderate(noteId, action) {
     const res = await fetch(`/api/admin/notes/${noteId}/moderate`, {
       method:  'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ action }),
+      body:    JSON.stringify({ action, expectedEtag: seenEtag[noteId] }),
     })
     if (res.ok) setNotes(ns => ns.filter(n => n.id !== noteId))
+    else alert((await res.json().catch(() => ({}))).error ?? 'Errore')
   }
 
   // ── Bacheca: pubblica ─────────────────────────────────────────────────
@@ -111,9 +134,21 @@ export default function AdminClient({ initialNotes, initialAnnouncements, initia
   }
 
   // ── Sblocca acquisto P2P ─────────────────────────────────────────────
+  const [seenReceipts, setSeenReceipts] = useState({})
+  async function viewReceipt(p) {
+    const res = await fetch(`/api/admin/storage/download?key=${encodeURIComponent(p.receiptKey)}`)
+    if (!res.ok) { alert('Ricevuta non disponibile'); return }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url; a.download = p.receiptKey.split('/').pop(); a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 60000)
+    setSeenReceipts(s => ({ ...s, [p.id]: p.receiptKey }))
+  }
   async function unlockPurchase(id) {
-    const res = await fetch(`/api/admin/purchases/${id}`, { method: 'PATCH' })
+    const res = await fetch(`/api/admin/purchases/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expectedReceiptKey: seenReceipts[id] }) })
     if (res.ok) setPurchases(ps => ps.filter(p => p.id !== id))
+    else alert((await res.json().catch(() => ({}))).error ?? 'Errore')
   }
 
   // ── Comitato ─────────────────────────────────────────────────────────
@@ -221,13 +256,22 @@ export default function AdminClient({ initialNotes, initialAnnouncements, initia
     }
   }, [storagePrefix])
 
-  async function openPresign(key) {
-    const res  = await fetch(`/api/admin/storage/presign?key=${encodeURIComponent(key)}`)
-    const data = await res.json()
-    if (data.url) window.open(data.url, '_blank')
+  // Download same-origin autenticato (cookie di sessione): nessun URL S3 arriva al browser. Errori mostrati nello stato, senza navigare via dalla pagina.
+  async function downloadObject(key) {
+    try {
+      const res = await fetch(`/api/admin/storage/download?key=${encodeURIComponent(key)}`)
+      if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? `Errore ${res.status}`)
+      const url = URL.createObjectURL(await res.blob())
+      const a   = Object.assign(document.createElement('a'), { href: url, download: key.split('/').pop() || 'file' })
+      document.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    } catch (e) {
+      setStorageStatus('error:' + (e.message ?? 'Errore download'))
+    }
   }
 
-  const MINIO_CONSOLE = process.env.NEXT_PUBLIC_MINIO_CONSOLE ?? 'http://localhost:9001'
+  // nessun default: la console dello storage è solo locale e non viene esposta; il link compare solo se NEXT_PUBLIC_MINIO_CONSOLE è un URL esplicito raggiungibile da remoto (valore inlined al build)
+  const MINIO_CONSOLE = consoleLink(process.env.NEXT_PUBLIC_MINIO_CONSOLE)
 
   const pending = notes.filter(n => n.status === 'PENDING_APPROVAL')
 
@@ -260,8 +304,12 @@ export default function AdminClient({ initialNotes, initialAnnouncements, initia
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <button onClick={() => moderate(note.id, 'approve')}
-                    className="text-xs font-semibold px-3 py-1.5 bg-[#AAFF00] text-neutral-900 hover:opacity-80 transition">
+                  <button onClick={() => viewNote(note.id)}
+                    className="text-xs font-semibold px-3 py-1.5 border border-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
+                    Visualizza
+                  </button>
+                  <button onClick={() => moderate(note.id, 'approve')} disabled={!seenEtag[note.id]}
+                    className="disabled:opacity-30 text-xs font-semibold px-3 py-1.5 bg-[#AAFF00] text-neutral-900 hover:opacity-80 transition">
                     Approva
                   </button>
                   <button onClick={() => moderate(note.id, 'reject')}
@@ -305,9 +353,11 @@ export default function AdminClient({ initialNotes, initialAnnouncements, initia
                     </p>
                   )}
                 </div>
+                <button onClick={() => viewReceipt(p)} disabled={!p.receiptKey} className="text-xs font-semibold px-3 py-2 border disabled:opacity-30">Scarica ricevuta</button>
                 <button
                   onClick={() => unlockPurchase(p.id)}
-                  className="text-xs font-semibold px-4 py-2 bg-[#00CFCF] text-neutral-900 hover:opacity-80 transition shrink-0"
+                  disabled={!p.receiptKey || seenReceipts[p.id] !== p.receiptKey}
+                  className="disabled:opacity-30 text-xs font-semibold px-4 py-2 bg-[#00CFCF] text-neutral-900 hover:opacity-80 transition shrink-0"
                 >
                   ✓ Sblocca accesso
                 </button>
@@ -691,10 +741,16 @@ export default function AdminClient({ initialNotes, initialAnnouncements, initia
       <section className="border-t border-neutral-200 dark:border-neutral-800 pt-12">
         <div className="flex items-start justify-between mb-8">
           <h2 className="font-bold text-2xl text-neutral-900 dark:text-white tracking-tight">Storage MinIO</h2>
-          <a href={MINIO_CONSOLE} target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-900 dark:hover:border-white transition">
-            Apri console MinIO →
-          </a>
+          {MINIO_CONSOLE ? (
+            <a href={MINIO_CONSOLE} target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-900 dark:hover:border-white transition">
+              Apri console MinIO →
+            </a>
+          ) : (
+            <p className="text-[10px] font-mono text-neutral-400 max-w-[16rem] text-right">
+              Console dello storage non esposta: accesso solo locale sul server. I file si scaricano dall'elenco qui sotto.
+            </p>
+          )}
         </div>
 
         <div className="space-y-4">
@@ -731,9 +787,9 @@ export default function AdminClient({ initialNotes, initialAnnouncements, initia
                             {f.lastModified ? ` · ${new Date(f.lastModified).toLocaleDateString('it-IT')}` : ''}
                           </p>
                         </div>
-                        <button onClick={() => openPresign(f.key)}
+                        <button onClick={() => downloadObject(f.key)}
                           className="text-[10px] font-mono px-2 py-1 border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-900 dark:hover:border-white transition shrink-0">
-                          Apri ↗
+                          Scarica ↓
                         </button>
                       </div>
                     ))}

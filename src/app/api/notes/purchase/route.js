@@ -4,7 +4,8 @@
 
 import { NextResponse } from 'next/server'
 import { prisma }       from '@/lib/prisma'
-import { auth }         from '@/lib/auth'
+import { auth, DEV_LOGIN } from '@/lib/auth'
+import { getStripe }    from '@/lib/stripe'
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
 
@@ -27,13 +28,13 @@ export async function POST(req) {
     await prisma.purchase.upsert({
       where:  { userId_noteId: { userId: session.user.id, noteId } },
       update: { purchaseStatus: 'ACTIVE' },
-      create: { userId: session.user.id, noteId, stripeId: `free_${Date.now()}`, amountPaid: 0, currency: note.currency, purchaseStatus: 'ACTIVE' },
+      create: { userId: session.user.id, noteId, stripeId: `free_${session.user.id}_${noteId}`, amountPaid: 0, currency: note.currency, purchaseStatus: 'ACTIVE' },
     })
     return NextResponse.json({ ok: true, redirect: `/appunti/${noteId}` })
   }
 
   // ── SIMULAZIONE DEV ────────────────────────────────────────────────────
-  if (process.env.NODE_ENV === 'development') {
+  if (DEV_LOGIN) {
     // BUG-2 FIX: purchaseStatus:'ACTIVE' obbligatorio, altrimenti /view nega accesso
     await prisma.purchase.upsert({
       where:  { userId_noteId: { userId: session.user.id, noteId } },
@@ -41,7 +42,7 @@ export async function POST(req) {
       create: {
         userId:         session.user.id,
         noteId,
-        stripeId:       `sim_${Date.now()}`,
+        stripeId:       `sim_${session.user.id}_${noteId}`,
         amountPaid:     note.price,
         currency:       note.currency,
         purchaseStatus: 'ACTIVE',
@@ -56,9 +57,13 @@ export async function POST(req) {
   }
 
   // ── PRODUZIONE: Stripe Checkout ────────────────────────────────────────
+  // Spento di default: il webhook non ha una riconciliazione durevole (nota ritirata/prezzo cambiato dopo il pagamento).
+  // I pagamenti reali passano dal flusso P2P (/api/notes/[id]/pay). Riattivare solo dopo aver implementato la riconciliazione.
+  if (process.env.STRIPE_NOTES_CHECKOUT !== '1') {
+    return NextResponse.json({ error: 'Pagamento con carta non disponibile' }, { status: 503 })
+  }
   try {
-    const Stripe = (await import('stripe')).default
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2024-04-10' })
+    const stripe = getStripe()
 
     const checkout = await stripe.checkout.sessions.create({
       mode:     'payment',
@@ -78,6 +83,6 @@ export async function POST(req) {
     return NextResponse.json({ url: checkout.url })
   } catch (e) {
     console.error('[purchase]', e?.message)
-    return NextResponse.json({ error: e?.message ?? 'Errore Stripe' }, { status: 502 })
+    return NextResponse.json({ error: 'Pagamento non disponibile' }, { status: 502 })
   }
 }

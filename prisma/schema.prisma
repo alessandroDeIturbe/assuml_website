@@ -82,6 +82,7 @@ model Note {
   updatedAt   DateTime   @updatedAt
   moderatedAt DateTime?
   rejectNote  String?    // motivo rifiuto
+  fileEtag    String?    // ETag del file al momento dell'approvazione: stream rifiuta file modificati dopo
 }
 
 enum NoteStatus {
@@ -97,7 +98,7 @@ model Purchase {
   stripeId       String         @unique
   amountPaid     Float
   currency       String         @default("CHF")
-  purchaseStatus PurchaseStatus @default(ACTIVE)
+  purchaseStatus PurchaseStatus @default(PENDING_RECEIPT) // fail-closed: un codice che non imposta lo stato non concede accesso
   receiptKey     String?        // MinIO key della ricevuta di pagamento P2P
   purchasedAt    DateTime       @default(now())
   user           User           @relation(fields: [userId], references: [id])

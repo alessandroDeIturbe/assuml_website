@@ -1,12 +1,10 @@
 import Link          from 'next/link'
 import { prisma }    from '@/lib/prisma'
-import { auth }      from '@/lib/auth'
+import { auth, isAdminSession } from '@/lib/auth'
 import AppuntiClient from './AppuntiClient'
 
 export const metadata = { title: 'Appunti & Dispense — ASSUML' }
 export const dynamic  = 'force-dynamic'
-
-const ADMIN_EMAIL = 'studenti@conservatorio.ch'
 
 async function getNotes() {
   try {
@@ -15,7 +13,7 @@ async function getNotes() {
       orderBy: { createdAt: 'desc' },
       select: {
         id: true, title: true, price: true, currency: true, description: true,
-        author: { select: { name: true, email: true, paymentInfo: true } },
+        author: { select: { name: true } },  // paymentInfo/email mai nei props pubblici: vedi GET /api/notes/[id]/pay
       },
     })
   } catch (e) {
@@ -27,33 +25,15 @@ async function getNotes() {
 async function getPurchasedIds(userId) {
   if (!userId) return []
   try {
-    // Usa una raw query minimale per evitare crash se la migration non è ancora applicata
-    const rows = await prisma.$queryRaw`
-      SELECT "noteId" FROM "Purchase"
-      WHERE "userId" = ${userId}
-        AND ("purchaseStatus" IS NULL OR "purchaseStatus" = 'ACTIVE')
-    `
+    const rows = await prisma.purchase.findMany({ where: { userId, purchaseStatus: 'ACTIVE' }, select: { noteId: true } })
     return rows.map(r => r.noteId)
-  } catch {
-    // Fallback senza purchaseStatus (pre-migration)
-    try {
-      const rows = await prisma.purchase.findMany({
-        where:  { userId },
-        select: { noteId: true },
-      })
-      return rows.map(r => r.noteId)
-    } catch { return [] }
-  }
+  } catch { return [] }
 }
 
 export default async function AppuntiPage() {
   const [notes, session] = await Promise.all([getNotes(), auth()])
   const userId  = session?.user?.id ?? null
-  const isAdmin = !!(
-    session?.user?.isAdmin ||
-    session?.user?.email === ADMIN_EMAIL ||
-    session?.user?.role  === 'ADMIN'
-  )
+  const isAdmin = isAdminSession(session)
   const purchasedIds = await getPurchasedIds(userId)
 
   return (

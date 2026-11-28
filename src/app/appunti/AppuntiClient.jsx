@@ -89,7 +89,7 @@ export default function AppuntiClient({ notes: initial, isAdmin, purchasedIds = 
                   <p className="text-sm text-neutral-500 dark:text-neutral-500 truncate max-w-lg">{note.description}</p>
                 )}
                 <p className="text-xs text-neutral-400 dark:text-neutral-600 font-mono">
-                  {note.author?.name ?? note.author?.email?.split('@')[0] ?? 'Anonimo'}
+                  {note.author?.name ?? 'Anonimo'}
                 </p>
               </div>
 

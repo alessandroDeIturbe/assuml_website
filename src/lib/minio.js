@@ -18,13 +18,14 @@ function resolveEndpoint() {
   return raw
 }
 
-function getS3() {
+export function getS3() {
+  if (!process.env.MINIO_ACCESS_KEY || !process.env.MINIO_SECRET_KEY) throw new Error('MINIO_ACCESS_KEY/MINIO_SECRET_KEY mancanti')
   return new S3Client({
     endpoint:    resolveEndpoint(),
     region:      'us-east-1',
     credentials: {
-      accessKeyId:     process.env.MINIO_ACCESS_KEY ?? 'assuml_admin',
-      secretAccessKey: process.env.MINIO_SECRET_KEY ?? 'supersecret',
+      accessKeyId:     process.env.MINIO_ACCESS_KEY,
+      secretAccessKey: process.env.MINIO_SECRET_KEY,
     },
     forcePathStyle: true,
   })

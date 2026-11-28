@@ -1,5 +1,5 @@
 'use client'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 
 /**
  * Modale P2P: mostra IBAN/Twint del venditore e richiede upload ricevuta.
@@ -12,6 +12,10 @@ export default function PayModal({ note, onClose, onSuccess }) {
   const [status,  setStatus]  = useState('idle') // idle | uploading | done | error
   const [errMsg,  setErrMsg]  = useState('')
   const fileRef = useRef(null)
+  const [seller, setSeller] = useState(null)
+  useEffect(() => {
+    fetch(`/api/notes/${note.id}/pay`).then(r => r.ok ? r.json() : null).then(setSeller).catch(() => {})
+  }, [note.id])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -53,11 +57,11 @@ export default function PayModal({ note, onClose, onSuccess }) {
         {/* Coordinate del venditore */}
         <div className="border border-neutral-200 dark:border-neutral-800 p-4 space-y-2">
           <p className="text-xs font-mono uppercase tracking-widest text-neutral-500">
-            Coordinate di pagamento — {note.author?.name ?? 'Venditore'}
+            Coordinate di pagamento — {seller?.name ?? note.author?.name ?? 'Venditore'}
           </p>
-          {note.author?.paymentInfo ? (
+          {seller?.paymentInfo ? (
             <p className="text-sm font-mono text-neutral-900 dark:text-white whitespace-pre-wrap break-all">
-              {note.author.paymentInfo}
+              {seller.paymentInfo}
             </p>
           ) : (
             <p className="text-xs text-neutral-400 font-mono italic">
