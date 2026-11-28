@@ -42,7 +42,7 @@ export default function Footer() {
               <div className="relative w-10 h-10 shrink-0">
                 <Image src="/imgs/logos/assuml_logo.png" alt="" fill className="object-contain" sizes="40px" />
               </div>
-              <span className="font-black text-xl tracking-tight text-brand">ASSUML</span>
+              <span className="font-black text-xl tracking-tight font-display text-neutral-900 dark:text-white">ASSUML</span>
             </div>
             <p className="text-xs font-mono text-neutral-600 dark:text-neutral-400 leading-relaxed">
               Associazione Studenti<br />

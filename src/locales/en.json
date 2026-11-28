@@ -30,7 +30,11 @@
     "podcastCta": "Listen to episodes →",
     "sostieniTitle": "Support Us",
     "sostieniDesc": "Free donations and supporter memberships to fund events, productions and scholarships.",
-    "sostienicCta": "Make a donation →"
+    "sostienicCta": "Make a donation →",
+    "eventiTitle": "Events",
+    "eventiDesc": "Concerts, meetings and the Ramificazioni festival: the association's calendar.",
+    "eventiCta": "See the calendar →",
+    "noteCount": "notes available"
   },
   "appunti": {
     "title": "Notes & Materials",

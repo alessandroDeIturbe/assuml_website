@@ -40,9 +40,11 @@
 
   /* Tipografia editoriale */
   h1, h2, h3, h4, h5, h6 {
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 800;
+    font-variation-settings: 'wdth' 108;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
@@ -63,26 +65,6 @@
 
 /* ── Utility custom ────────────────────────────────────────────────────── */
 @layer utilities {
-  /* Testo con gradiente brand */
-  .text-brand {
-    /* light: stop scuri per mantenere il contrasto su bianco */
-    background: linear-gradient(90deg, #C62828 0%, #00696B 50%, #4D6B00 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .dark .text-brand {
-    background: linear-gradient(90deg, #FF4D4D 0%, #00CFCF 50%, #AAFF00 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-
-  /* Bordo con gradiente brand */
-  .border-brand {
-    border-image: linear-gradient(90deg, #FF4D4D, #00CFCF, #AAFF00) 1;
-  }
-
   /* Griglia editoriale asimmetrica */
   .grid-editorial {
     display: grid;

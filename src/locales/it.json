@@ -30,7 +30,11 @@
     "podcastCta": "Ascolta gli episodi →",
     "sostieniTitle": "Sostienici",
     "sostieniDesc": "Donazioni libere e quote sostenitore per finanziare eventi, produzioni e borse di studio.",
-    "sostienicCta": "Fai una donazione →"
+    "sostienicCta": "Fai una donazione →",
+    "eventiTitle": "Eventi",
+    "eventiDesc": "Concerti, incontri e il festival Ramificazioni: il calendario dell'associazione.",
+    "eventiCta": "Vedi il calendario →",
+    "noteCount": "dispense disponibili"
   },
   "appunti": {
     "title": "Appunti & Dispense",

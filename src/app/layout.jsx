@@ -1,11 +1,12 @@
 import './globals.css'
-import { Inter, JetBrains_Mono } from 'next/font/google'
+import { Work_Sans, Archivo } from 'next/font/google'
 import Navbar      from '@/components/Navbar'
 import Footer      from '@/components/Footer'
 import ThemeProvider from '@/components/ThemeProvider'
 
-const sans = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '900'], variable: '--font-sans', display: 'swap' })
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
+// Work Sans per tutto il testo, Archivo (con asse di larghezza) per i titoli
+const sans    = Work_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
+const display = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-display', display: 'swap' })
 
 export const metadata = {
   title:       'ASSUML — Associazione Studenti Conservatorio della Svizzera Italiana',
@@ -14,7 +15,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="it" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+    <html lang="it" suppressHydrationWarning className={`${sans.variable} ${display.variable}`}>
       <body className="bg-white dark:bg-[#121212] text-neutral-900 dark:text-neutral-100">
         <a href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-neutral-900 focus:text-white focus:px-4 focus:py-2">

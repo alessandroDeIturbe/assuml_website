@@ -131,7 +131,7 @@ export default function Navbar() {
           <div className="relative w-7 h-7">
             <Image src="/imgs/logos/assuml_logo.png" alt="" fill className="object-contain" sizes="28px" priority />
           </div>
-          <span className="font-black text-lg tracking-tight text-brand sr-only sm:not-sr-only">ASSUML</span>
+          <span className="font-black text-lg tracking-tight font-display text-neutral-900 dark:text-white sr-only sm:not-sr-only">ASSUML</span>
         </Link>
 
         {/* ── Desktop nav ────────────────────────────────────────────── */}

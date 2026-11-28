@@ -21,8 +21,10 @@ module.exports = {
         'brand-gradient': 'linear-gradient(90deg, #FF4D4D 0%, #00CFCF 50%, #AAFF00 100%)',
       },
       fontFamily: {
-        sans: ['var(--font-sans)', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        mono: ['var(--font-mono)', 'Menlo', 'monospace'],
+        sans:    ['var(--font-sans)', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        display: ['var(--font-display)', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        // niente monospace: l'associazione usa solo Work Sans (testo) e Archivo (titoli)
+        mono:    ['var(--font-sans)', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       keyframes: {
         'fade-in': {

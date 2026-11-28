@@ -14,17 +14,22 @@ async function getLatestAnnouncement() {
   } catch { return null }
 }
 
-export default async function HomePage() {
-  const announcement = await getLatestAnnouncement()
-  return (
-    <div className="max-w-6xl mx-auto px-6">
+// Dato reale mostrato in home: dispense approvate (null se il DB non risponde)
+async function getNoteCount() {
+  try { return await prisma.note.count({ where: { status: 'APPROVED' } }) } catch { return null }
+}
 
+export default async function HomePage() {
+  const [announcement, noteCount] = await Promise.all([getLatestAnnouncement(), getNoteCount()])
+  return (
+    <>
       {/* Bacheca con polling realtime */}
-      <Bacheca initial={announcement} />
+      <div className="max-w-6xl mx-auto px-6">
+        <Bacheca initial={announcement} />
+      </div>
 
       {/* Contenuto tradotto (client component con LanguageContext) */}
-      <TranslatedHome />
-
-    </div>
+      <TranslatedHome noteCount={noteCount} />
+    </>
   )
 }
