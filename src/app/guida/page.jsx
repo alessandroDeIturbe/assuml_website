@@ -15,7 +15,7 @@ Il modulo è disponibile sul sito ufficiale del CSI: conservatorio.ch.`,
     titolo: '2. Tessera ASSUML',
     corpo: `Tutti gli studenti regolarmente iscritti al CSI possono aderire ad ASSUML.
 La quota associativa annuale è simbolica e dà accesso a tutte le convenzioni, eventi e al portale degli appunti.
-Per iscriverti scrivi a studenti@assuml.ch con il tuo numero di matricola.`,
+Per iscriverti scrivi a studenti@conservatorio.ch con il tuo numero di matricola.`,
   },
   {
     titolo: '3. Portale Appunti',
@@ -37,8 +37,8 @@ ASSUML supporta il processo e può fornire referenze. Contattaci per informazion
   {
     titolo: '6. Supporto e contatti utili',
     corpo: `Segreteria CSI: segreteria@conservatorio.ch
-ASSUML generale: studenti@assuml.ch
-Problemi tecnici portale: tech@assuml.ch
+ASSUML generale: studenti@conservatorio.ch
+Problemi tecnici portale: studenti@conservatorio.ch
 Emergenze: 112 (Europa) / 117 (Polizia CH) / 144 (Ambulanza CH)`,
   },
 ]

@@ -65,7 +65,7 @@ export default function RamificazioniPage() {
           <div className="space-y-6 pt-4">
             <p className="text-lg leading-relaxed opacity-80 max-w-md">{g('heroPara1')}</p>
             <p className="text-base leading-relaxed opacity-70 max-w-md">{g('heroPara2')}</p>
-            <a href="mailto:ramificazioni@assuml.ch"
+            <a href="mailto:studenti@conservatorio.ch"
               className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold transition hover:opacity-80"
               style={{ background: '#1e1b4b', color: '#fef9c3' }}>
               {t('ramificazioni.contactBtn')}

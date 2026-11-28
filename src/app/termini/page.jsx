@@ -1,7 +1,7 @@
 export const metadata = { title: 'Termini e condizioni — ASSUML' }
 
 // BOZZA richiesta da report_tecnico_normativo_privacy_assuml.md (ASSUML = solo intermediario tecnico/bacheca).
-// Da far validare all'associazione/a un giurista prima della pubblicazione. Punto aperto: foro competente [DA COMPILARE].
+// Da far validare all'associazione/a un giurista prima della pubblicazione. Foro: Lugano (sede), valore predefinito da confermare.
 
 const H2 = 'font-black text-2xl tracking-tight text-neutral-900 dark:text-white mt-12'
 const P  = 'mt-3 text-neutral-600 dark:text-neutral-300 leading-relaxed'
@@ -68,10 +68,10 @@ export default function TerminiPage() {
       <h2 className={H2}>8. Modifiche, diritto applicabile e foro</h2>
       <p className={P}>
         Possiamo aggiornare queste condizioni; la data in alto indica l&apos;ultima versione. Si applica il diritto svizzero.
-        Foro competente: [DA COMPILARE].
+        Foro competente: Lugano, sede di ASSUML, salvi i fori inderogabili previsti dalla legge.
       </p>
       <p className={P}>
-        Domande: <a className="underline underline-offset-4" href="mailto:studenti@assuml.ch">studenti@assuml.ch</a>.
+        Domande: <a className="underline underline-offset-4" href="mailto:studenti@conservatorio.ch">studenti@conservatorio.ch</a>.
       </p>
     </div>
   )

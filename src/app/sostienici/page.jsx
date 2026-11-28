@@ -125,7 +125,7 @@ export default function SostienicPage() {
               </div>
             ))}
           </div>
-          <p className="text-xs text-neutral-400 font-mono">Contattaci a <a href="mailto:info@assuml.ch" className="underline">info@assuml.ch</a> per le quote istituzionali.</p>
+          <p className="text-xs text-neutral-400 font-mono">Contattaci a <a href="mailto:studenti@conservatorio.ch" className="underline">studenti@conservatorio.ch</a> per le quote istituzionali.</p>
         </div>
       </section>
 

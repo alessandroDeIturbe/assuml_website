@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         ASSUML — Associazione Studenti Conservatorio della Svizzera Italiana, Via Soldino 9, 6900 Lugano (Ticino, Svizzera).
         Forma giuridica: associazione senza scopo di lucro ai sensi degli artt. 60 ss. del Codice civile svizzero (non iscritta al Registro di commercio).
         Contatto per la protezione dei dati:{' '}
-        <a className="underline underline-offset-4" href="mailto:studenti@assuml.ch">studenti@assuml.ch</a>.
+        <a className="underline underline-offset-4" href="mailto:studenti@conservatorio.ch">studenti@conservatorio.ch</a>.
       </p>
 
       <h2 className={H2}>2. Quali dati raccogliamo</h2>
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
       <h2 className={H2}>9. I tuoi diritti</h2>
       <p className={P}>
         Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne il trattamento o riceverli in un formato leggibile, e opporti al trattamento.
-        Scrivi a <a className="underline underline-offset-4" href="mailto:studenti@assuml.ch">studenti@assuml.ch</a>: rispondiamo entro 30 giorni.
+        Scrivi a <a className="underline underline-offset-4" href="mailto:studenti@conservatorio.ch">studenti@conservatorio.ch</a>: rispondiamo entro 30 giorni.
         Puoi anche rivolgerti all&apos;Incaricato federale della protezione dei dati e della trasparenza (IFPDT).
       </p>
 

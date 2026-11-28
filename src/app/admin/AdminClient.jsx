@@ -539,7 +539,7 @@ export default function AdminClient({ initialNotes, initialAnnouncements, initia
               {[
                 { label: 'Nome *',   value: cmName,  set: setCmName,  placeholder: 'Es. Mario Rossi' },
                 { label: 'Carica *', value: cmRole,  set: setCmRole,  placeholder: 'Es. Presidente' },
-                { label: 'Email',    value: cmEmail, set: setCmEmail, placeholder: 'Es. mario@assuml.ch' },
+                { label: 'Email',    value: cmEmail, set: setCmEmail, placeholder: 'Es. mario@conservatorio.ch' },
               ].map(({ label, value, set, placeholder }) => (
                 <div key={label} className="space-y-1">
                   <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">{label}</label>

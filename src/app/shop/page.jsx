@@ -96,7 +96,7 @@ export default function ShopPage() {
           ))}
         </div>
         <p className="mt-8 text-xs font-mono text-neutral-400">
-          Spedizioni in Svizzera e UE. Pagamento via Stripe. Per ordini istituzionali: <a href="mailto:shop@assuml.ch" className="underline hover:text-[#AAFF00] transition">shop@assuml.ch</a>
+          Spedizioni in Svizzera e UE. Pagamento via Stripe. Per ordini istituzionali: <a href="mailto:studenti@conservatorio.ch" className="underline hover:text-[#AAFF00] transition">studenti@conservatorio.ch</a>
         </p>
       </section>
     </div>

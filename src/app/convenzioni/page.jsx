@@ -63,8 +63,8 @@ export default async function ConvenzioniPage() {
         )}
         <p className="mt-10 text-xs font-mono text-neutral-400">
           Per aggiungere una convenzione:{' '}
-          <a href="mailto:convenzioni@assuml.ch" className="underline hover:text-[#AAFF00] transition">
-            convenzioni@assuml.ch
+          <a href="mailto:studenti@conservatorio.ch" className="underline hover:text-[#AAFF00] transition">
+            studenti@conservatorio.ch
           </a>
         </p>
       </section>

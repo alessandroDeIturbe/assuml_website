@@ -23,8 +23,8 @@ export default function ContattiPage() {
           <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
             Per domande su upload di materiali, acquisti, account o problemi tecnici.
           </p>
-          <a href="mailto:studenti@assuml.ch" className="block text-sm font-mono font-bold text-neutral-900 dark:text-neutral-100 hover:text-[#FF4D4D] dark:hover:text-[#FF4D4D] transition">
-            studenti@assuml.ch
+          <a href="mailto:studenti@conservatorio.ch" className="block text-sm font-mono font-bold text-neutral-900 dark:text-neutral-100 hover:text-[#FF4D4D] dark:hover:text-[#FF4D4D] transition">
+            studenti@conservatorio.ch
           </a>
         </div>
 
@@ -34,8 +34,8 @@ export default function ContattiPage() {
           <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
             Per proposte di sponsorizzazione, partnership istituzionali e collaborazioni con festival.
           </p>
-          <a href="mailto:sponsor@assuml.ch" className="block text-sm font-mono font-bold text-neutral-900 dark:text-neutral-100 hover:text-[#00CFCF] dark:hover:text-[#00CFCF] transition">
-            sponsor@assuml.ch
+          <a href="mailto:studenti@conservatorio.ch" className="block text-sm font-mono font-bold text-neutral-900 dark:text-neutral-100 hover:text-[#00CFCF] dark:hover:text-[#00CFCF] transition">
+            studenti@conservatorio.ch
           </a>
         </div>
 
@@ -45,8 +45,8 @@ export default function ContattiPage() {
           <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
             Per richieste di interviste, materiale stampa e comunicati ufficiali.
           </p>
-          <a href="mailto:press@assuml.ch" className="block text-sm font-mono font-bold text-neutral-900 dark:text-neutral-100 hover:text-[#AAFF00] dark:hover:text-[#AAFF00] transition">
-            press@assuml.ch
+          <a href="mailto:studenti@conservatorio.ch" className="block text-sm font-mono font-bold text-neutral-900 dark:text-neutral-100 hover:text-[#AAFF00] dark:hover:text-[#AAFF00] transition">
+            studenti@conservatorio.ch
           </a>
         </div>
 
@@ -61,8 +61,8 @@ export default function ContattiPage() {
             Conservatorio della Svizzera Italiana<br />
             Via Soldino 9<br />
             6900 Lugano — Ticino, CH<br />
-            <a href="mailto:info@assuml.ch" className="underline hover:text-neutral-900 dark:hover:text-white transition mt-2 inline-block">
-              info@assuml.ch
+            <a href="mailto:studenti@conservatorio.ch" className="underline hover:text-neutral-900 dark:hover:text-white transition mt-2 inline-block">
+              studenti@conservatorio.ch
             </a>
           </address>
         </div>

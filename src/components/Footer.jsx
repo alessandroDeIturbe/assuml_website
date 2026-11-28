@@ -52,9 +52,9 @@ export default function Footer() {
               Conservatorio della<br />
               Svizzera Italiana
             </p>
-            <a href="mailto:info@assuml.ch"
+            <a href="mailto:studenti@conservatorio.ch"
               className="text-xs font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition underline underline-offset-4">
-              info@assuml.ch
+              studenti@conservatorio.ch
             </a>
           </div>
 
