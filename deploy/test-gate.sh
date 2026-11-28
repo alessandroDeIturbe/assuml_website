@@ -25,6 +25,7 @@ echo evil > public/evil.txt; refuse "R7-3: public/evil.txt nuovo non tracciato";
 echo nota > src/note.md; refuse "R7-3: src/note.md ignorato da .gitignore ma incluso nella release"; mv src/note.md "$T/note.spostato"
 echo n > src/nuovo.js; refuse "file nuovo non tracciato in src"; mv src/nuovo.js "$T/nuovo.spostato"
 echo x > src/20261127_000000_a_pre-modification.js; accept "backup *pre-modification* ignorati"
+mkdir x_drop; echo s > x_drop/client_secret_1.json; echo s > client_secret_2.json; accept "cartella x_* e client_secret*.json non committati: ESCLUSI dalla release (nessun segreto copiato)"; mv x_drop "$T/x_drop.spostato"; mv client_secret_2.json "$T/cs2.spostato"
 echo c > src/a.js; git add src/a.js; refuse "modifica di src/a.js in staging"; git reset -q HEAD src/a.js; echo a > src/a.js
 mv src/a.js "$T/a.spostato"; refuse "file tracciato di src cancellato dal working tree"; mv "$T/a.spostato" src/a.js
 accept "stato ripristinato = pulito"
