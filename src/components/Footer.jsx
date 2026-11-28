@@ -82,6 +82,9 @@ export default function Footer() {
             © {new Date().getFullYear()} ASSUML — Tutti i diritti riservati
           </p>
           <div className="flex items-center gap-6">
+            <Link href="/privacy" className="text-xs font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition">
+              Privacy
+            </Link>
             <Link href="/cisiamo" className="text-xs font-mono text-neutral-400 hover:text-[#00CFCF] transition">
               Podcast
             </Link>
