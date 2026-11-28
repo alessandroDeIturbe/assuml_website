@@ -51,24 +51,27 @@ export default async function GuidaPage() {
   const sezioni = dbSections.length > 0 ? dbSections : SEZIONI_DEFAULT
 
   return (
-    <div className="max-w-4xl mx-auto px-6">
+    <div className="max-w-6xl mx-auto px-6">
 
       <section className="py-20 border-b border-neutral-200 dark:border-neutral-800">
-        <h1 className="text-[clamp(2.25rem,12vw,3.75rem)] tracking-tight text-neutral-900 dark:text-white leading-none">
-          Guida per<br />lo Studente
+        <h1>
+          Guida per lo Studente
         </h1>
-        <p className="mt-6 text-neutral-500 dark:text-neutral-400 text-base max-w-xl">
+        <p className="mt-6 text-base max-w-xl">
           Tutto quello che devi sapere per orientarti al Conservatorio della Svizzera Italiana e in ASSUML.
         </p>
       </section>
 
       <section className="py-16 space-y-0 divide-y divide-neutral-200 dark:divide-neutral-800">
-        {sezioni.map((s) => (
-          <div key={s.titolo ?? s.id} className="py-10 grid md:grid-cols-[280px_1fr] gap-8">
-            <h2 className="font-bold text-base text-neutral-900 dark:text-white leading-tight">
+        {sezioni.map((s, idx) => (
+          <div
+            key={s.titolo ?? s.id}
+            className={`py-10 grid md:grid-cols-[280px_1fr] gap-8 ${idx === 1 ? 'band-tone2' : ''}`}
+          >
+            <h2 className="font-bold text-base leading-tight">
               {s.titolo}
             </h2>
-            <div className="text-neutral-600 dark:text-neutral-300 text-sm leading-relaxed whitespace-pre-line">
+            <div className="text-sm leading-relaxed whitespace-pre-line">
               {s.corpo}
             </div>
           </div>

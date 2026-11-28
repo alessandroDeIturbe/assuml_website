@@ -11,24 +11,24 @@ export default async function AssociazionePage() {
   return (
     <div className="max-w-6xl mx-auto px-6">
 
-      <section className="py-20 border-b border-neutral-200 dark:border-neutral-800">
-        <h1 className="text-[clamp(2.25rem,12vw,3.75rem)] tracking-tight text-neutral-900 dark:text-white leading-none">
+      <section className="py-20">
+        <h1>
           Chi siamo
         </h1>
-        <p className="mt-6 text-neutral-600 dark:text-neutral-300 text-lg max-w-2xl leading-relaxed">
+        <p className="mt-6 text-lg max-w-2xl leading-relaxed">
           ASSUML è l'associazione che rappresenta gli studenti del Conservatorio della Svizzera Italiana.
           Promuove la vita culturale, studentesca e professionale all'interno e all'esterno del Conservatorio.
         </p>
       </section>
 
       {/* Visione */}
-      <section className="py-16 border-b border-neutral-200 dark:border-neutral-800 grid md:grid-cols-[1fr_2fr] gap-16">
-        <h2 className="font-bold text-2xl tracking-tight text-neutral-900 dark:text-white">Visione</h2>
-        <div className="space-y-4 text-neutral-600 dark:text-neutral-300 text-base leading-relaxed">
-          <p>
-            Crediamo in una comunità musicale inclusiva, internazionale e interdisciplinare.
-            Il nostro obiettivo è connettere gli studenti tra loro e con il tessuto culturale della Svizzera Italiana.
-          </p>
+      <section className="band-ink py-14 md:py-20">
+        <h2>Visione</h2>
+        <blockquote className="pull-quote mt-8">
+          Crediamo in una comunità musicale inclusiva, internazionale e interdisciplinare.
+          Il nostro obiettivo è connettere gli studenti tra loro e con il tessuto culturale della Svizzera Italiana.
+        </blockquote>
+        <div className="space-y-4 text-white text-base leading-relaxed mt-8">
           <p>
             Attraverso il portale ASSUML, il podcast CiSiamo e gli eventi organizzati durante l'anno accademico,
             costruiamo uno spazio di condivisione e crescita professionale.
@@ -37,9 +37,9 @@ export default async function AssociazionePage() {
       </section>
 
       {/* Statuto */}
-      <section className="py-16 border-b border-neutral-200 dark:border-neutral-800 grid md:grid-cols-[1fr_2fr] gap-16">
-        <h2 className="font-bold text-2xl tracking-tight text-neutral-900 dark:text-white">Statuto</h2>
-        <div className="text-neutral-600 dark:text-neutral-300 text-sm leading-relaxed space-y-3">
+      <section className="py-16 border-b border-neutral-200 dark:border-neutral-800">
+        <h2>Statuto</h2>
+        <div className="mt-8 text-sm leading-relaxed space-y-3 max-w-2xl">
           <p>Lo statuto ufficiale dell'associazione regola la governance, i diritti e i doveri dei soci.</p>
           <a
             href="/documents/statuto_AS_v151208_def.pdf"
@@ -53,24 +53,22 @@ export default async function AssociazionePage() {
       </section>
 
       {/* Comitato */}
-      <section className="py-16">
-        <h2 className="font-bold text-2xl tracking-tight text-neutral-900 dark:text-white mb-10">
-          Comitato {new Date().getFullYear()}
-        </h2>
+      <section className="py-16 border-b border-neutral-200 dark:border-neutral-800">
+        <h2>Comitato {new Date().getFullYear()}</h2>
         {committee.length === 0 ? (
-          <p className="text-sm font-mono text-neutral-400">Informazioni sul comitato in aggiornamento.</p>
+          <p className="text-sm font-mono text-neutral-500 dark:text-neutral-500 mt-8">Informazioni sul comitato in aggiornamento.</p>
         ) : (
-          <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+          <div className="mt-10 grid gap-0 divide-y divide-neutral-200 dark:divide-neutral-800">
             {committee.map(m => (
-              <div key={m.id} className="py-5 flex items-center justify-between">
-                <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 dark:text-neutral-500">
+              <div key={m.id} className="py-6 grid grid-cols-[150px_1fr] gap-10 items-start border-b border-neutral-200 dark:border-neutral-800 last:border-0">
+                <span className="font-display uppercase font-extrabold text-sm tracking-tighter text-neutral-900 dark:text-white" style={{ fontVariationSettings: "'wdth' 78" }}>
                   {m.role}
                 </span>
-                <div className="text-right">
-                  <span className="text-sm font-semibold text-neutral-900 dark:text-white block">{m.name}</span>
+                <div>
+                  <span className="text-base font-semibold text-neutral-900 dark:text-white block">{m.name}</span>
                   {m.email && (
                     <a href={`mailto:${m.email}`}
-                      className="text-[11px] font-mono text-neutral-400 hover:text-[#00CFCF] transition">
+                      className="text-xs font-mono text-neutral-500 dark:text-neutral-500 hover:text-[#00CFCF] transition mt-1 inline-block">
                       {m.email}
                     </a>
                   )}

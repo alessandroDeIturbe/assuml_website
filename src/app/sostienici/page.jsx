@@ -34,18 +34,18 @@ export default function SostienicPage() {
     <div className="max-w-6xl mx-auto px-6">
 
       {/* Header */}
-      <section className="py-20 border-b border-neutral-200 dark:border-neutral-700">
-        <h1 className="text-5xl sm:text-6xl md:text-7xl break-words tracking-tight text-neutral-900 dark:text-white leading-none">
+      <section>
+        <h1>
           Sostienici
         </h1>
-        <p className="mt-6 text-neutral-600 dark:text-neutral-400 text-lg max-w-xl">
+        <p className="mt-6 max-w-xl">
           Le tue donazioni finanziano eventi, produzioni musicali e borse di studio
           per gli studenti del Conservatorio della Svizzera Italiana.
         </p>
       </section>
 
       {/* Form donazione */}
-      <section className="py-20 grid lg:grid-cols-2 gap-12 lg:gap-24 border-b border-neutral-200 dark:border-neutral-700">
+      <section className="band-tone2 py-14 md:py-20 grid lg:grid-cols-2 gap-12 lg:gap-24">
         <div>
           <h2 className="font-bold text-3xl tracking-tight text-neutral-900 dark:text-white mb-2">Donazione libera</h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-sm mb-8">Scegli un importo o inserisci quello che preferisci. Pagamento via carta o Twint.</p>
@@ -106,25 +106,27 @@ export default function SostienicPage() {
         </div>
 
         {/* Quote sostenitore */}
-        <div className="space-y-6">
-          <h2 className="font-bold text-3xl tracking-tight text-neutral-900 dark:text-white">Quote sostenitore</h2>
-          <p className="text-neutral-600 dark:text-neutral-400 text-sm">Diventa membro sostenitore annuale e supporta l'associazione in modo continuativo.</p>
-          <div className="divide-y divide-neutral-200 dark:divide-neutral-700">
-            {[
-              { label: 'Sostenitore Base',       amount: 50,  desc: 'Nome nei credits degli eventi' },
-              { label: 'Sostenitore Plus',        amount: 150, desc: 'Accesso anticipato agli eventi + credits' },
-              { label: 'Socio Istituzionale',     amount: 500, desc: 'Logo su materiali, inviti VIP, report annuale' },
-            ].map(({ label, amount: a, desc }) => (
-              <div key={label} className="py-5 flex items-center justify-between gap-4">
-                <div>
-                  <p className="font-semibold text-sm text-neutral-900 dark:text-white">{label}</p>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">{desc}</p>
+        <div>
+          <div className="space-y-6">
+            <h2 className="font-bold text-3xl tracking-tight text-neutral-900 dark:text-white">Quote sostenitore</h2>
+            <p className="text-neutral-600 dark:text-neutral-400 text-sm">Diventa membro sostenitore annuale e supporta l'associazione in modo continuativo.</p>
+            <div className="divide-y divide-neutral-200 dark:divide-neutral-700">
+              {[
+                { label: 'Sostenitore Base',       amount: 50,  desc: 'Nome nei credits degli eventi' },
+                { label: 'Sostenitore Plus',        amount: 150, desc: 'Accesso anticipato agli eventi + credits' },
+                { label: 'Socio Istituzionale',     amount: 500, desc: 'Logo su materiali, inviti VIP, report annuale' },
+              ].map(({ label, amount: a, desc }) => (
+                <div key={label} className="py-5 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-semibold text-sm text-neutral-900 dark:text-white">{label}</p>
+                    <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">{desc}</p>
+                  </div>
+                  <span className="font-mono font-bold text-sm shrink-0 text-neutral-900 dark:text-neutral-100">{a} CHF/anno</span>
                 </div>
-                <span className="font-mono font-bold text-sm shrink-0 text-neutral-900 dark:text-neutral-100">{a} CHF/anno</span>
-              </div>
-            ))}
+              ))}
+            </div>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">Contattaci a <a href="mailto:studenti@conservatorio.ch" className="underline">studenti@conservatorio.ch</a> per le quote istituzionali.</p>
           </div>
-          <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">Contattaci a <a href="mailto:studenti@conservatorio.ch" className="underline">studenti@conservatorio.ch</a> per le quote istituzionali.</p>
         </div>
       </section>
 

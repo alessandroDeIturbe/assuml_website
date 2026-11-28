@@ -39,10 +39,10 @@ export default function ShopPage() {
     <div className="max-w-6xl mx-auto px-6">
 
       <section className="py-20 border-b border-neutral-200 dark:border-neutral-800">
-        <h1 className="text-[clamp(2.25rem,12vw,3.75rem)] tracking-tight text-neutral-900 dark:text-white leading-none">
+        <h1>
           Shop
         </h1>
-        <p className="mt-6 text-neutral-500 dark:text-neutral-400 text-base max-w-xl">
+        <p className="mt-6 text-base max-w-xl">
           Gadget ufficiali ASSUML. Ogni acquisto contribuisce direttamente ai fondi dell'associazione.
         </p>
       </section>
@@ -54,11 +54,11 @@ export default function ShopPage() {
       )}
 
       <section className="py-16">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-neutral-200 dark:bg-neutral-800">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {PRODOTTI.map(p => (
-            <div key={p.id} className="bg-white dark:bg-[#121212] p-8 flex flex-col gap-4">
+            <div key={p.id} className="border-2 border-neutral-900 dark:border-white p-8 flex flex-col gap-4">
               {/* Placeholder prodotto */}
-              <div className="aspect-square bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center rounded">
+              <div className="aspect-square bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
                 <span className="font-black text-4xl" style={{
                   background: 'linear-gradient(90deg,#FF4D4D,#00CFCF,#AAFF00)',
                   WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
@@ -72,15 +72,15 @@ export default function ShopPage() {
                     {p.tag}
                   </span>
                   {!p.disponibile && (
-                    <span className="text-xs font-mono text-neutral-600 dark:text-neutral-400">Esaurito</span>
+                    <span className="text-xs font-mono">Esaurito</span>
                   )}
                 </div>
-                <h2 className="font-semibold text-base text-neutral-900 dark:text-white">{p.nome}</h2>
-                <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">{p.colori.join(' · ')}</p>
+                <h2 className="font-semibold text-base">{p.nome}</h2>
+                <p className="text-xs font-mono">{p.colori.join(' · ')}</p>
               </div>
 
               <div className="flex items-center justify-between mt-auto">
-                <span className="font-mono font-bold text-neutral-900 dark:text-white">
+                <span className="font-display font-bold">
                   {p.prezzo} {p.valuta}
                 </span>
                 <button
@@ -94,9 +94,14 @@ export default function ShopPage() {
             </div>
           ))}
         </div>
-        <p className="mt-8 text-xs font-mono text-neutral-600 dark:text-neutral-400">
-          Spedizioni in Svizzera e UE. Pagamento via Stripe. Per ordini istituzionali: <a href="mailto:studenti@conservatorio.ch" className="underline hover:text-[#AAFF00] transition">studenti@conservatorio.ch</a>
-        </p>
+      </section>
+
+      <section className="band-tone2 py-14 md:py-20">
+        <div className="max-w-4xl">
+          <p className="text-sm">
+            Spedizioni in Svizzera e UE. Pagamento via Stripe. Per ordini istituzionali: <a href="mailto:studenti@conservatorio.ch" className="underline hover:opacity-75 transition">studenti@conservatorio.ch</a>
+          </p>
+        </div>
       </section>
     </div>
   )

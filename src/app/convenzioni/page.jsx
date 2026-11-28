@@ -28,44 +28,54 @@ export default async function ConvenzioniPage() {
         </p>
       </section>
 
-      <section className="py-16">
+      <section className="py-16 divide-y divide-neutral-200 dark:divide-neutral-800">
         {items.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="text-neutral-600 dark:text-neutral-400 font-mono text-sm">
+            <p className="font-mono text-sm">
               Nessuna convenzione attiva al momento.
             </p>
-            <p className="text-neutral-300 dark:text-neutral-700 font-mono text-xs mt-2">
+            <p className="font-mono text-xs mt-2">
               Le convenzioni vengono inserite dall'admin tramite il pannello di controllo.
             </p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <>
             {items.map(item => (
-              <div key={item.id} className="border border-neutral-200 dark:border-neutral-800 p-6 space-y-3 hover:border-neutral-400 dark:hover:border-neutral-600 transition">
-                {item.imageKey && (
-                  <div className="aspect-video bg-neutral-100 dark:bg-neutral-800 overflow-hidden mb-4">
-                    <img
-                      src={`/api/storage/img?key=${encodeURIComponent(item.imageKey)}`}
-                      alt={item.title}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#AAFF00]" />
-                <h2 className="font-semibold text-base text-neutral-900 dark:text-white">{item.title}</h2>
-                {item.subtitle && (
-                  <p className="text-sm text-neutral-500 dark:text-neutral-400">{item.subtitle}</p>
-                )}
+              <div key={item.id} className="py-10 grid md:grid-cols-[1fr_1fr] gap-8 items-start">
+                <div>
+                  {item.imageKey && (
+                    <div className="aspect-video bg-neutral-100 dark:bg-neutral-800 overflow-hidden mb-6">
+                      <img
+                        src={`/api/storage/img?key=${encodeURIComponent(item.imageKey)}`}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <h3 className="font-display uppercase font-extrabold [font-variation-settings:'wdth'_78]">
+                    {item.title}
+                  </h3>
+                </div>
+                <div>
+                  {item.subtitle && (
+                    <p className="text-sm">{item.subtitle}</p>
+                  )}
+                </div>
               </div>
             ))}
-          </div>
+          </>
         )}
-        <p className="mt-10 text-xs font-mono text-neutral-400">
-          Per aggiungere una convenzione:{' '}
-          <a href="mailto:studenti@conservatorio.ch" className="underline hover:text-[#AAFF00] transition">
-            studenti@conservatorio.ch
-          </a>
-        </p>
+      </section>
+
+      <section className="band-ink py-14 md:py-20">
+        <div className="max-w-4xl">
+          <p className="text-sm text-white">
+            Per aggiungere una convenzione:{' '}
+            <a href="mailto:studenti@conservatorio.ch" className="underline hover:opacity-75 transition">
+              studenti@conservatorio.ch
+            </a>
+          </p>
+        </div>
       </section>
     </div>
   )

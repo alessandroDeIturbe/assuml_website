@@ -93,7 +93,7 @@ export default function CisiamoPage() {
             </Link>
           )}
 
-          <p className="text-xs font-mono uppercase tracking-widest mb-8 text-amber-600 dark:text-amber-400">
+          <p className="text-xs font-mono mb-8 text-neutral-900/75 dark:text-white/75">
             {t('podcast.hubLabel')}
           </p>
 
@@ -101,13 +101,11 @@ export default function CisiamoPage() {
           <img
             src="/imgs/logos/logo_cisiamo.png"
             alt="CiSiamo Podcast"
-            className="w-full max-w-[clamp(20rem,45vw,35rem)] md:max-w-[38rem] h-auto object-contain mb-8 mx-auto md:mx-0"
+            className="w-full max-w-[14rem] h-auto object-contain mb-8"
             onError={e => { e.currentTarget.style.display = 'none' }}
           />
 
-          {/* "CiSIamo" solido · "Podcast" gradiente viola→smeraldo */}
-          <h1 className="font-black leading-none tracking-tight text-slate-950 dark:text-white mb-6"
-            style={{ fontSize: 'clamp(3rem,9vw,6rem)' }}>
+          <h1>
             {t('podcast.title1')}<br />
             {t('podcast.title2')}
           </h1>
@@ -132,7 +130,7 @@ export default function CisiamoPage() {
 
         {/* ── Ultimi episodi (YouTube RSS) ───────────────────────────── */}
         <section className="py-16 border-b border-neutral-900/10 dark:border-white/[0.08]">
-          <p className="text-xs font-mono uppercase tracking-widest mb-10 text-neutral-900/75 dark:text-white/75">
+          <p className="text-xs font-mono mb-10 text-neutral-900/75 dark:text-white/75">
             {t('podcast.episodesLabel')}
           </p>
 
@@ -176,10 +174,10 @@ export default function CisiamoPage() {
         <section className="py-16 border-b border-neutral-900/10 dark:border-white/[0.08]">
           <div className="grid md:grid-cols-[1fr_2fr] gap-12">
             <div>
-              <p className="text-xs font-mono uppercase tracking-[0.3em] mb-3 text-neutral-900/75 dark:text-white/75">
+              <p className="text-xs font-mono mb-3 text-neutral-900/75 dark:text-white/75">
                 {t('podcast.projectLabel')}
               </p>
-              <h2 className="font-black text-3xl leading-tight text-neutral-900 dark:text-white">
+              <h2>
                 {t('podcast.whoTitle')}
               </h2>
             </div>
@@ -192,7 +190,7 @@ export default function CisiamoPage() {
 
         {/* ── Festival partner ───────────────────────────────────────── */}
         <section className="py-16">
-          <p className="text-xs font-mono uppercase tracking-widest mb-10 text-neutral-900/75 dark:text-white/75">
+          <p className="text-xs font-mono mb-10 text-neutral-900/75 dark:text-white/75">
             {t('podcast.partnersLabel')}
           </p>
           <div className="grid sm:grid-cols-2 gap-px bg-neutral-900/10 dark:bg-white/[0.08]">

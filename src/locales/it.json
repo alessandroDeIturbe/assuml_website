@@ -40,14 +40,19 @@
     "ramificazioniDesc": "Festival di musica contemporanea, elettroacustica e arti sonore, coprodotto da ASSUML.",
     "ramificazioniCta": "Vai al festival →",
     "shopDesc": "Gadget ufficiali ASSUML. Ogni acquisto contribuisce ai fondi dell'associazione.",
-    "shopCta": "Vai allo shop →"
+    "shopCta": "Vai allo shop →",
+    "convenzioniDesc": "Agevolazioni e sconti per i soci ASSUML presso i partner esterni.",
+    "convenzioniCta": "Vedi le convenzioni →",
+    "guidaDesc": "Tutto quello che serve per orientarti al Conservatorio e in ASSUML.",
+    "guidaCta": "Apri la guida →"
   },
   "appunti": {
     "title": "Appunti & Dispense",
     "subtitle": "Materiale didattico condiviso dagli studenti. Ogni file è protetto da DRM.",
     "carica": "+ Carica materiale",
     "gratis": "Gratis",
-    "visualizza": "Visualizza"
+    "visualizza": "Visualizza",
+    "empty": "Nessun appunto disponibile al momento."
   },
   "notes": {
     "buyBtn": "Acquista",

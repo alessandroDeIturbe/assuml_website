@@ -40,6 +40,9 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html, body { overflow-x: clip; }
+  main { overflow-x: clip; }
+
   /* Tipografia editoriale */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
@@ -52,38 +55,68 @@
 
   p { text-wrap: pretty; }
 
-  /* Titolo di pagina su campo del tono della pagina (testo sempre nero),
-     con sovrastampa a registro sfalsato del tono vicino e grana, come una stampa riso */
-  main h1:not([data-plain]) {
+  /* Testata di pagina: la <section> che contiene l'h1 diventa un campo piatto a tutta larghezza nel tono
+     della pagina, con titolo condensato nero e un manifesto astratto a destra (--poster) */
+  main section:has(h1:not([data-plain])) {
     position: relative;
     isolation: isolate;
-    width: fit-content;
-    overflow-wrap: anywhere;
-    max-width: 100%;
-    padding: 0.06em 0.18em 0.1em;
-    background-color: var(--tone);
-    color: #0A0A0A !important;
+    padding-block: clamp(2.5rem, 7vw, 5.5rem);
+    background: var(--tone);
+    box-shadow: 0 0 0 100vmax var(--tone);
+    clip-path: inset(0 -100vmax);
+    border-bottom: 0;
+    color: #0A0A0A;
   }
-  main h1:not([data-plain])::before {
+  main section:has(h1:not([data-plain]))::before {
     content: '';
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    right: calc(50% - 50vw);
+    width: min(46vw, 28rem);
     z-index: -1;
     pointer-events: none;
-    background: var(--tone2);
-    mix-blend-mode: multiply;
-    transform: translate(-0.14em, 0.12em);
+    background: var(--poster) right center / 100% auto no-repeat;
   }
-  main h1:not([data-plain])::after {
+  main section:has(h1:not([data-plain]))::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: 0 -100vmax;
     z-index: -1;
     pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     mix-blend-mode: multiply;
-    opacity: 0.2;
+    opacity: 0.12;
   }
+  main section:has(h1:not([data-plain])) p,
+  main section:has(h1:not([data-plain])) a:not([class*="bg-"]) { color: #0A0A0A; }
+  @media (min-width: 768px) {
+    main section:has(h1:not([data-plain])) > * { max-width: calc(100% - 24rem); }
+  }
+  @media (max-width: 767px) {
+    main section:has(h1:not([data-plain]))::before { opacity: 0.28; }
+  }
+  main h1:not([data-plain]) {
+    font-size: clamp(3rem, 11.5vw, 6.25rem) !important;
+    line-height: 0.88 !important;
+    letter-spacing: -0.02em !important;
+    font-weight: 900 !important;
+    font-variation-settings: 'wdth' 62 !important;
+    text-transform: uppercase;
+    color: #0A0A0A !important;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    text-wrap: balance;
+  }
+  /* i titoli di sezione seguono la stessa famiglia, un po' meno stretti */
+  main h2 {
+    font-variation-settings: 'wdth' 78;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+  /* filetti di sezione: 2px d'inchiostro */
+  main section.border-b { border-bottom-width: 2px; border-bottom-color: #0A0A0A; }
+  .dark main section.border-b { border-bottom-color: #FFFFFF; }
 
   /* Selezione testo con colore brand */
   ::selection {
@@ -145,6 +178,35 @@
   }
   /* Foto reali (quando arrivano): bianco e nero che prende il tono del campo dietro */
   .mm-photo { filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
+
+  /* Fasce a tutta larghezza (da usare su una <section>) */
+  .band-ink, .band-tone, .band-tone2 {
+    position: relative;
+    isolation: isolate;
+    clip-path: inset(0 -100vmax);
+  }
+  .band-ink  { background: #0A0A0A; color: #FFFFFF; box-shadow: 0 0 0 100vmax #0A0A0A; }
+  .band-tone { background: var(--tone); color: #0A0A0A; box-shadow: 0 0 0 100vmax var(--tone); }
+  .band-tone2 { background: var(--tone2); color: #0A0A0A; box-shadow: 0 0 0 100vmax var(--tone2); }
+  /* Citazione grande: una frase gia presente nella pagina, in condensato nero */
+  .pull-quote {
+    font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 900;
+    font-variation-settings: 'wdth' 62;
+    text-transform: uppercase;
+    font-size: clamp(1.75rem, 4.8vw, 3.25rem);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* testo sempre leggibile nei campi di tono e nelle fasce, anche con le classi dark: delle pagine */
+  main section:has(h1:not([data-plain])) :where(h1, h2, h3, h4, p, li, span, label, small, dt, dd):not(a[class*="bg-"], a[class*="bg-"] *),
+  .band-tone :where(h1, h2, h3, h4, p, li, span, label, small, dt, dd, a, input, textarea):not(a[class*="bg-"], a[class*="bg-"] *),
+  .band-tone2 :where(h1, h2, h3, h4, p, li, span, label, small, dt, dd, a, input, textarea):not(a[class*="bg-"], a[class*="bg-"] *) { color: #0A0A0A !important; }
+  .band-ink :where(h1, h2, h3, h4, p, li, span, label, small, dt, dd, a, input, textarea):not(a[class*="bg-"], a[class*="bg-"] *) { color: #FFFFFF !important; }
+  .band-ink ::placeholder { color: rgba(255, 255, 255, 0.6); }
+  .band-tone ::placeholder, .band-tone2 ::placeholder { color: rgba(10, 10, 10, 0.6); }
 
   /* Griglia editoriale asimmetrica */
   .grid-editorial {

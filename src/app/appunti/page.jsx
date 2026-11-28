@@ -38,9 +38,9 @@ export default async function AppuntiPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-6">
-      <section className="py-20 border-b border-neutral-200 dark:border-neutral-700">
+      <section>
         <div className="flex items-end justify-between gap-8 flex-wrap">
-          <h1 className="text-5xl sm:text-6xl md:text-7xl break-words tracking-tight text-neutral-900 dark:text-white leading-none">
+          <h1>
             Appunti<br />&amp; Dispense
           </h1>
           <Link
@@ -50,11 +50,11 @@ export default async function AppuntiPage() {
             + Carica materiale
           </Link>
         </div>
-        <p className="mt-6 text-neutral-600 dark:text-neutral-400 text-base max-w-xl">
+        <p className="mt-6 max-w-xl">
           Materiale didattico condiviso dagli studenti. DRM integrato: visualizzazione solo in-app, nessun download.
         </p>
       </section>
-      <section className="py-16">
+      <section className="border-b border-neutral-200 dark:border-neutral-700">
         <AppuntiClient notes={notes} isAdmin={isAdmin} purchasedIds={purchasedIds} />
       </section>
     </div>

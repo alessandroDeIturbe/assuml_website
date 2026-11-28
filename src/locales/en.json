@@ -40,14 +40,19 @@
     "ramificazioniDesc": "A festival of contemporary music, electroacoustics and sound arts, co-produced by ASSUML.",
     "ramificazioniCta": "Go to the festival →",
     "shopDesc": "Official ASSUML merchandise. Every purchase supports the association.",
-    "shopCta": "Go to the shop →"
+    "shopCta": "Go to the shop →",
+    "convenzioniDesc": "Discounts and benefits for ASSUML members at external partners.",
+    "convenzioniCta": "See the partners →",
+    "guidaDesc": "Everything you need to find your way around the Conservatorio and ASSUML.",
+    "guidaCta": "Open the guide →"
   },
   "appunti": {
     "title": "Notes & Materials",
     "subtitle": "Study materials shared by students. Every file is DRM-protected.",
     "carica": "+ Upload material",
     "gratis": "Free",
-    "visualizza": "View"
+    "visualizza": "View",
+    "empty": "No notes available yet."
   },
   "notes": {
     "buyBtn": "Buy",
