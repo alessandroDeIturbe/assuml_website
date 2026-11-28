@@ -32,7 +32,7 @@ export default function PrivacyPage() {
       <ul className="list-disc pl-6 mt-3">
         <li className={LI}><strong>Account.</strong> Accedi con il tuo account Google: riceviamo nome, indirizzo email e foto del profilo. L&apos;accesso è consentito solo con indirizzi @conservatorio.ch e @assuml.ch.</li>
         <li className={LI}><strong>Materiali caricati.</strong> File PDF, titolo, descrizione e prezzo che scegli di pubblicare, collegati al tuo account.</li>
-        <li className={LI}><strong>Pagamenti tra studenti.</strong> Se vendi un materiale, le tue coordinate di pagamento (IBAN o numero Twint) non sono pubbliche: vengono mostrate agli utenti autenticati che avviano la procedura d&apos;acquisto del tuo materiale, perché possano pagarti. Se acquisti, carichi una ricevuta di pagamento (PDF o immagine) che viene esaminata dagli amministratori per sbloccare l&apos;accesso: ti invitiamo a oscurare eventuali dati non pertinenti prima del caricamento (ad esempio il saldo del conto o altre transazioni).</li>
+        <li className={LI}><strong>Pagamenti tra studenti.</strong> Se vendi un materiale, le tue coordinate di pagamento (IBAN o numero Twint) non sono pubbliche: vengono mostrate esclusivamente agli utenti autenticati che avviano la procedura d&apos;acquisto del tuo materiale per completarla, cioè per poterti pagare. Se acquisti, carichi una ricevuta di pagamento (PDF o immagine) che viene esaminata dagli amministratori per sbloccare l&apos;accesso: ti invitiamo a oscurare eventuali dati non pertinenti prima del caricamento (ad esempio il saldo del conto o altre transazioni).</li>
         <li className={LI}><strong>Donazioni</strong> (quando attive). Importo ed eventuali nome ed email indicati da te. I dati della carta sono gestiti direttamente da Stripe e non passano dai nostri sistemi.</li>
         <li className={LI}><strong>Dati tecnici.</strong> Indirizzo IP e informazioni di accesso, usati per sicurezza e per limitare gli abusi (ad esempio troppi tentativi di accesso o troppi invii).</li>
       </ul>
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
         <li className={LI}><strong>Google</strong>, per l&apos;autenticazione tramite account istituzionale.</li>
         <li className={LI}><strong>Cloudflare</strong>, per l&apos;instradamento e la protezione del traffico di rete.</li>
         <li className={LI}><strong>Stripe</strong>, per l&apos;elaborazione delle donazioni con carta (quando attive).</li>
-        <li className={LI}><strong>Gli altri utenti</strong>, limitatamente a titolo, descrizione e prezzo dei materiali pubblicati, e alle coordinate di pagamento del venditore per gli utenti che avviano la procedura d&apos;acquisto.</li>
+        <li className={LI}><strong>Gli altri utenti</strong>, limitatamente a titolo, descrizione e prezzo dei materiali pubblicati, e alle coordinate di pagamento del venditore, esclusivamente per gli utenti che avviano la procedura d&apos;acquisto per completarla.</li>
         <li className={LI}><strong>Gli amministratori di ASSUML</strong>, per la moderazione dei contenuti e la verifica delle ricevute.</li>
       </ul>
       <p className={P}>Non vendiamo i dati personali.</p>
