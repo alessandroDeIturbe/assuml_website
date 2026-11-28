@@ -7,7 +7,7 @@ export default function ThemeProvider({ children }) {
   return (
     <SessionProvider>
       <LanguageProvider>
-        <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
+        <NextThemesProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
         </NextThemesProvider>
       </LanguageProvider>

@@ -88,7 +88,7 @@ export default function CisiamoPage() {
             <Link href="/admin/projects/cisiamo"
               className="absolute top-6 right-0 flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono
                 border border-indigo-950/20 dark:border-white/20
-                text-indigo-950/60 dark:text-white/50
+                text-indigo-950/75 dark:text-white/65
                 hover:text-indigo-950 dark:hover:text-white
                 hover:border-indigo-950/50 dark:hover:border-white/50
                 transition">
@@ -117,7 +117,7 @@ export default function CisiamoPage() {
             </span>
           </h1>
 
-          <p className="text-base max-w-xl leading-relaxed mb-10 text-indigo-950/60 dark:text-white/60">
+          <p className="text-base max-w-xl leading-relaxed mb-10 text-indigo-950/75 dark:text-white/75">
             {g('subtitle')}
           </p>
 
@@ -137,15 +137,15 @@ export default function CisiamoPage() {
 
         {/* ── Ultimi episodi (YouTube RSS) ───────────────────────────── */}
         <section className="py-16 border-b border-indigo-950/10 dark:border-white/[0.08]">
-          <p className="text-[10px] font-mono uppercase tracking-widest mb-10 text-indigo-950/60 dark:text-white/60">
+          <p className="text-xs font-mono uppercase tracking-widest mb-10 text-indigo-950/75 dark:text-white/75">
             {t('podcast.episodesLabel')}
           </p>
 
           {rssStatus === 'loading' && (
-            <p className="text-sm text-indigo-950/40 dark:text-white/40 font-mono">{t('common.loading')}</p>
+            <p className="text-sm text-indigo-950/70 dark:text-white/65 font-mono">{t('common.loading')}</p>
           )}
           {rssStatus === 'error' && (
-            <p className="text-sm text-indigo-950/40 dark:text-white/40 font-mono">
+            <p className="text-sm text-indigo-950/70 dark:text-white/65 font-mono">
               {t('podcast.episodesError')}
               {' '}<a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer"
                 className="underline underline-offset-4 hover:text-indigo-950 dark:hover:text-white transition">
@@ -168,7 +168,7 @@ export default function CisiamoPage() {
                     </div>
                   </div>
                   <div className="pt-3 pb-1">
-                    <p className="text-xs font-mono text-indigo-950/40 dark:text-white/40 mb-1">{ep.published}</p>
+                    <p className="text-xs font-mono text-indigo-950/70 dark:text-white/65 mb-1">{ep.published}</p>
                     <p className="text-sm font-semibold leading-snug line-clamp-2 text-indigo-950 dark:text-white">{ep.title}</p>
                   </div>
                 </a>
@@ -181,14 +181,14 @@ export default function CisiamoPage() {
         <section className="py-16 border-b border-indigo-950/10 dark:border-white/[0.08]">
           <div className="grid md:grid-cols-[1fr_2fr] gap-12">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.3em] mb-3 text-indigo-950/60 dark:text-white/60">
+              <p className="text-xs font-mono uppercase tracking-[0.3em] mb-3 text-indigo-950/75 dark:text-white/75">
                 {t('podcast.projectLabel')}
               </p>
               <h2 className="font-black text-3xl leading-tight text-indigo-950 dark:text-white">
                 {t('podcast.whoTitle')}
               </h2>
             </div>
-            <div className="space-y-4 text-base leading-relaxed text-indigo-950/60 dark:text-white/60">
+            <div className="space-y-4 text-base leading-relaxed text-indigo-950/75 dark:text-white/75">
               <p>{g('whoPara1')}</p>
               <p>{g('whoPara2')}</p>
             </div>
@@ -197,7 +197,7 @@ export default function CisiamoPage() {
 
         {/* ── Festival partner ───────────────────────────────────────── */}
         <section className="py-16">
-          <p className="text-[10px] font-mono uppercase tracking-widest mb-10 text-indigo-950/60 dark:text-white/60">
+          <p className="text-xs font-mono uppercase tracking-widest mb-10 text-indigo-950/75 dark:text-white/75">
             {t('podcast.partnersLabel')}
           </p>
           <div className="grid sm:grid-cols-2 gap-px bg-indigo-950/10 dark:bg-white/[0.08]">
@@ -208,7 +208,7 @@ export default function CisiamoPage() {
                   hover:bg-white/80 dark:hover:bg-white/[0.07]">
                 <span className="inline-block w-1.5 h-1.5 rounded-full mb-4 bg-amber-500" />
                 <p className="font-semibold text-base text-indigo-950 dark:text-white">{name}</p>
-                <p className="text-xs font-mono mt-1 text-indigo-950/60 dark:text-white/60">{role}</p>
+                <p className="text-xs font-mono mt-1 text-indigo-950/75 dark:text-white/75">{role}</p>
               </Link>
             ))}
           </div>

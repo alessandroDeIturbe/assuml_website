@@ -35,25 +35,25 @@ export default function SostienicPage() {
 
       {/* Header */}
       <section className="py-20 border-b border-neutral-200 dark:border-neutral-700">
-        <span className="inline-block w-2 h-2 rounded-full bg-[#AAFF00] mb-6" />
-        <h1 className="font-black text-6xl tracking-tight text-neutral-900 dark:text-white leading-none">
+        <span aria-hidden="true" className="block h-1 w-10 bg-[#AAFF00] mb-6" />
+        <h1 className="font-black text-5xl sm:text-6xl md:text-7xl break-words tracking-tight text-neutral-900 dark:text-white leading-none">
           Sostienici
         </h1>
-        <p className="mt-6 text-neutral-500 dark:text-neutral-400 text-lg max-w-xl">
+        <p className="mt-6 text-neutral-600 dark:text-neutral-400 text-lg max-w-xl">
           Le tue donazioni finanziano eventi, produzioni musicali e borse di studio
           per gli studenti del Conservatorio della Svizzera Italiana.
         </p>
       </section>
 
       {/* Form donazione */}
-      <section className="py-20 grid md:grid-cols-[1fr_1fr] gap-24 border-b border-neutral-200 dark:border-neutral-700">
+      <section className="py-20 grid lg:grid-cols-2 gap-12 lg:gap-24 border-b border-neutral-200 dark:border-neutral-700">
         <div>
           <h2 className="font-bold text-3xl tracking-tight text-neutral-900 dark:text-white mb-2">Donazione libera</h2>
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-8">Scegli un importo o inserisci quello che preferisci. Pagamento via carta o Twint.</p>
+          <p className="text-neutral-600 dark:text-neutral-400 text-sm mb-8">Scegli un importo o inserisci quello che preferisci. Pagamento via carta o Twint.</p>
 
           <form onSubmit={handleDonate} className="space-y-6">
             {/* Preset */}
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {PRESETS.map((p) => (
                 <button
                   key={p}
@@ -61,8 +61,8 @@ export default function SostienicPage() {
                   onClick={() => { setAmount(String(p)); setCustom(false) }}
                   className={`py-3 text-sm font-mono font-bold border transition ${
                     amount === String(p) && !custom
-                      ? 'bg-neutral-900 text-white border-neutral-900'
-                      : 'border-neutral-300 hover:border-neutral-900'
+                      ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-neutral-900 dark:border-white'
+                      : 'border-neutral-300 hover:border-neutral-900 dark:border-neutral-700 dark:hover:border-white'
                   }`}
                 >
                   {p} CHF
@@ -75,7 +75,7 @@ export default function SostienicPage() {
               <button
                 type="button"
                 onClick={() => { setCustom(true); setAmount('') }}
-                className={`text-xs font-mono underline underline-offset-4 transition ${custom ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-900'}`}
+                className={`text-xs font-mono underline underline-offset-4 transition ${custom ? 'text-neutral-900 dark:text-white' : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'}`}
               >
                 Importo personalizzato
               </button>
@@ -87,29 +87,29 @@ export default function SostienicPage() {
                   placeholder="CHF"
                   value={amount}
                   onChange={e => setAmount(e.target.value)}
-                  className="border-b border-neutral-900 text-sm font-mono py-1 px-2 w-28 focus:outline-none"
+                  className="bg-transparent text-neutral-900 dark:text-white border-b border-neutral-900 dark:border-white text-sm font-mono py-1 px-2 w-28"
                   autoFocus
                 />
               )}
             </div>
 
-            {error && <p className="text-[#FF4D4D] text-sm font-mono">{error}</p>}
+            {error && <p role="alert" className="text-ink-red dark:text-brand-red text-sm font-mono">{error}</p>}
 
             <button
               type="submit"
               disabled={!amount || loading}
-              className="w-full py-4 bg-neutral-900 text-white font-semibold text-sm hover:bg-neutral-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full py-4 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold text-sm hover:bg-neutral-700 dark:hover:bg-neutral-200 transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {loading ? 'Reindirizzamento…' : `Dona ${amount ? `${amount} CHF` : ''} →`}
             </button>
-            <p className="text-xs text-neutral-400 font-mono">Pagamento sicuro via Stripe. Twint disponibile.</p>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">Pagamento sicuro via Stripe. Twint disponibile.</p>
           </form>
         </div>
 
         {/* Quote sostenitore */}
         <div className="space-y-6">
           <h2 className="font-bold text-3xl tracking-tight text-neutral-900 dark:text-white">Quote sostenitore</h2>
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm">Diventa membro sostenitore annuale e supporta l'associazione in modo continuativo.</p>
+          <p className="text-neutral-600 dark:text-neutral-400 text-sm">Diventa membro sostenitore annuale e supporta l'associazione in modo continuativo.</p>
           <div className="divide-y divide-neutral-200 dark:divide-neutral-700">
             {[
               { label: 'Sostenitore Base',       amount: 50,  desc: 'Nome nei credits degli eventi' },
@@ -119,13 +119,13 @@ export default function SostienicPage() {
               <div key={label} className="py-5 flex items-center justify-between gap-4">
                 <div>
                   <p className="font-semibold text-sm text-neutral-900 dark:text-white">{label}</p>
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-0.5">{desc}</p>
+                  <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">{desc}</p>
                 </div>
                 <span className="font-mono font-bold text-sm shrink-0 text-neutral-900 dark:text-neutral-100">{a} CHF/anno</span>
               </div>
             ))}
           </div>
-          <p className="text-xs text-neutral-400 font-mono">Contattaci a <a href="mailto:studenti@conservatorio.ch" className="underline">studenti@conservatorio.ch</a> per le quote istituzionali.</p>
+          <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">Contattaci a <a href="mailto:studenti@conservatorio.ch" className="underline">studenti@conservatorio.ch</a> per le quote istituzionali.</p>
         </div>
       </section>
 

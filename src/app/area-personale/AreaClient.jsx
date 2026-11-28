@@ -46,7 +46,7 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
         )}
         <div>
           <h1 className="font-bold text-2xl text-neutral-900 dark:text-white">{user?.name ?? 'Utente'}</h1>
-          <p className="text-sm font-mono text-neutral-400">{user?.email}</p>
+          <p className="text-sm font-mono text-neutral-600 dark:text-neutral-400">{user?.email}</p>
         </div>
       </section>
 
@@ -81,7 +81,7 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
           </Link>
         </div>
         {myNotes.length === 0 ? (
-          <p className="text-sm text-neutral-400 font-mono">Nessun materiale caricato.</p>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400 font-mono">Nessun materiale caricato.</p>
         ) : (
           <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
             {myNotes.map(n => {
@@ -90,7 +90,7 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
                 <div key={n.id} className="py-5 flex items-center justify-between gap-4">
                   <div>
                     <p className="text-sm font-semibold text-neutral-900 dark:text-white">{n.title}</p>
-                    <p className="text-xs font-mono text-neutral-400 mt-0.5">
+                    <p className="text-xs font-mono text-neutral-600 dark:text-neutral-400 mt-0.5">
                       {new Date(n.createdAt).toLocaleDateString('it-IT')} ·{' '}
                       {n.price === 0 ? 'Gratuito' : `${n.price} ${n.currency}`}
                     </p>
@@ -110,7 +110,7 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
       <section className="py-12">
         <h2 className="font-bold text-xl text-neutral-900 dark:text-white mb-8">Appunti acquistati</h2>
         {myPurchases.length === 0 ? (
-          <p className="text-sm text-neutral-400 font-mono">Nessun acquisto effettuato.</p>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400 font-mono">Nessun acquisto effettuato.</p>
         ) : (
           <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
             {myPurchases.map(p => {

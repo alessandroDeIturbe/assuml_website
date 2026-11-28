@@ -32,7 +32,7 @@ export default async function ConvenzioniPage() {
       <section className="py-16">
         {items.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="text-neutral-400 dark:text-neutral-600 font-mono text-sm">
+            <p className="text-neutral-600 dark:text-neutral-400 font-mono text-sm">
               Nessuna convenzione attiva al momento.
             </p>
             <p className="text-neutral-300 dark:text-neutral-700 font-mono text-xs mt-2">

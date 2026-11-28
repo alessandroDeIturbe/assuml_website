@@ -68,16 +68,16 @@ export default function ShopPage() {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 border"
+                  <span className="text-xs font-mono uppercase tracking-widest px-2 py-0.5 border"
                     style={{ color: TAG_COLOR[p.tag] ?? '#888', borderColor: (TAG_COLOR[p.tag] ?? '#888') + '44' }}>
                     {p.tag}
                   </span>
                   {!p.disponibile && (
-                    <span className="text-[10px] font-mono text-neutral-400">Esaurito</span>
+                    <span className="text-xs font-mono text-neutral-600 dark:text-neutral-400">Esaurito</span>
                   )}
                 </div>
                 <h2 className="font-semibold text-base text-neutral-900 dark:text-white">{p.nome}</h2>
-                <p className="text-xs text-neutral-400 font-mono">{p.colori.join(' · ')}</p>
+                <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">{p.colori.join(' · ')}</p>
               </div>
 
               <div className="flex items-center justify-between mt-auto">
@@ -95,7 +95,7 @@ export default function ShopPage() {
             </div>
           ))}
         </div>
-        <p className="mt-8 text-xs font-mono text-neutral-400">
+        <p className="mt-8 text-xs font-mono text-neutral-600 dark:text-neutral-400">
           Spedizioni in Svizzera e UE. Pagamento via Stripe. Per ordini istituzionali: <a href="mailto:studenti@conservatorio.ch" className="underline hover:text-[#AAFF00] transition">studenti@conservatorio.ch</a>
         </p>
       </section>

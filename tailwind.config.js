@@ -12,25 +12,26 @@ module.exports = {
         'brand-red':  '#FF4D4D',
         'brand-cyan': '#00CFCF',
         'brand-acid': '#AAFF00',
-        coral:  '#FF4D4D',
-        cyan:   '#00CFCF',
-        acid:   '#AAFF00',
+        // varianti scure per testo su sfondo chiaro (>= 4.5:1 su bianco)
+        'ink-red':  '#C62828',
+        'ink-cyan': '#00696B',
+        'ink-acid': '#4D6B00',
       },
       backgroundImage: {
         'brand-gradient': 'linear-gradient(90deg, #FF4D4D 0%, #00CFCF 50%, #AAFF00 100%)',
       },
       fontFamily: {
-        sans: ['Inter', 'DM Sans', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Menlo', 'monospace'],
+        sans: ['var(--font-sans)', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        mono: ['var(--font-mono)', 'Menlo', 'monospace'],
       },
       keyframes: {
         'fade-in': {
-          from: { opacity: '0', transform: 'translateY(8px)' },
+          from: { opacity: '0', transform: 'translateY(4px)' },
           to:   { opacity: '1', transform: 'translateY(0)' },
         },
       },
       animation: {
-        'fade-in': 'fade-in 0.3s ease-out both',
+        'fade-in': 'fade-in 0.18s cubic-bezier(0.22,1,0.36,1) both',
       },
     },
   },

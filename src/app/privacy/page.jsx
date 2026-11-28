@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <h1 className="font-black text-5xl tracking-tight text-neutral-900 dark:text-white leading-none">
         Informativa sulla privacy
       </h1>
-      <p className="mt-4 text-sm font-mono text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p>
+      <p className="mt-4 text-sm font-mono text-neutral-600 dark:text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p>
       <p className={P}>
         Questa pagina spiega quali dati personali tratta il sito di ASSUML, perché, con chi li condivide e quali sono i tuoi diritti.
         Si applica la Legge federale svizzera sulla protezione dei dati (nLPD) e, in via prudenziale per gli studenti residenti nell&apos;Unione europea, il GDPR.

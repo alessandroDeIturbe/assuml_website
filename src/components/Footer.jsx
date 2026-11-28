@@ -33,71 +33,65 @@ const COLS = [
 export default function Footer() {
   return (
     <footer className="border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212]">
-      <div className="max-w-6xl mx-auto px-6 py-10">
-        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-10">
+      <div className="max-w-6xl mx-auto px-6 py-8 md:py-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 lg:gap-10">
 
           {/* Brand */}
-          <div className="space-y-3">
+          <div className="col-span-2 lg:col-span-1 space-y-3">
             <div className="flex items-center gap-3">
               <div className="relative w-10 h-10 shrink-0">
-                <Image src="/imgs/logos/assuml_logo.png" alt="ASSUML" fill className="object-contain" sizes="40px" />
+                <Image src="/imgs/logos/assuml_logo.png" alt="" fill className="object-contain" sizes="40px" />
               </div>
-              <span className="font-black text-xl tracking-tight" style={{
-                background: 'linear-gradient(90deg,#FF4D4D,#00CFCF,#AAFF00)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-              }}>ASSUML</span>
+              <span className="font-black text-xl tracking-tight text-brand">ASSUML</span>
             </div>
-            <p className="text-xs font-mono text-neutral-400 leading-relaxed">
+            <p className="text-xs font-mono text-neutral-600 dark:text-neutral-400 leading-relaxed">
               Associazione Studenti<br />
               Conservatorio della<br />
               Svizzera Italiana
             </p>
             <a href="mailto:studenti@conservatorio.ch"
-              className="text-xs font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition underline underline-offset-4">
+              className="inline-block py-1.5 break-all text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors duration-150 underline underline-offset-4">
               studenti@conservatorio.ch
             </a>
           </div>
 
           {/* Link columns */}
           {COLS.map(col => (
-            <div key={col.title}>
-              <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 mb-4">{col.title}</p>
-              <ul className="space-y-2.5">
+            <nav key={col.title} aria-label={col.title}>
+              <h2 className="text-xs font-mono uppercase tracking-widest text-neutral-600 dark:text-neutral-400 mb-3">{col.title}</h2>
+              <ul>
                 {col.links.map(({ href, label }) => (
                   <li key={href}>
                     <Link href={href}
-                      className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition">
+                      className="inline-block py-2 text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors duration-150">
                       {label}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
         </div>
 
         {/* Bottom bar */}
         <div className="mt-8 pt-4 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-xs font-mono text-neutral-400">
+          <p className="text-xs font-mono tabular-nums text-neutral-600 dark:text-neutral-400">
             © {new Date().getFullYear()} ASSUML — Tutti i diritti riservati
           </p>
-          <div className="flex items-center gap-6">
-            <Link href="/privacy" className="text-xs font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <Link href="/privacy" className="inline-flex min-h-11 items-center text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors duration-150">
               Privacy
             </Link>
-            <Link href="/termini" className="text-xs font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition">
+            <Link href="/termini" className="inline-flex min-h-11 items-center text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors duration-150">
               Termini
             </Link>
-            <Link href="/cisiamo" className="text-xs font-mono text-neutral-400 hover:text-[#00CFCF] transition">
-              Podcast
-            </Link>
             <a href="https://www.youtube.com/@CiSIamoPodcast" target="_blank" rel="noopener noreferrer"
-              className="text-xs font-mono text-neutral-400 hover:text-[#FF0000] transition">
-              YouTube
+              className="inline-flex min-h-11 items-center text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors duration-150">
+              YouTube<span className="sr-only"> (si apre in una nuova scheda)</span>
             </a>
             <a href="https://open.spotify.com/show/67aZjwavqo0YFM4he8NE4i" target="_blank" rel="noopener noreferrer"
-              className="text-xs font-mono text-neutral-400 hover:text-[#1DB954] transition">
-              Spotify
+              className="inline-flex min-h-11 items-center text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors duration-150">
+              Spotify<span className="sr-only"> (si apre in una nuova scheda)</span>
             </a>
           </div>
         </div>

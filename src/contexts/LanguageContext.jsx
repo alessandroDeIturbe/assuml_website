@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useContext, useState, useCallback } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect } from 'react'
 import it from '@/locales/it.json'
 import en from '@/locales/en.json'
 
@@ -9,6 +9,8 @@ const LanguageContext = createContext({ lang: 'it', t: (k) => k, setLang: () => 
 
 export function LanguageProvider({ children }) {
   const [lang, setLang] = useState('it')
+
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   const t = useCallback((keyPath) => {
     const keys = keyPath.split('.')
