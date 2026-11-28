@@ -92,6 +92,7 @@ export default function PayModal({ note, onClose, onSuccess }) {
             </div>
             <p className="text-[10px] text-neutral-400 font-mono mt-2">
               La ricevuta verrà verificata dall'admin ASSUML prima di sbloccare l'accesso al file.
+              Oscura i dati non pertinenti (saldo del conto, altre transazioni) prima di caricarla.
             </p>
           </div>
 

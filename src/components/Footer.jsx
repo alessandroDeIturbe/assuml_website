@@ -85,6 +85,9 @@ export default function Footer() {
             <Link href="/privacy" className="text-xs font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition">
               Privacy
             </Link>
+            <Link href="/termini" className="text-xs font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition">
+              Termini
+            </Link>
             <Link href="/cisiamo" className="text-xs font-mono text-neutral-400 hover:text-[#00CFCF] transition">
               Podcast
             </Link>
