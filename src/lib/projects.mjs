@@ -106,7 +106,7 @@ export function listProjects(rows) {
     if (RESERVED.has(r.slug)) continue
     const v = normalizeProject(r.content).value
     items.push({
-      slug: r.slug, name: v.name || r.slug, subtitle: v.subtitle, legacy: false, published: v.published, archived: v.archived, order: v.order,
+      slug: r.slug, name: v.name || r.slug, subtitle: v.subtitle, name_en: v.name_en, subtitle_en: v.subtitle_en, legacy: false, published: v.published, archived: v.archived, order: v.order,
       updatedAt: iso(r.updatedAt), href: `/progetti/${r.slug}`, editHref: `/admin/progetti/${r.slug}`,
     })
   }

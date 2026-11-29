@@ -8,15 +8,14 @@ import { useSession, signOut } from 'next-auth/react'
 import { useLang }       from '@/contexts/LanguageContext'
 
 // ── Struttura menu (generata con t() per supporto i18n) ──────────────────
-function buildNav(t) {
+function buildNav(t, lang, projects) {
   return [
     { label: t('nav.chiSiamo'),  href: '/associazione' },
     { label: t('nav.eventi'),    href: '/eventi' },
     {
       label: t('nav.progetti'),
       dropdown: [
-        { href: '/cisiamo',       label: t('nav.cisiamoPodcast') },
-        { href: '/ramificazioni', label: t('nav.ramificazioni') },
+        ...projects.map(p => ({ href: p.href, label: p.slug === 'cisiamo' ? t('nav.cisiamoPodcast') : p.slug === 'ramificazioni' ? t('nav.ramificazioni') : (lang === 'en' && p.name_en ? p.name_en : p.name) })),
         { href: '/progetti',      label: t('nav.tuttiProgetti') },
       ],
     },
@@ -77,7 +76,7 @@ function ThemeIcon({ dark }) {
   )
 }
 
-export default function Navbar() {
+export default function Navbar({ projects = [] }) {
   const [mobileOpen,  setMobileOpen]  = useState(false)
   const [dropOpen,    setDropOpen]    = useState(false)   // user avatar dropdown
   const [openMenu,    setOpenMenu]    = useState(null)    // quale dropdown nav è aperto (label)
@@ -117,7 +116,7 @@ export default function Navbar() {
   const langLabel   = lang === 'it' ? 'Switch to English' : "Passa all'italiano"
   const themeLabel  = resolvedTheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'
 
-  const NAV_STRUCTURE = buildNav(t)
+  const NAV_STRUCTURE = buildNav(t, lang, projects)
 
   function toggleMobileSection(label) {
     setMobileExpanded(prev => ({ ...prev, [label]: !prev[label] }))
