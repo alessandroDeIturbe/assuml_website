@@ -118,6 +118,15 @@
   main section.border-b { border-bottom-width: 2px; border-bottom-color: #0A0A0A; }
   .dark main section.border-b { border-bottom-color: #FFFFFF; }
 
+  /* Area admin (contenitore [data-admin] in src/app/admin/layout.jsx): titoli di sezione non maiuscoli né condensati,
+     niente footer del sito. Gli h1 dell'admin hanno data-plain, quindi non diventano testate a poster. */
+  [data-admin] h2, [data-admin] h3 {
+    font-variation-settings: 'wdth' 108;
+    text-transform: none;
+    letter-spacing: -0.025em;
+  }
+  body:has([data-admin]) footer { display: none; }
+
   /* Selezione testo con colore brand */
   ::selection {
     background: #00CFCF;

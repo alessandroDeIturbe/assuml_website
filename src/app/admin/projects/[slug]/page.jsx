@@ -36,7 +36,7 @@ export default async function ProjectAdminPage({ params }) {
         </a>
         <div className="mt-6">
           <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D4D] mb-4" />
-          <h1 className="font-black text-4xl tracking-tight text-neutral-900 dark:text-white leading-none">
+          <h1 data-plain className="font-black text-4xl tracking-tight text-neutral-900 dark:text-white leading-none">
             {SLUGS[slug]}
           </h1>
           <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Editor contenuti pagina pubblica</p>
