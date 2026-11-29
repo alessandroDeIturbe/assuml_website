@@ -52,7 +52,7 @@ export default function StoragePanel() {
           ? <a href={MINIO_CONSOLE} target="_blank" rel="noopener noreferrer" className={btnLink}>Apri la console dello storage ↗</a>
           : <a href="/admin/storage-console" target="_blank" rel="noopener noreferrer" className={btnLink}>Apri console dello storage ↗<span className="sr-only"> (nuova scheda; funziona solo dal Mac dove gira il sito)</span></a>}
       </AdminHeader>
-      <p className={`px-4 sm:px-8 pt-4 ${hintCls}`}>La console (filer di SeaweedFS) si apre solo dal browser del Mac dove gira lo stack; da remoto la pagina spiega perché non è disponibile.</p>
+      <p className={`px-4 sm:px-8 pt-4 ${hintCls}`}>La console dello storage si apre solo dal browser del Mac dove gira lo stack e chiede le credenziali di amministratore; da remoto la pagina spiega perché non è disponibile.</p>
       <div className="px-4 sm:px-8 py-8 space-y-4">
         <form onSubmit={e => { e.preventDefault(); load(prefix) }} className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[16rem] max-w-xl">

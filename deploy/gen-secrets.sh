@@ -38,6 +38,9 @@ upgrade() { # aggiunge variabili mancanti
   add S3_APP_KEY "app_$(openssl rand -hex 6)"; add S3_APP_SECRET "$(r)"
   add S3_CONFIG "./env/$1.s3.json"
   add SEAWEED_IMAGE "chrislusf/seaweedfs@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9"; add POSTGRES_IMAGE "postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d"
+  # MinIO (attivo solo con STORAGE=minio, aggiunto a mano al passaggio dell'env): immagine pinnata e console su MINIO_PORT+1
+  add MINIO_IMAGE "pgsty/minio@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372"
+  add MINIO_CONSOLE_PORT "$(( $(sed -n 's/^MINIO_PORT=//p' "$f") + 1 ))"
   chmod 600 "$f"
   # config S3: admin (tutto) + app (solo lettura/scrittura/lista sul proprio bucket, niente gestione bucket)
   ( set -a; . "./$f"; set +a; umask 077

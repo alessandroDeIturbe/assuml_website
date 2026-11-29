@@ -27,7 +27,7 @@ export default function Bacheca({ initial = null }) {
 
   return (
     <aside role="status" aria-label="Avviso ASSUML"
-      className="band-tone mm-halftone mt-6 border-2 border-[#0A0A0A] px-5 py-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 motion-safe:animate-fade-in">
+      className="band-tone mt-6 py-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 motion-safe:animate-fade-in">
       <div className="min-w-0 flex-1 basis-64">
         <p className="text-xs font-mono uppercase tracking-widest mb-1">AVVISO</p>
         <h2 className="text-2xl leading-tight">{announcement.title}</h2>

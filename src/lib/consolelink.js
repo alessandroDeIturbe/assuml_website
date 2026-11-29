@@ -13,7 +13,7 @@ export function consoleLink(raw) {
   return u.href
 }
 
-// Console del filer SeaweedFS pubblicata SOLO su loopback del Mac (deploy/compose.console.yml). STORAGE_CONSOLE_URL deve essere http://127.0.0.1:<porta>/… o http://localhost:<porta>/…
+// Console dello storage pubblicata SOLO su loopback del Mac (MinIO: compose.minio.yml, porta MINIO_CONSOLE_PORT; SeaweedFS: compose.console.yml + STORAGE_CONSOLE_URL). L'URL deve essere http://127.0.0.1:<porta>/… o http://localhost:<porta>/…
 // Si apre solo se anche la richiesta arriva dal Mac (Host di loopback, nessun cf-connecting-ip): da remoto un link a 127.0.0.1 punterebbe al PC dell'admin.
 const isLoopHost = (h) => h === 'localhost' || h === '::1' || /^127\.\d+\.\d+\.\d+$/.test(h)
 export function storageConsoleTarget(raw, host, cfIp) {
