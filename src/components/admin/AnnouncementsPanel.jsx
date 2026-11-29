@@ -9,6 +9,8 @@ export default function AnnouncementsPanel({ initialAnnouncements }) {
   const [items, setItems] = useState(initialAnnouncements)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
+  const [titleEn, setTitleEn] = useState('')
+  const [bodyEn, setBodyEn] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [confirm, setConfirm] = useState(null)
@@ -92,14 +94,6 @@ export default function AnnouncementsPanel({ initialAnnouncements }) {
             <TextField id="ann-title" label="Titolo" required value={title} onChange={e => setTitle(e.target.value)} hint="Es. Riunione assemblea 15 giugno" />
             <TextArea id="ann-body" label="Testo" required rows={5} value={body} onChange={e => setBody(e.target.value)} />
             <p className={`text-[13px] ${mutedCls}`}>{body.length} caratteri</p>
-            <details className="border-t-2 border-neutral-900 dark:border-white pt-3">
-              <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-neutral-900 dark:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-2">Versione inglese (facoltativa)</summary>
-              <p className={`mb-3 text-[13px] ${mutedCls}`}>Un campo vuoto mostra il testo italiano anche sul sito in inglese.</p>
-              <div className="space-y-4">
-                <TextField id="ann-title-en" label="Titolo in inglese" maxLength={200} value={titleEn} onChange={e => setTitleEn(e.target.value)} />
-                <TextArea id="ann-body-en" label="Testo in inglese" rows={4} maxLength={5000} value={bodyEn} onChange={e => setBodyEn(e.target.value)} />
-              </div>
-            </details>
             <details className="border-t-2 border-neutral-900 dark:border-white pt-3">
               <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-neutral-900 dark:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-2">Versione inglese (facoltativa)</summary>
               <p className={`mb-3 text-[13px] ${mutedCls}`}>Un campo vuoto mostra il testo italiano anche sul sito in inglese.</p>

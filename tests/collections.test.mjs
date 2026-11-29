@@ -81,3 +81,9 @@ test('toForm e toBody: andata e ritorno', () => {
   assert.equal(toBody('event', { ...toForm('event', {}), date: 'xx' }).date, '')
   for (const k of Object.keys(KINDS)) assert.equal(typeof KINDS[k].api, 'string')
 })
+
+test('email del comitato: niente parametri mailto', () => {
+  const base = { name: 'Maria Rossi', role: 'Presidente' }
+  assert.equal(normalize('member', { ...base, email: 'a@b.ch?bcc=x@y.ch' }).ok, false)
+  assert.equal(normalize('member', { ...base, email: 'maria.rossi@conservatorio.ch' }).ok, true)
+})

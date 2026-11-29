@@ -15,14 +15,14 @@ export default async function PrivacyPage() {
   const t = tFor(lang)
   return (
     <>
-    <section className="max-w-6xl mx-auto px-6 py-20">
+    <section lang="it" className="max-w-6xl mx-auto px-6 py-20">
       <h1>
         Informativa sulla privacy
       </h1>
       {lang === 'en' && <p lang="en" className="mt-4 text-base font-semibold">{t('legal.notice')}</p>}
       <p className="mt-4 text-sm font-mono text-neutral-600 dark:text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p>
     </section>
-    <div className="max-w-3xl mx-auto px-6 py-12">
+    <div lang="it" className="max-w-3xl mx-auto px-6 py-12">
       <p className={P}>
         Questa pagina spiega quali dati personali tratta il sito di ASSUML, perché, con chi li condivide e quali sono i tuoi diritti.
         Si applica la Legge federale svizzera sulla protezione dei dati (nLPD) e, in via prudenziale per gli studenti residenti nell&apos;Unione europea, il GDPR.

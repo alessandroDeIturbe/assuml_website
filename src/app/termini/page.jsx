@@ -14,8 +14,8 @@ export default async function TerminiPage() {
   const t = tFor(lang)
   return (
     <>
-    <section className="max-w-6xl mx-auto px-6 py-20"><h1>Termini e condizioni</h1>{lang === 'en' && <p lang="en" className="mt-4 text-base font-semibold">{t('legal.notice')}</p>}<p className="mt-4 text-sm font-mono text-neutral-600 dark:text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p></section>
-    <div className="max-w-3xl mx-auto px-6 py-12">
+    <section lang="it" className="max-w-6xl mx-auto px-6 py-20"><h1>Termini e condizioni</h1>{lang === 'en' && <p lang="en" className="mt-4 text-base font-semibold">{t('legal.notice')}</p>}<p className="mt-4 text-sm font-mono text-neutral-600 dark:text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p></section>
+    <div lang="it" className="max-w-3xl mx-auto px-6 py-12">
       <p className={P}>
         Usando il portale di ASSUML (Associazione Studenti Conservatorio della Svizzera Italiana) accetti queste condizioni.
         Come trattiamo i tuoi dati è spiegato nell&apos;<a className="underline underline-offset-4" href="/privacy">informativa sulla privacy</a>.

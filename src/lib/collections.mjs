@@ -144,7 +144,7 @@ export function normalize(kind, input) {
       data[f.k] = typeof v === 'boolean' ? v : f.fallback
     } else if (f.type === 'email') {
       const s = str(v)
-      if (s && (s.length > 254 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s))) return fail('indirizzo non valido')
+      if (s && (s.length > 254 || !/^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(s))) return fail('indirizzo non valido')
       data[f.k] = s || null
     } else if (f.type === 'url') {
       const s = str(v)
