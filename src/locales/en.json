@@ -53,7 +53,10 @@
     "carica": "+ Upload material",
     "gratis": "Free",
     "visualizza": "View",
-    "empty": "No notes available yet."
+    "empty": "No notes available yet.",
+    "intro": "Study materials shared by students. Built-in DRM: viewing in-app only, no downloads.",
+    "confirmDelete": "Remove this note from the public list?",
+    "anonymous": "Anonymous"
   },
   "notes": {
     "buyBtn": "Buy",

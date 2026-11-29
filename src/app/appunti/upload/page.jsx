@@ -1,11 +1,13 @@
 'use client'
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { useLang } from '@/contexts/LanguageContext'
 
 const ACCEPTED = '.pdf'
 const MAX_MB   = 25
 
 export default function UploadPage() {
+  const { t } = useLang()
   const router = useRouter()
   const fileRef    = useRef(null)
   const [file, setFile]         = useState(null)
@@ -23,7 +25,7 @@ export default function UploadPage() {
     if (f.size > MAX_MB * 1024 * 1024) {
       setFile(null)
       if (fileRef.current) fileRef.current.value = ''
-      setErrorMsg(`File troppo grande (max ${MAX_MB} MiB)`)
+      setErrorMsg(t('upload.errTooBig', { max: MAX_MB }))
       return
     }
     setFile(f)
@@ -38,7 +40,7 @@ export default function UploadPage() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!file) { setErrorMsg('Seleziona un file'); return }
+    if (!file) { setErrorMsg(t('upload.errNoFile')); return }
     setStatus('uploading')
     setProgress(10)
 
@@ -57,7 +59,7 @@ export default function UploadPage() {
         }),
       })
       const { noteId, uploadUrl, proxyUrl, error } = await metaRes.json()
-      if (!metaRes.ok) throw new Error(error ?? 'Errore server')
+      if (!metaRes.ok) throw new Error(error ?? t('upload.errServer'))
       setProgress(40)
 
       // 2. PUT file — usa proxy same-origin in dev per evitare CORS MinIO
@@ -70,7 +72,7 @@ export default function UploadPage() {
       })
       if (!uploadRes.ok) {
         const msg = await uploadRes.text().catch(() => '')
-        throw new Error(`Upload fallito (${uploadRes.status})${msg ? ': ' + msg : ''}`)
+        throw new Error(`${t('upload.errUpload', { status: uploadRes.status })}${msg ? ': ' + msg : ''}`)
       }
       setProgress(100)
       setStatus('success')
@@ -87,9 +89,9 @@ export default function UploadPage() {
 
       <div className="mb-10">
         <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D4D] mb-4" />
-        <h1 className="font-black text-4xl tracking-tight">Carica materiale</h1>
+        <h1 className="font-black text-4xl tracking-tight">{t('upload.title')}</h1>
         <p className="mt-2 text-sm text-neutral-500">
-          Il file sarà in revisione fino all'approvazione da parte degli admin ASSUML.
+          {t('upload.intro')}
         </p>
       </div>
 
@@ -112,31 +114,31 @@ export default function UploadPage() {
           {file
             ? <p className="text-sm font-mono font-bold text-neutral-900 dark:text-white">{file.name} · {(file.size/1024/1024).toFixed(1)} MB</p>
             : <>
-                <p className="text-sm text-neutral-500">Trascina qui o clicca per selezionare</p>
-                <p className="text-xs font-mono text-neutral-400 mt-1">Solo PDF · max {MAX_MB} MiB</p>
+                <p className="text-sm text-neutral-500">{t('upload.dropHint')}</p>
+                <p className="text-xs font-mono text-neutral-400 mt-1">{t('upload.dropFormat', { max: MAX_MB })}</p>
               </>
           }
         </div>
 
         {/* Campi */}
         {[
-          { label: 'Titolo *',     value: title,  set: setTitle,  type: 'text',   placeholder: 'Es. Armonia tonale — appunti completi' },
+          { label: 'upload.titleLabel', value: title,  set: setTitle,  type: 'text',   placeholder: 'upload.titlePlaceholder' },
         ].map(({ label, value, set, type, placeholder }) => (
           <div key={label} className="space-y-1">
-            <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">{label}</label>
+            <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">{t(label)}</label>
             <input
               type={type} required value={value} onChange={e => set(e.target.value)}
-              placeholder={placeholder}
+              placeholder={t(placeholder)}
               className="w-full border-b border-neutral-300 dark:border-neutral-700 bg-transparent py-2 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white transition"
             />
           </div>
         ))}
 
         <div className="space-y-1">
-          <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">Descrizione</label>
+          <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">{t('upload.descLabel')}</label>
           <textarea
             rows={3} value={desc} onChange={e => setDesc(e.target.value)}
-            placeholder="Breve descrizione del contenuto…"
+            placeholder={t('upload.descPlaceholder')}
             className="w-full border-b border-neutral-300 dark:border-neutral-700 bg-transparent py-2 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white transition resize-none"
           />
         </div>
@@ -144,14 +146,14 @@ export default function UploadPage() {
         {/* Prezzo */}
         <div className="flex gap-4">
           <div className="flex-1 space-y-1">
-            <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">Prezzo (0 = gratuito)</label>
+            <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">{t('upload.priceLabel')}</label>
             <input
               type="number" min="0" step="0.5" value={price} onChange={e => setPrice(e.target.value)}
               className="w-full border-b border-neutral-300 dark:border-neutral-700 bg-transparent py-2 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white transition"
             />
           </div>
           <div className="w-24 space-y-1">
-            <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">Valuta</label>
+            <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">{t('upload.currencyLabel')}</label>
             <select
               value={currency} onChange={e => setCurrency(e.target.value)}
               className="w-full border-b border-neutral-300 dark:border-neutral-700 bg-transparent py-2 text-sm focus:outline-none dark:bg-neutral-900"
@@ -172,7 +174,7 @@ export default function UploadPage() {
         )}
 
         {status === 'success' && (
-          <p className="text-sm font-mono text-[#AAFF00]">✓ Caricato. In attesa di approvazione.</p>
+          <p className="text-sm font-mono text-[#AAFF00]">{t('upload.success')}</p>
         )}
 
         <button
@@ -180,7 +182,7 @@ export default function UploadPage() {
           disabled={status === 'uploading' || status === 'success'}
           className="w-full py-3.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-semibold hover:opacity-75 transition disabled:opacity-40"
         >
-          {status === 'uploading' ? 'Caricamento…' : 'Invia per revisione'}
+          {status === 'uploading' ? t('upload.uploading') : t('upload.submit')}
         </button>
       </form>
     </div>

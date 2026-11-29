@@ -1,0 +1,24 @@
+{
+  "it": {
+    "title": "Shop",
+    "intro": "Gadget ufficiali ASSUML. Ogni acquisto contribuisce direttamente ai fondi dell'associazione.",
+    "empty": "Nessun articolo disponibile al momento.",
+    "order": "Ordina",
+    "soldOut": "Esaurito",
+    "newTab": "(si apre in una nuova scheda)",
+    "mailSubject": "Ordine shop ASSUML: {name}",
+    "howTo": "Come ordinare: scrivi a",
+    "howTo2": "indicando articolo, taglia e quantità. Ti rispondiamo con le istruzioni per il pagamento e il ritiro."
+  },
+  "en": {
+    "title": "Shop",
+    "intro": "Official ASSUML merchandise. Every purchase goes directly to the association's funds.",
+    "empty": "No items available at the moment.",
+    "order": "Order",
+    "soldOut": "Sold out",
+    "newTab": "(opens in a new tab)",
+    "mailSubject": "ASSUML shop order: {name}",
+    "howTo": "How to order: write to",
+    "howTo2": "with the item, size and quantity. We will reply with payment and pick-up instructions."
+  }
+}

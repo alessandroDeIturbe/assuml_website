@@ -160,3 +160,13 @@ export async function readCapped(stream, max) {
   for (const c of chunks) { out.set(c, o); o += c.byteLength }
   return out
 }
+
+// Riepilogo dello sblocco di gruppo delle ricevute. Esiti: ok, gone (409: già gestito o ricevuta sostituita, tolto dalla coda), net (rete), error (altro)
+export function receiptGroupSummary(t) {
+  const total = t.ok + t.gone + t.net + t.error
+  const parts = [`Sbloccati ${t.ok} su ${total}`]
+  if (t.gone) parts.push(`già gestiti o con ricevuta sostituita: ${t.gone} (tolti dalla coda)`)
+  if (t.net) parts.push(`errore di rete: ${t.net} (restano in coda, riprova)`)
+  if (t.error) parts.push(`altri errori: ${t.error} (restano in coda)`)
+  return { type: t.gone || t.net || t.error ? 'error' : 'ok', msg: `${parts.join(' · ')}.` }
+}

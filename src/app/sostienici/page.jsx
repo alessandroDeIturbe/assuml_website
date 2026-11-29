@@ -1,7 +1,9 @@
 'use client'
 import { useState } from 'react'
+import { useLang } from '@/contexts/LanguageContext'
 
 export default function SostienicPage() {
+  const { t, lang } = useLang()
   const [amount, setAmount]   = useState('')
   const [custom, setCustom]   = useState(false)
   const [loading, setLoading] = useState(false)
@@ -12,7 +14,7 @@ export default function SostienicPage() {
   async function handleDonate(e) {
     e.preventDefault()
     const val = parseFloat(amount)
-    if (!val || val < 1) { setError('Inserisci un importo valido (min. 1 CHF)'); return }
+    if (!val || val < 1) { setError(t('sostienici.errMin')); return }
     setError(null)
     setLoading(true)
     try {
@@ -22,7 +24,7 @@ export default function SostienicPage() {
         body:    JSON.stringify({ amount: val }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Errore server')
+      if (!res.ok) throw new Error(data.error ?? t('sostienici.errServer'))
       window.location.href = data.url
     } catch (e) {
       setError(e.message)
@@ -36,19 +38,18 @@ export default function SostienicPage() {
       {/* Header */}
       <section>
         <h1>
-          Sostienici
+          {t('sostienici.title')}
         </h1>
         <p className="mt-6 max-w-xl">
-          Le tue donazioni finanziano eventi, produzioni musicali e borse di studio
-          per gli studenti del Conservatorio della Svizzera Italiana.
+          {t('sostienici.intro')}
         </p>
       </section>
 
       {/* Form donazione */}
       <section className="band-tone2 py-14 md:py-20 grid lg:grid-cols-2 gap-12 lg:gap-24">
         <div>
-          <h2 className="font-bold text-3xl tracking-tight text-neutral-900 dark:text-white mb-2">Donazione libera</h2>
-          <p className="text-neutral-600 dark:text-neutral-400 text-sm mb-8">Scegli un importo o inserisci quello che preferisci. Pagamento via carta o Twint.</p>
+          <h2 className="font-bold text-3xl tracking-tight text-neutral-900 dark:text-white mb-2">{t('sostienici.donoLibera')}</h2>
+          <p className="text-neutral-600 dark:text-neutral-400 text-sm mb-8">{t('sostienici.donoDesc')}</p>
 
           <form onSubmit={handleDonate} className="space-y-6">
             {/* Preset */}
@@ -76,7 +77,7 @@ export default function SostienicPage() {
                 onClick={() => { setCustom(true); setAmount('') }}
                 className={`text-xs font-mono underline underline-offset-4 transition ${custom ? 'text-neutral-900 dark:text-white' : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'}`}
               >
-                Importo personalizzato
+                {t('sostienici.custom')}
               </button>
               {custom && (
                 <input
@@ -99,33 +100,33 @@ export default function SostienicPage() {
               disabled={!amount || loading}
               className="w-full py-4 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold text-sm hover:bg-neutral-700 dark:hover:bg-neutral-200 transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              {loading ? 'Reindirizzamento…' : `Dona ${amount ? `${amount} CHF` : ''} →`}
+              {loading ? t('sostienici.redirecting') : `${t('sostienici.donate')} ${amount ? `${amount} CHF` : ''} →`}
             </button>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">Pagamento sicuro via Stripe. Twint disponibile.</p>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">{t('sostienici.secure')}</p>
           </form>
         </div>
 
         {/* Quote sostenitore */}
         <div>
           <div className="space-y-6">
-            <h2 className="font-bold text-3xl tracking-tight text-neutral-900 dark:text-white">Quote sostenitore</h2>
-            <p className="text-neutral-600 dark:text-neutral-400 text-sm">Diventa membro sostenitore annuale e supporta l'associazione in modo continuativo.</p>
+            <h2 className="font-bold text-3xl tracking-tight text-neutral-900 dark:text-white">{t('sostienici.quoteTitle')}</h2>
+            <p className="text-neutral-600 dark:text-neutral-400 text-sm">{t('sostienici.quoteDesc')}</p>
             <div className="divide-y divide-neutral-200 dark:divide-neutral-700">
               {[
-                { label: 'Sostenitore Base',       amount: 50,  desc: 'Nome nei credits degli eventi' },
-                { label: 'Sostenitore Plus',        amount: 150, desc: 'Accesso anticipato agli eventi + credits' },
-                { label: 'Socio Istituzionale',     amount: 500, desc: 'Logo su materiali, inviti VIP, report annuale' },
+                { label: 'sostienici.tierBase', amount: 50,  desc: 'sostienici.tierBaseDesc' },
+                { label: 'sostienici.tierPlus', amount: 150, desc: 'sostienici.tierPlusDesc' },
+                { label: 'sostienici.tierInst', amount: 500, desc: 'sostienici.tierInstDesc' },
               ].map(({ label, amount: a, desc }) => (
                 <div key={label} className="py-5 flex items-center justify-between gap-4">
                   <div>
-                    <p className="font-semibold text-sm text-neutral-900 dark:text-white">{label}</p>
-                    <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">{desc}</p>
+                    <p className="font-semibold text-sm text-neutral-900 dark:text-white">{t(label)}</p>
+                    <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">{t(desc)}</p>
                   </div>
-                  <span className="font-mono font-bold text-sm shrink-0 text-neutral-900 dark:text-neutral-100">{a} CHF/anno</span>
+                  <span className="font-mono font-bold text-sm shrink-0 text-neutral-900 dark:text-neutral-100">{a} CHF{t('sostienici.perYear')}</span>
                 </div>
               ))}
             </div>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">Contattaci a <a href="mailto:studenti@conservatorio.ch" className="underline">studenti@conservatorio.ch</a> per le quote istituzionali.</p>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">{t('sostienici.quoteContact1')} <a href="mailto:studenti@conservatorio.ch" className="underline">studenti@conservatorio.ch</a>{t('sostienici.quoteContact2')}</p>
           </div>
         </div>
       </section>

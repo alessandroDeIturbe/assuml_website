@@ -3,6 +3,10 @@ import { prisma } from '@/lib/prisma'
 import { SPECTRUM } from '@/lib/spectrum'
 import { posterUri } from '@/lib/posters'
 import { LEGACY, normalizeProject } from '@/lib/projects.mjs'
+import { getLang } from '@/lib/lang'
+import { tFor } from '@/lib/dict'
+import { dateLocale } from '@/lib/i18n.mjs'
+import { pickLang } from '@/lib/i18n.mjs'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,9 +25,11 @@ export async function generateMetadata({ params }) {
   return { title: p ? `${p.name} — ASSUML` : 'Progetto — ASSUML', description: p?.subtitle || undefined }
 }
 
-const dateIt = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' })
+const dateIt = (d, lang) => new Date(`${d}T12:00:00Z`).toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' })
 
 export default async function ProjectPage({ params }) {
+  const lang = await getLang()
+  const t = tFor(lang)
   const { slug } = await params
   if (Object.hasOwn(LEGACY, slug)) redirect(LEGACY[slug].href)
   const p = await load(slug)
@@ -36,13 +42,13 @@ export default async function ProjectPage({ params }) {
     <div style={{ '--tone': tone, '--tone2': tone2, '--poster': posterUri('/progetti', tone, tone2) }}>
       <div className="max-w-6xl mx-auto px-6">
         <section className="py-20">
-          <h1>{p.name}</h1>
-          {p.subtitle && <p className="mt-6 text-lg max-w-2xl leading-relaxed">{p.subtitle}</p>}
+          <h1>{pickLang(p, 'name', lang)}</h1>
+          {p.subtitle && <p className="mt-6 text-lg max-w-2xl leading-relaxed">{pickLang(p, 'subtitle', lang)}</p>}
         </section>
 
         {p.description && (
           <section className="py-16 border-b border-neutral-200 dark:border-neutral-800">
-            <div className="max-w-2xl text-lg leading-relaxed whitespace-pre-line">{p.description}</div>
+            <div className="max-w-2xl text-lg leading-relaxed whitespace-pre-line">{pickLang(p, 'description', lang)}</div>
           </section>
         )}
 
@@ -55,11 +61,11 @@ export default async function ProjectPage({ params }) {
 
         {p.events.length > 0 && (
           <section className="band-tone py-14 md:py-20">
-            <h2>Appuntamenti</h2>
+            <h2>{t('progetti.appuntamenti')}</h2>
             <ul className="mt-8 border-t-2 border-[#0A0A0A] divide-y-2 divide-[#0A0A0A]">
               {p.events.map((e, k) => (
                 <li key={k} className="py-4 grid gap-1 md:grid-cols-[14rem_1fr]">
-                  <span className="font-semibold">{e.date ? dateIt(e.date) : 'Data da definire'}</span>
+                  <span className="font-semibold">{e.date ? dateIt(e.date, lang) : t('progetti.dataDaDefinire')}</span>
                   <span>
                     <span className="block font-display text-xl font-extrabold">{e.title}</span>
                     {e.place && <span className="block">{e.place}</span>}
@@ -73,7 +79,7 @@ export default async function ProjectPage({ params }) {
 
         {p.partners.length > 0 && (
           <section className="py-16 border-b border-neutral-200 dark:border-neutral-800">
-            <h2>Partner</h2>
+            <h2>{t('progetti.partner')}</h2>
             <ul className="mt-8 flex flex-wrap gap-3">
               {p.partners.map((x, k) => (
                 <li key={k}>
@@ -88,7 +94,7 @@ export default async function ProjectPage({ params }) {
 
         {p.links.length > 0 && (
           <section className="py-16">
-            <h2>Link</h2>
+            <h2>{t('progetti.link')}</h2>
             <ul className="mt-8 space-y-3">
               {p.links.map((l, k) => (
                 <li key={k}>

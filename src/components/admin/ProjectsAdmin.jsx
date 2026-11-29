@@ -124,6 +124,15 @@ export function ProjectForm({ slug, initial, initialUpdatedAt }) {
           <TextField id="pf-name" label="Titolo" required maxLength={120} value={p.name} onChange={e => set('name', e.target.value)} />
           <TextField id="pf-sub" label="Sottotitolo" maxLength={200} value={p.subtitle} onChange={e => set('subtitle', e.target.value)} />
           <TextArea id="pf-desc" label="Descrizione" hint="Testo introduttivo della pagina. Gli a capo restano." rows={6} maxLength={5000} value={p.description} onChange={e => set('description', e.target.value)} />
+          <details className="border-t-2 border-neutral-900 dark:border-white pt-3">
+            <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-neutral-900 dark:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-2">Versione inglese (facoltativa)</summary>
+            <p className={`mb-3 ${hintCls}`}>Un campo vuoto mostra il testo italiano anche sul sito in inglese. Sezioni, appuntamenti e partner restano in italiano.</p>
+            <div className="space-y-4">
+              <TextField id="pf-name-en" label="Titolo in inglese" maxLength={120} value={p.name_en ?? ''} onChange={e => set('name_en', e.target.value)} />
+              <TextField id="pf-sub-en" label="Sottotitolo in inglese" maxLength={200} value={p.subtitle_en ?? ''} onChange={e => set('subtitle_en', e.target.value)} />
+              <TextArea id="pf-desc-en" label="Descrizione in inglese" rows={6} maxLength={5000} value={p.description_en ?? ''} onChange={e => set('description_en', e.target.value)} />
+            </div>
+          </details>
         </section>
 
         <section aria-labelledby="pf-look" className="space-y-4">

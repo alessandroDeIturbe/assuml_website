@@ -1,6 +1,7 @@
+// GET /api/admin/convenzioni — convenzioni visibili (pubblica) · POST — nuova convenzione (solo admin)
 import { NextResponse } from 'next/server'
 import { prisma }       from '@/lib/prisma'
-import { requireAdmin } from '@/lib/auth'
+import { createItem }   from '@/lib/collectionapi'
 
 export async function GET() {
   const items = await prisma.convention.findMany({
@@ -11,14 +12,5 @@ export async function GET() {
 }
 
 export async function POST(req) {
-  const session = await requireAdmin()
-  if (session instanceof Response) return session
-
-  const { title, subtitle, imageKey } = await req.json().catch(() => ({}))
-  if (!title?.trim()) return NextResponse.json({ error: 'Titolo obbligatorio' }, { status: 422 })
-
-  const item = await prisma.convention.create({
-    data: { title: title.trim(), subtitle: subtitle?.trim() ?? null, imageKey: imageKey ?? null },
-  })
-  return NextResponse.json(item, { status: 201 })
+  return createItem(req, 'convention')
 }

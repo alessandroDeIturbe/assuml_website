@@ -79,7 +79,7 @@ test('unlock: invia la chiave della ricevuta visionata', async () => {
   let sent = null
   const unlock = await extract('ReceiptsQueue.jsx', '  async function unlock(', '  function nextAfter(', 'unlock', {
     fetch: async (url, init) => { sent = { url, body: JSON.parse(init.body) }; return reply(200, {}) },
-    notify: () => {}, router: { refresh: () => {} }, dropPreview: () => {}, setPurchases: () => {}, window: { location: { reload: () => {} } },
+    notify: () => {}, router: { refresh: () => {} }, dropPreview: () => {}, removePurchase: () => {}, window: { location: { reload: () => {} } },
   })
   await unlock('p1', 'payment-receipts/u/p1.png')
   assert.equal(sent.url, '/api/admin/purchases/p1')

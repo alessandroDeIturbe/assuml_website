@@ -1,16 +1,21 @@
+import { getLang } from '@/lib/lang'
+import { tFor } from '@/lib/dict'
+
 export const metadata = { title: 'Contatti — ASSUML' }
 
-export default function ContattiPage() {
+export default async function ContattiPage() {
+  const lang = await getLang()
+  const t = tFor(lang)
   return (
     <div className="max-w-6xl mx-auto px-6">
 
       {/* Header */}
       <section className="py-20">
         <h1>
-          Contatti
+          {t('contatti.title')}
         </h1>
         <p className="mt-6 text-lg max-w-xl">
-          Scrivici per collaborazioni, sponsor, press o per qualsiasi domanda sull'associazione.
+          {t('contatti.intro')}
         </p>
       </section>
 
@@ -18,9 +23,9 @@ export default function ContattiPage() {
       <section className="band-ink py-14 md:py-20">
         <div className="grid md:grid-cols-3 gap-10 mb-14">
           <div className="space-y-3">
-            <h2 className="font-display uppercase font-extrabold text-sm" style={{ fontVariationSettings: "'wdth' 78" }}>Studenti</h2>
+            <h2 className="font-display uppercase font-extrabold text-sm" style={{ fontVariationSettings: "'wdth' 78" }}>{t('contatti.studenti')}</h2>
             <p className="text-sm text-white leading-relaxed">
-              Per domande su upload di materiali, acquisti, account o problemi tecnici.
+              {t('contatti.studentiText')}
             </p>
             <a href="mailto:studenti@conservatorio.ch" className="block text-sm font-mono font-semibold text-white hover:underline transition">
               studenti@conservatorio.ch
@@ -28,9 +33,9 @@ export default function ContattiPage() {
           </div>
 
           <div className="space-y-3">
-            <h2 className="font-display uppercase font-extrabold text-sm" style={{ fontVariationSettings: "'wdth' 78" }}>Sponsor & Partner</h2>
+            <h2 className="font-display uppercase font-extrabold text-sm" style={{ fontVariationSettings: "'wdth' 78" }}>{t('contatti.sponsor')}</h2>
             <p className="text-sm text-white leading-relaxed">
-              Per proposte di sponsorizzazione, partnership istituzionali e collaborazioni con festival.
+              {t('contatti.sponsorText')}
             </p>
             <a href="mailto:studenti@conservatorio.ch" className="block text-sm font-mono font-semibold text-white hover:underline transition">
               studenti@conservatorio.ch
@@ -38,9 +43,9 @@ export default function ContattiPage() {
           </div>
 
           <div className="space-y-3">
-            <h2 className="font-display uppercase font-extrabold text-sm" style={{ fontVariationSettings: "'wdth' 78" }}>Press & Media</h2>
+            <h2 className="font-display uppercase font-extrabold text-sm" style={{ fontVariationSettings: "'wdth' 78" }}>{t('contatti.press')}</h2>
             <p className="text-sm text-white leading-relaxed">
-              Per richieste di interviste, materiale stampa e comunicati ufficiali.
+              {t('contatti.pressText')}
             </p>
             <a href="mailto:studenti@conservatorio.ch" className="block text-sm font-mono font-semibold text-white hover:underline transition">
               studenti@conservatorio.ch
@@ -49,7 +54,7 @@ export default function ContattiPage() {
         </div>
 
         <div className="pt-10 border-t border-white/20">
-          <h2 className="font-display uppercase font-extrabold text-sm mb-6" style={{ fontVariationSettings: "'wdth' 78" }}>Sede</h2>
+          <h2 className="font-display uppercase font-extrabold text-sm mb-6" style={{ fontVariationSettings: "'wdth' 78" }}>{t('contatti.sede')}</h2>
           <address className="not-italic text-sm text-white leading-relaxed font-mono">
             ASSUML — Associazione Studenti<br />
             Conservatorio della Svizzera Italiana<br />

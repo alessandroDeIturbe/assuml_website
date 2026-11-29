@@ -1,0 +1,14 @@
+{
+  "it": {
+    "loading": "Caricamento…",
+    "back": "← Indietro",
+    "errStatus": "Errore {status}",
+    "docFallback": "Documento"
+  },
+  "en": {
+    "loading": "Loading…",
+    "back": "← Back",
+    "errStatus": "Error {status}",
+    "docFallback": "Document"
+  }
+}

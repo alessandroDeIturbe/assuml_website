@@ -132,22 +132,29 @@ enum DonationStatus {
 
 // ── Eventi ────────────────────────────────────────────────────────────────
 model Event {
-  id          String   @id @default(cuid())
-  title       String
-  tipo        String   @default("Evento")
-  luogo       String?
-  date        DateTime
-  description String?  @db.Text
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
+  id             String   @id @default(cuid())
+  title          String
+  title_en       String?
+  tipo           String   @default("Evento")
+  tipo_en        String?
+  luogo          String?
+  date           DateTime
+  description    String?  @db.Text
+  description_en String?  @db.Text
+  images         String[] @default([]) // chiavi img/<sha256>.<ext>, la prima è la copertina
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
 }
 
 // ── Convenzioni ───────────────────────────────────────────────────────────
 model Convention {
   id          String   @id @default(cuid())
   title       String
+  title_en    String?
   subtitle    String?
-  imageKey    String?  // MinIO key per la foto
+  subtitle_en String?
+  imageKey    String?  // non più usato (nessuna rotta l'ha mai servito): le foto stanno in images
+  images      String[] @default([])
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
 }
@@ -156,7 +163,9 @@ model Convention {
 model Announcement {
   id        String   @id @default(cuid())
   title     String
+  title_en  String?
   body      String   @db.Text
+  body_en   String?  @db.Text
   active    Boolean  @default(true)
   authorId  String
   author    User     @relation(fields: [authorId], references: [id])
@@ -168,7 +177,10 @@ model Announcement {
 model GuidaSection {
   id        String   @id @default(cuid())
   titolo    String
+  titolo_en String?
   corpo     String   @db.Text
+  corpo_en  String?  @db.Text
+  images    String[] @default([])
   order     Int      @default(0)
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -188,9 +200,29 @@ model CommitteeMember {
   id        String   @id @default(cuid())
   name      String
   role      String
+  role_en   String?
   email     String?
+  photoKey  String?  // img/<sha256>.<ext>
   order     Int      @default(0)
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ── Shop (solo vetrina: nessun pagamento online) ──────────────────────────
+model ShopItem {
+  id             String   @id @default(cuid())
+  name           String
+  name_en        String?
+  description    String?  @db.Text
+  description_en String?  @db.Text
+  priceCents     Int      // prezzo in centesimi di CHF
+  images         String[] @default([])
+  orderUrl       String?  // facoltativo, solo http/https; altrimenti si ordina per email
+  published      Boolean  @default(false)
+  soldOut        Boolean  @default(false)
+  order          Int      @default(0)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }

@@ -1,5 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, useCallback } from 'react'
+import { useLang } from '@/contexts/LanguageContext'
+import { dateLocale } from '@/lib/i18n.mjs'
 
 /**
  * ProtectedNotesViewer — DRM PDF viewer (Opzione B)
@@ -9,6 +11,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
  * Screenshot OS-level non bloccabili → watermark rende ogni copia tracciabile.
  */
 export default function ProtectedNotesViewer({ streamUrl, userId, userEmail, noteTitle }) {
+  const { t, lang } = useLang()
   const containerRef  = useRef(null)
   const [totalPages,  setTotalPages]  = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
@@ -60,9 +63,9 @@ export default function ProtectedNotesViewer({ streamUrl, userId, userEmail, not
   const drawWatermark = useCallback((ctx, w, h) => {
     // Label: email se disponibile, fallback userId abbreviato
     const label  = userEmail ?? `uid:${(userId ?? '').slice(0, 12)}`
-    const date   = new Date().toLocaleDateString('it-CH')
+    const date   = new Date().toLocaleDateString(dateLocale(lang))
     const line1  = `ASSUML • ${label}`
-    const line2  = `Solo uso personale • ${date}`
+    const line2  = `${t('pay.wmPersonal')} • ${date}`
     const fontSize = Math.max(11, Math.round(w * 0.016))
 
     ctx.save()
@@ -90,7 +93,7 @@ export default function ProtectedNotesViewer({ streamUrl, userId, userEmail, not
       }
     }
     ctx.restore()
-  }, [userId, userEmail])
+  }, [userId, userEmail, t, lang])
 
   // ── PDF rendering ─────────────────────────────────────────────────────────
   const renderPage = useCallback(async (pageNum) => {
@@ -180,7 +183,7 @@ export default function ProtectedNotesViewer({ streamUrl, userId, userEmail, not
         {loading && (
           <div className="mt-20 flex flex-col items-center gap-2 text-[#6B6B6B] dark:text-[#888]">
             <span className="animate-spin text-2xl">⟳</span>
-            <span className="text-xs font-mono">Caricamento…</span>
+            <span className="text-xs font-mono">{t('pay.loading')}</span>
           </div>
         )}
         {error && (
@@ -201,7 +204,7 @@ export default function ProtectedNotesViewer({ streamUrl, userId, userEmail, not
             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
             disabled={currentPage === 1}
             className="px-3 py-1 text-xs font-mono rounded border border-[#E0E0E0] dark:border-[#333] disabled:opacity-30 hover:bg-[#F5F5F5] dark:hover:bg-[#1A1A1A] transition"
-          >← Prec</button>
+          >{t('pay.prev')}</button>
           <span className="text-xs font-mono text-[#6B6B6B] dark:text-[#888]">
             {currentPage} / {totalPages}
           </span>
@@ -209,14 +212,14 @@ export default function ProtectedNotesViewer({ streamUrl, userId, userEmail, not
             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
             className="px-3 py-1 text-xs font-mono rounded border border-[#E0E0E0] dark:border-[#333] disabled:opacity-30 hover:bg-[#F5F5F5] dark:hover:bg-[#1A1A1A] transition"
-          >Succ →</button>
+          >{t('pay.next')}</button>
         </div>
       )}
 
       {/* DRM notice */}
       <div className="text-center py-1 bg-[#0A0A0A] dark:bg-[#FF4D4D]/10">
         <span className="text-[10px] font-mono text-white/50 dark:text-[#FF4D4D]/60 tracking-widest uppercase">
-          Visualizzazione protetta ASSUML • Vietata la riproduzione
+          {t('pay.drmNotice')}
         </span>
       </div>
     </div>

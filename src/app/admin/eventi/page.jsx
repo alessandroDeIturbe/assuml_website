@@ -7,6 +7,6 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminEventsPage() {
   await adminSession()
-  const events = await prisma.event.findMany({ where: { active: true }, orderBy: { date: 'asc' } }).catch(() => [])
+  const events = await prisma.event.findMany({ orderBy: { date: 'asc' } }).catch(() => [])
   return <EventsPanel initialEvents={events} now={Date.now()} />
 }

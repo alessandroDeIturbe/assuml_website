@@ -7,6 +7,6 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminCommitteePage() {
   await adminSession()
-  const committee = await prisma.committeeMember.findMany({ where: { active: true }, orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }).catch(() => [])
+  const committee = await prisma.committeeMember.findMany({ orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }).catch(() => [])
   return <CommitteePanel initialCommittee={committee} />
 }

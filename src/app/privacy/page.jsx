@@ -1,3 +1,5 @@
+import { getLang } from '@/lib/lang'
+import { tFor } from '@/lib/dict'
 export const metadata = { title: 'Informativa sulla privacy — ASSUML' }
 
 // Testo aggiornato secondo report_tecnico_normativo_privacy_assuml.md (28 nov 2026). Resta da far validare all'associazione/a un giurista.
@@ -8,13 +10,16 @@ const H2 = 'font-black text-2xl tracking-tight text-neutral-900 dark:text-white 
 const P  = 'mt-3 text-neutral-600 dark:text-neutral-300 leading-relaxed'
 const LI = 'mt-2 text-neutral-600 dark:text-neutral-300 leading-relaxed'
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const lang = await getLang()
+  const t = tFor(lang)
   return (
     <>
     <section className="max-w-6xl mx-auto px-6 py-20">
       <h1>
         Informativa sulla privacy
       </h1>
+      {lang === 'en' && <p lang="en" className="mt-4 text-base font-semibold">{t('legal.notice')}</p>}
       <p className="mt-4 text-sm font-mono text-neutral-600 dark:text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p>
     </section>
     <div className="max-w-3xl mx-auto px-6 py-12">

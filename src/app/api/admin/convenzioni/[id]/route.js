@@ -1,12 +1,10 @@
-import { NextResponse } from 'next/server'
-import { prisma }       from '@/lib/prisma'
-import { requireAdmin } from '@/lib/auth'
+// PATCH /api/admin/convenzioni/[id] — modifica (validata) · DELETE — nasconde (active: false). Solo admin.
+import { updateItem, archiveItem } from '@/lib/collectionapi'
+
+export async function PATCH(req, { params }) {
+  return updateItem(req, params, 'convention')
+}
 
 export async function DELETE(req, { params }) {
-  const session = await requireAdmin()
-  if (session instanceof Response) return session
-  // BUG-10 FIX: params è una Promise in Next.js 15
-  const { id } = await params
-  await prisma.convention.update({ where: { id }, data: { active: false } })
-  return NextResponse.json({ ok: true })
+  return archiveItem(params, 'convention')
 }

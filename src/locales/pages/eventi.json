@@ -1,0 +1,22 @@
+{
+  "it": {
+    "title": "Eventi",
+    "manage": "Gestisci eventi",
+    "intro": "Concerti, masterclass, assemblee e festival organizzati da ASSUML e dal Conservatorio della Svizzera Italiana.",
+    "empty": "Nessun evento in programma al momento.",
+    "emptyHint": "Gli eventi vengono aggiunti dall'admin tramite il pannello di controllo.",
+    "details": "Dettagli",
+    "back": "Tutti gli eventi",
+    "photo": "{title}, foto {n}"
+  },
+  "en": {
+    "title": "Events",
+    "manage": "Manage events",
+    "intro": "Concerts, masterclasses, assemblies and festivals organised by ASSUML and the Conservatorio della Svizzera Italiana.",
+    "empty": "No events scheduled at the moment.",
+    "emptyHint": "Events are added by the admin from the control panel.",
+    "details": "Details",
+    "back": "All events",
+    "photo": "{title}, photo {n}"
+  }
+}

@@ -9,7 +9,7 @@ async function getLatestAnnouncement() {
     return await prisma.announcement.findFirst({
       where:   { active: true },
       orderBy: { createdAt: 'desc' },
-      select:  { title: true, body: true, createdAt: true },
+      select:  { title: true, title_en: true, body: true, body_en: true, createdAt: true },
     })
   } catch { return null }
 }

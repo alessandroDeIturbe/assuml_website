@@ -1,0 +1,40 @@
+{
+  "it": {
+    "title": "Carica materiale",
+    "intro": "Il file sarà in revisione fino all'approvazione da parte degli admin ASSUML.",
+    "dropHint": "Trascina qui o clicca per selezionare",
+    "dropFormat": "Solo PDF · max {max} MiB",
+    "titleLabel": "Titolo *",
+    "titlePlaceholder": "Es. Armonia tonale — appunti completi",
+    "descLabel": "Descrizione",
+    "descPlaceholder": "Breve descrizione del contenuto…",
+    "priceLabel": "Prezzo (0 = gratuito)",
+    "currencyLabel": "Valuta",
+    "errNoFile": "Seleziona un file",
+    "errTooBig": "File troppo grande (max {max} MiB)",
+    "errServer": "Errore server",
+    "errUpload": "Upload fallito ({status})",
+    "success": "✓ Caricato. In attesa di approvazione.",
+    "uploading": "Caricamento…",
+    "submit": "Invia per revisione"
+  },
+  "en": {
+    "title": "Upload material",
+    "intro": "The file will be under review until approved by the ASSUML admins.",
+    "dropHint": "Drag here or click to select",
+    "dropFormat": "PDF only · max {max} MiB",
+    "titleLabel": "Title *",
+    "titlePlaceholder": "E.g. Tonal harmony — complete notes",
+    "descLabel": "Description",
+    "descPlaceholder": "Short description of the content…",
+    "priceLabel": "Price (0 = free)",
+    "currencyLabel": "Currency",
+    "errNoFile": "Select a file",
+    "errTooBig": "File too large (max {max} MiB)",
+    "errServer": "Server error",
+    "errUpload": "Upload failed ({status})",
+    "success": "✓ Uploaded. Awaiting approval.",
+    "uploading": "Uploading…",
+    "submit": "Submit for review"
+  }
+}

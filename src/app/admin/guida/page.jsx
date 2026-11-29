@@ -7,7 +7,6 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminGuidaPage() {
   await adminSession()
-  // stessa query di GET /api/admin/guida
-  const sections = await prisma.guidaSection.findMany({ where: { active: true }, orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }).catch(() => [])
+  const sections = await prisma.guidaSection.findMany({ orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }).catch(() => [])
   return <GuidaPanel initialSections={sections} />
 }

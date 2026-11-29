@@ -1,0 +1,10 @@
+{
+  "it": {
+    "label": "AVVISO",
+    "aria": "Avviso ASSUML"
+  },
+  "en": {
+    "label": "NOTICE",
+    "aria": "ASSUML notice"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "it": {
+    "title": "Accedi",
+    "subtitle": "Portale studenti del Conservatorio della Svizzera Italiana",
+    "email": "Email",
+    "password": "Password",
+    "emailPlaceholder": "nome@conservatorio.ch",
+    "signingIn": "Accesso in corso…",
+    "submit": "Accedi",
+    "or": "oppure",
+    "google": "Continua con Google",
+    "errDomain": "Accesso riservato agli account istituzionali (@conservatorio.ch).",
+    "errCredentials": "Email o password non corretti."
+  },
+  "en": {
+    "title": "Sign in",
+    "subtitle": "Student portal of the Conservatorio della Svizzera Italiana",
+    "email": "Email",
+    "password": "Password",
+    "emailPlaceholder": "name@conservatorio.ch",
+    "signingIn": "Signing in…",
+    "submit": "Sign in",
+    "or": "or",
+    "google": "Continue with Google",
+    "errDomain": "Access is reserved for institutional accounts (@conservatorio.ch).",
+    "errCredentials": "Incorrect email or password."
+  }
+}

@@ -17,11 +17,11 @@ export default function AnnouncementsPanel({ initialAnnouncements }) {
   async function publish(e) {
     e.preventDefault()
     setSaving(true); setError('')
-    const r = await sendJson('/api/admin/announcements', 'POST', { title, body })
+    const r = await sendJson('/api/admin/announcements', 'POST', { title, body, title_en: titleEn, body_en: bodyEn })
     setSaving(false)
     if (!r.ok) { setError(r.error); return }
     setItems(a => [r.data, ...a])
-    setTitle(''); setBody('')
+    setTitle(''); setBody(''); setTitleEn(''); setBodyEn('')
     notify('ok', 'Avviso pubblicato.', { label: 'Disattiva', onClick: () => deactivate(r.data) })
   }
 
@@ -92,6 +92,22 @@ export default function AnnouncementsPanel({ initialAnnouncements }) {
             <TextField id="ann-title" label="Titolo" required value={title} onChange={e => setTitle(e.target.value)} hint="Es. Riunione assemblea 15 giugno" />
             <TextArea id="ann-body" label="Testo" required rows={5} value={body} onChange={e => setBody(e.target.value)} />
             <p className={`text-[13px] ${mutedCls}`}>{body.length} caratteri</p>
+            <details className="border-t-2 border-neutral-900 dark:border-white pt-3">
+              <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-neutral-900 dark:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-2">Versione inglese (facoltativa)</summary>
+              <p className={`mb-3 text-[13px] ${mutedCls}`}>Un campo vuoto mostra il testo italiano anche sul sito in inglese.</p>
+              <div className="space-y-4">
+                <TextField id="ann-title-en" label="Titolo in inglese" maxLength={200} value={titleEn} onChange={e => setTitleEn(e.target.value)} />
+                <TextArea id="ann-body-en" label="Testo in inglese" rows={4} maxLength={5000} value={bodyEn} onChange={e => setBodyEn(e.target.value)} />
+              </div>
+            </details>
+            <details className="border-t-2 border-neutral-900 dark:border-white pt-3">
+              <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-neutral-900 dark:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-2">Versione inglese (facoltativa)</summary>
+              <p className={`mb-3 text-[13px] ${mutedCls}`}>Un campo vuoto mostra il testo italiano anche sul sito in inglese.</p>
+              <div className="space-y-4">
+                <TextField id="ann-title-en" label="Titolo in inglese" maxLength={200} value={titleEn} onChange={e => setTitleEn(e.target.value)} />
+                <TextArea id="ann-body-en" label="Testo in inglese" rows={4} maxLength={5000} value={bodyEn} onChange={e => setBodyEn(e.target.value)} />
+              </div>
+            </details>
             {error && <p role="alert" className={errorCls}>{error}</p>}
             <button type="submit" disabled={saving} className={btnPrimary}>{saving ? 'Pubblicazione…' : 'Pubblica avviso'}</button>
           </form>

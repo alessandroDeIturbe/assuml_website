@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DEFAULT_FILTERS, pickNote, pickReceipt, filterQueue, authorCounts, activeFilterCount, quickSelect, groupSummary, readCapped } from '../src/lib/adminutil.mjs'
+import { DEFAULT_FILTERS, pickNote, pickReceipt, filterQueue, authorCounts, activeFilterCount, quickSelect, groupSummary, readCapped, receiptGroupSummary } from '../src/lib/adminutil.mjs'
 
 const now = new Date('2026-11-29T12:00:00Z').getTime()
 const H = 3600000
@@ -72,4 +72,19 @@ test('readCapped: legge fino al limite e si ferma oltre', async () => {
   assert.equal((await readCapped(stream('abc', 'de'), 5)).byteLength, 5)
   assert.equal(await readCapped(stream('abc', 'def'), 5), null)
   assert.equal((await readCapped(null, 5)).byteLength, 0)
+})
+
+test('receiptGroupSummary: esito di ogni sblocco del gruppo', () => {
+  assert.deepEqual(receiptGroupSummary({ ok: 3, gone: 0, net: 0, error: 0 }), { type: 'ok', msg: 'Sbloccati 3 su 3.' })
+  const s = receiptGroupSummary({ ok: 1, gone: 1, net: 1, error: 1 })
+  assert.equal(s.type, 'error')
+  assert.match(s.msg, /^Sbloccati 1 su 4 · già gestiti o con ricevuta sostituita: 1/)
+  assert.match(s.msg, /errore di rete: 1/)
+})
+
+test('quickSelect sulle ricevute: stesso acquirente e più vecchie di 7 giorni', () => {
+  const r = (id, email, hoursAgo) => ({ id, amountPaid: 5, purchasedAt: new Date(now - hoursAgo * H), user: { email }, note: { title: 'N' } })
+  const vis = [r('p1', 'a@x.ch', 200), r('p2', 'b@x.ch', 1), r('p3', 'a@x.ch', 2)]
+  assert.deepEqual(quickSelect('author', vis, {}, now, pickReceipt, 'a@x.ch'), ['p1', 'p3'])
+  assert.deepEqual(quickSelect('old7', vis, {}, now, pickReceipt), ['p1'])
 })

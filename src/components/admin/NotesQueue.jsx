@@ -5,6 +5,7 @@ import { AdminHeader, EmptyState, Kbd, Tag, btn, btnApprove, btnDanger, btnLink,
 import { useNotice, Notice, InfoDialog, useDelayedCommit, PendingBar, isTyping, COMMIT_DELAY_MS } from '@/components/admin/ui'
 import { ageLabel, formatMoney, formatSize, shortEtag, hhmm, plural, DEFAULT_FILTERS, pickNote, filterQueue, authorCounts, quickSelect, groupSummary } from '@/lib/adminutil.mjs'
 import QueueFilters from '@/components/admin/QueueFilters'
+import { SelectionTools, RowCheck } from '@/components/admin/QueueSelection'
 
 const QUICK_REASONS = ['PDF illeggibile', 'Contenuto protetto da diritti', 'Duplicato', 'Non pertinente']
 const DELAY_S = COMMIT_DELAY_MS / 1000
@@ -16,7 +17,6 @@ const QUICK = [
   { kind: 'old7', label: 'Più vecchie di 7 giorni' },
   { kind: 'author', label: 'Stesso autore della nota aperta' },
 ]
-const checkCls = 'w-5 h-5 accent-neutral-900 dark:accent-white'
 
 // Rifiuto di gruppo: un motivo comune obbligatorio, poi un solo invio ritardato per tutto il gruppo
 function BulkRejectDialog({ open, count, reason, error, onReason, onSubmit, onClose }) {
@@ -76,7 +76,6 @@ export default function NotesQueue({ initialNotes, now }) {
   const urls = useRef({})
   const reasonRef = useRef(null)
   const detailRef = useRef(null)
-  const allRef = useRef(null)
 
   // invii in sospeso per nota: singoli (chiave = id) e membri di un gruppo (con gid)
   const pending = {}
@@ -141,7 +140,6 @@ export default function NotesQueue({ initialNotes, now }) {
   useEffect(() => { Object.keys(urls.current).forEach(id => { if (id !== selectedId) releaseBlob(id) }) }, [selectedId, releaseBlob])
   // se la nota aperta esce dalla coda o dai filtri si passa alla prima visibile
   useEffect(() => { if (!visible.some(n => n.id === selectedId)) setSelectedId(visible[0]?.id ?? null) }, [visibleIds, selectedId])
-  useEffect(() => { if (allRef.current) allRef.current.indeterminate = someChecked && !allChecked }, [someChecked, allChecked])
   useEffect(() => () => { Object.values(urls.current).forEach(u => URL.revokeObjectURL(u)) }, [])
 
   function removeNote(id) {
@@ -334,21 +332,8 @@ export default function NotesQueue({ initialNotes, now }) {
               shown={visible.length} total={notes.length} note={sending > 0 ? ` · ${sending} in invio` : ''} />
 
             <div className={`shrink-0 px-4 py-2 border-b ${ruleCls} space-y-2`}>
-              <label className="min-h-11 inline-flex items-center gap-3 text-sm font-semibold text-neutral-900 dark:text-white cursor-pointer">
-                <input ref={allRef} type="checkbox" checked={allChecked} onChange={toggleAll} disabled={visible.length === 0} className={checkCls} />
-                Seleziona tutte le visibili
-              </label>
-              <details className="group">
-                <summary className={`min-h-11 flex items-center justify-between gap-2 cursor-pointer text-sm font-semibold text-neutral-900 dark:text-white ${focusRing}`}>
-                  <span>Selezione rapida</span>
-                  <span aria-hidden="true" className="group-open:rotate-180">▾</span>
-                </summary>
-                <div role="group" aria-label="Selezione rapida" className="flex flex-wrap gap-2 pb-2">
-                  {QUICK.map(q => (
-                    <button key={q.kind} type="button" className={chip} onClick={() => applyQuick(q.kind)} disabled={q.kind === 'author' && !selected}>{q.label}</button>
-                  ))}
-                </div>
-              </details>
+              <SelectionTools allChecked={allChecked} someChecked={someChecked} onToggleAll={toggleAll} disabled={visible.length === 0}
+                quick={QUICK} onQuick={applyQuick} quickDisabled={k => k === 'author' && !selected} />
 
               {chosen.length > 0 && (
                 <div role="region" aria-label="Azioni di gruppo" className="border-2 border-neutral-900 dark:border-white p-3 space-y-2">
@@ -379,9 +364,7 @@ export default function NotesQueue({ initialNotes, now }) {
                 const current = n.id === selectedId
                 return (
                   <li key={n.id} className={`flex border-b ${ruleCls}`}>
-                    <label className="w-11 shrink-0 flex items-center justify-center cursor-pointer">
-                      <input type="checkbox" checked={!!checked[n.id]} onChange={() => toggle(n.id)} aria-label={`Seleziona «${n.title}»`} className={checkCls} />
-                    </label>
+                    <RowCheck checked={!!checked[n.id]} onChange={() => toggle(n.id)} label={`Seleziona «${n.title}»`} />
                     <div className="flex-1 min-w-0">
                       <button type="button" aria-current={current ? 'true' : undefined} onClick={() => select(n.id)}
                         className={`w-full text-left pl-1 pr-4 py-3.5 min-h-11 hover:bg-neutral-100 dark:hover:bg-neutral-900 ${current ? 'bg-neutral-100 dark:bg-neutral-900 outline outline-2 outline-offset-[-2px] outline-neutral-900 dark:outline-white' : ''} ${focusRing}`}>

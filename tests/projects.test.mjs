@@ -52,3 +52,11 @@ test('normalizeProject: un URL non valido non resta nel valore', () => {
   assert.deepEqual(v.links, [])
   assert.deepEqual(v.partners, [{ name: 'P', url: '' }])
 })
+
+test('normalizeProject: campi inglesi facoltativi con gli stessi limiti', () => {
+  const v = normalizeProject({ name: 'Coro', name_en: ' Choir ', description_en: 'Hello' }).value
+  assert.equal(v.name_en, 'Choir')
+  assert.equal(v.subtitle_en, '')
+  assert.equal(v.description_en, 'Hello')
+  assert.equal(normalizeProject({ name: 'x', name_en: 'y'.repeat(121) }).ok, false)
+})

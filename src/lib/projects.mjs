@@ -57,6 +57,9 @@ export function normalizeProject(input) {
     name: text(o.name, 120, 'Titolo', true),
     subtitle: text(o.subtitle, 200, 'Sottotitolo'),
     description: text(o.description, 5000, 'Descrizione'),
+    name_en: text(o.name_en, 120, 'Titolo in inglese'),
+    subtitle_en: text(o.subtitle_en, 200, 'Sottotitolo in inglese'),
+    description_en: text(o.description_en, 5000, 'Descrizione in inglese'),
     sections: list(o.sections, 20, 'Sezioni', (s, i) => {
       const title = text(s?.title, 120, `Sezione ${i + 1}, titolo`)
       const body = text(s?.text, 5000, `Sezione ${i + 1}, testo`)

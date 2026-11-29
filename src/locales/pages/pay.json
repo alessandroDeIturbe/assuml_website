@@ -1,0 +1,40 @@
+{
+  "it": {
+    "kicker": "Acquisto P2P",
+    "sellerTitle": "Coordinate di pagamento — {name}",
+    "sellerFallback": "Venditore",
+    "noInfo": "Il venditore non ha ancora inserito le coordinate di pagamento. Contattalo direttamente.",
+    "receiptLabel": "Carica ricevuta di pagamento *",
+    "fileHint": "PDF, JPG o PNG · Trascina o clicca",
+    "disclaimer": "La ricevuta verrà verificata dall'admin ASSUML prima di sbloccare l'accesso al file. Oscura i dati non pertinenti (saldo del conto, altre transazioni) prima di caricarla.",
+    "errAttach": "Allega la ricevuta di pagamento.",
+    "errGeneric": "Errore",
+    "done": "✓ Ricevuta inviata. In attesa di verifica admin.",
+    "sending": "Invio in corso…",
+    "submit": "Invia ricevuta e richiedi accesso",
+    "wmPersonal": "Solo uso personale",
+    "loading": "Caricamento…",
+    "drmNotice": "Visualizzazione protetta ASSUML • Vietata la riproduzione",
+    "prev": "← Prec",
+    "next": "Succ →"
+  },
+  "en": {
+    "kicker": "P2P purchase",
+    "sellerTitle": "Payment details — {name}",
+    "sellerFallback": "Seller",
+    "noInfo": "The seller has not yet entered payment details. Contact them directly.",
+    "receiptLabel": "Upload payment receipt *",
+    "fileHint": "PDF, JPG or PNG · Drag or click",
+    "disclaimer": "The receipt will be checked by an ASSUML admin before access to the file is unlocked. Blur any irrelevant details (account balance, other transactions) before uploading it.",
+    "errAttach": "Attach the payment receipt.",
+    "errGeneric": "Error",
+    "done": "✓ Receipt sent. Awaiting admin check.",
+    "sending": "Sending…",
+    "submit": "Send receipt and request access",
+    "wmPersonal": "Personal use only",
+    "loading": "Loading…",
+    "drmNotice": "Protected viewing ASSUML • Reproduction prohibited",
+    "prev": "← Prev",
+    "next": "Next →"
+  }
+}

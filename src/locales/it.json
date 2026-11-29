@@ -53,7 +53,10 @@
     "carica": "+ Carica materiale",
     "gratis": "Gratis",
     "visualizza": "Visualizza",
-    "empty": "Nessun appunto disponibile al momento."
+    "empty": "Nessun appunto disponibile al momento.",
+    "intro": "Materiale didattico condiviso dagli studenti. DRM integrato: visualizzazione solo in-app, nessun download.",
+    "confirmDelete": "Eliminare questo appunto dalla lista pubblica?",
+    "anonymous": "Anonimo"
   },
   "notes": {
     "buyBtn": "Acquista",

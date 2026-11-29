@@ -18,6 +18,7 @@ const GROUPS = [
     { href: '/admin/comitato', label: 'Comitato' },
     { href: '/admin/progetti', label: 'Progetti', also: '/admin/projects' },
     { href: '/admin/statuto', label: 'Statuto' },
+    { href: '/admin/shop', label: 'Shop' },
   ] },
   { title: 'Sistema', items: [
     { href: '/admin/storage', label: 'Storage' },

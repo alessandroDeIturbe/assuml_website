@@ -96,7 +96,8 @@
   @media (max-width: 767px) {
     main section:has(h1:not([data-plain]))::before { opacity: 0.28; }
   }
-  main h1:not([data-plain]) {
+  /* solo gli h1 delle testate a tono (dentro una <section>): un h1 fuori da una section segue il tema e le classi della pagina */
+  main section h1:not([data-plain]) {
     font-size: clamp(3rem, 11.5vw, 6.25rem) !important;
     line-height: 0.88 !important;
     letter-spacing: -0.02em !important;
