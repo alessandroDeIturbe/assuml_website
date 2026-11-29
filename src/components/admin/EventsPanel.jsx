@@ -57,7 +57,7 @@ export default function EventsPanel({ initialEvents, now }) {
                 <li key={ev.id} className={`flex flex-wrap items-center justify-between gap-4 py-3 border-b ${ruleCls}`}>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-neutral-900 dark:text-white">{ev.title} {new Date(ev.date).getTime() < now && <Tag kind="plain">Passato</Tag>}</p>
-                    <p className={`text-[13px] ${mutedCls}`}>{new Date(ev.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })} · {ev.tipo ?? 'Evento'} · {ev.luogo ?? 'luogo non indicato'}</p>
+                    <p className={`text-[13px] ${mutedCls}`}>{new Date(ev.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Zurich' })} · {ev.tipo ?? 'Evento'} · {ev.luogo ?? 'luogo non indicato'}</p>
                   </div>
                   <button type="button" className={btn} aria-label={`Rimuovi l'evento ${ev.title}`}
                     onClick={() => setConfirm({ title: `Rimuovere l'evento «${ev.title}»?`, message: 'Sparirà dalla pagina Eventi. Per ripristinarlo serve un intervento sul database.', confirmLabel: 'Rimuovi evento', onConfirm: () => remove(ev) })}>

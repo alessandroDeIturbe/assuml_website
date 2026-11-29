@@ -18,8 +18,8 @@ test('consoleLink: URL pubblico esplicito accettato (normalizzato, senza spazi);
   assert.equal(consoleLink('  https://console.example.org  '), 'https://console.example.org/')
   assert.equal(consoleLink('http://192.168.1.10:9001'), 'http://192.168.1.10:9001/')
 })
-test('AdminClient: nessun default localhost per la console e uso di consoleLink (regressione: link irraggiungibile da remoto)', () => {
-  const src = fs.readFileSync(new URL('../src/app/admin/AdminClient.jsx', import.meta.url), 'utf8')
+test('StoragePanel: nessun default localhost per la console e uso di consoleLink (regressione: link irraggiungibile da remoto)', () => {
+  const src = fs.readFileSync(new URL('../src/components/admin/StoragePanel.jsx', import.meta.url), 'utf8')
   assert.ok(!/localhost:9001/.test(src), 'nessun default http://localhost:9001')
   assert.ok(/consoleLink\(process\.env\.NEXT_PUBLIC_MINIO_CONSOLE\)/.test(src), 'usa consoleLink(NEXT_PUBLIC_MINIO_CONSOLE)')
   assert.ok(/MINIO_CONSOLE\s*\?/.test(src) || /MINIO_CONSOLE\s*&&/.test(src), 'il link è condizionato')

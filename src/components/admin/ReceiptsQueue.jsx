@@ -66,7 +66,9 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
     const json = await res.json().catch(() => ({}))
     if (res.status === 409) {
       dropPreview(id)
-      notify('error', 'Acquisto già gestito o ricevuta sostituita: ricarica la pagina prima di procedere.', { label: 'Ricarica', onClick: () => window.location.reload() })
+      setPurchases(ps => ps.filter(p => p.id !== id))
+      notify('error', 'Acquisto già gestito o ricevuta sostituita: tolto dalla coda. Ricarica per vedere la ricevuta aggiornata.', { label: 'Ricarica', onClick: () => window.location.reload() })
+      router.refresh()
     } else {
       notify('error', json.error ?? 'Operazione non riuscita')
     }
@@ -83,9 +85,10 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
     const id = selected.id
     const key = preview.key
     schedule(id, 'Sblocco', () => unlock(id, key))
-    notify('ok', `Sblocco tra ${DELAY_S} secondi. Premi U o Annulla per fermarlo.`)
+    notify('ok', `Sblocco tra ${DELAY_S} secondi.`, { label: 'Annulla', onClick: () => undo(id) })
     const nx = nextAfter(id)
     if (nx) setSelectedId(nx.id)
+    detailRef.current?.focus({ preventScroll: true })
   }
 
   function undo(id) {
@@ -162,7 +165,7 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
             </ul>
           </div>
 
-          <div ref={detailRef} className="flex flex-col min-w-0 scroll-mt-16">
+          <div ref={detailRef} tabIndex={-1} className="flex flex-col min-w-0 scroll-mt-16 focus:outline-none">
             {selected && (
               <>
                 <div className={`px-4 sm:px-6 py-5 border-b ${ruleCls}`}>
@@ -178,9 +181,9 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
                     <dt className={mutedCls}>Importo registrato</dt>
                     <dd>{formatMoney(selected.amountPaid, selected.currency)} {samePrice ? <Tag kind="plain">Uguale al prezzo attuale</Tag> : <Tag kind="late">Prezzo cambiato dopo l'avvio</Tag>}</dd>
                     <dt className={mutedCls}>Acquisto avviato</dt>
-                    <dd>{new Date(selected.purchasedAt).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })} · {ageLabel(selected.purchasedAt, now)}</dd>
+                    <dd>{new Date(selected.purchasedAt).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Zurich' })} · {ageLabel(selected.purchasedAt, now)}</dd>
                     <dt className={mutedCls}>Ricevuta</dt>
-                    <dd className="break-all">{selected.receiptKey ? <>{selected.receiptKey.split('/').pop()}{viewed && <> · {formatSize(preview.size)} · <a href={preview.url} download={selected.receiptKey.split('/').pop()} className="underline underline-offset-4">Scarica</a></>}</> : 'nessuna'}</dd>
+                    <dd className="break-all">{selected.receiptKey ? <>{selected.receiptKey.split('/').pop()}{viewed && <> · {formatSize(preview.size)} · <a href={preview.url} download={selected.receiptKey.split('/').pop()} className="underline underline-offset-4">Scarica</a> · <a href={preview.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Apri</a></>}</> : 'nessuna'}</dd>
                   </dl>
                   <p className={`mt-3 max-w-[72ch] ${hintCls}`}>L'importo registrato è copiato dal prezzo della nota quando l'acquisto viene avviato: non prova il pagamento. Controlla sulla ricevuta importo, data e destinatario.</p>
                 </div>

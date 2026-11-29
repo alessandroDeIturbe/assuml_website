@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { consoleLink } from '@/lib/consolelink'
 import { AdminHeader, btn, btnPrimary, chip, inputCls, labelCls, hintCls, mutedCls, ruleCls, errorCls } from '@/components/admin/parts'
 import { sendJson } from '@/components/admin/ui'
@@ -15,10 +15,13 @@ export default function StoragePanel() {
   const [files, setFiles] = useState(null)
   const [status, setStatus] = useState('loading') // loading | idle | error
   const [error, setError] = useState('')
+  const seq = useRef(0)
 
   const load = useCallback(async (p) => {
+    const n = ++seq.current
     setStatus('loading'); setError('')
     const r = await sendJson(`/api/admin/storage?prefix=${encodeURIComponent(p)}`, 'GET')
+    if (n !== seq.current) return
     if (!r.ok || !Array.isArray(r.data)) { setStatus('error'); setError(r.error ?? 'Risposta non valida dallo storage'); return }
     setFiles(r.data)
     setStatus('idle')

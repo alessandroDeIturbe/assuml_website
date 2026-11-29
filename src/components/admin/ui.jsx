@@ -46,7 +46,7 @@ export function Notice({ notice, onClose }) {
           <span>{notice.msg}</span>
           <span className="flex items-center gap-2 shrink-0">
             {notice.action && (
-              <button type="button" onClick={() => { notice.action.onClick(); onClose() }}
+              <button type="button" onClick={() => { const run = notice.action.onClick; onClose(); run() }}
                 className="min-h-11 px-2 underline underline-offset-4 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-offset-2">{notice.action.label}</button>
             )}
             <button type="button" onClick={onClose} aria-label="Chiudi messaggio"
@@ -119,8 +119,17 @@ export function useDelayedCommit() {
     if (!hasPending) return
     const tick = setInterval(() => setNow(Date.now()), 250)
     const warn = (e) => { e.preventDefault(); e.returnValue = '' }
+    // i link interni (barra laterale, navbar) smontano la coda senza beforeunload: si chiede conferma
+    const guard = (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = e.target instanceof Element ? e.target.closest('a[href]') : null
+      if (!a || a.target === '_blank' || a.hasAttribute('download') || /^(#|mailto:)/.test(a.getAttribute('href'))) return
+      if (window.confirm('Ci sono invii in sospeso: se lasci la pagina vengono annullati. Uscire comunque?')) Object.values(timers.current).forEach(clearTimeout)
+      else { e.preventDefault(); e.stopPropagation() }
+    }
     window.addEventListener('beforeunload', warn)
-    return () => { clearInterval(tick); window.removeEventListener('beforeunload', warn) }
+    document.addEventListener('click', guard, true)
+    return () => { clearInterval(tick); window.removeEventListener('beforeunload', warn); document.removeEventListener('click', guard, true) }
   }, [hasPending])
 
   useEffect(() => () => { Object.values(timers.current).forEach(clearTimeout) }, [])

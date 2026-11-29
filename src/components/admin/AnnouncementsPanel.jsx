@@ -77,7 +77,7 @@ export default function AnnouncementsPanel({ initialAnnouncements }) {
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-neutral-900 dark:text-white">{a.title}</p>
                     <p className="text-[15px] line-clamp-2">{a.body}</p>
-                    <p className={`text-[13px] ${mutedCls}`}>Pubblicato il {new Date(a.createdAt).toLocaleDateString('it-IT')}</p>
+                    <p className={`text-[13px] ${mutedCls}`}>Pubblicato il {new Date(a.createdAt).toLocaleDateString('it-IT', { timeZone: 'Europe/Zurich' })}</p>
                   </div>
                   <button type="button" onClick={() => deactivate(a)} className={btn} aria-label={`Disattiva l'avviso ${a.title}`}>Disattiva</button>
                 </li>

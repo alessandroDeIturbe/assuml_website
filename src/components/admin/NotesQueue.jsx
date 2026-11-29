@@ -103,9 +103,10 @@ export default function NotesQueue({ initialNotes, now }) {
     const id = selected.id
     const etag = preview.etag
     schedule(id, 'Approvazione', () => moderate(id, 'approve', '', etag))
-    notify('ok', `Approvazione tra ${DELAY_S} secondi. Premi U o Annulla per fermarla.`)
+    notify('ok', `Approvazione tra ${DELAY_S} secondi.`, { label: 'Annulla', onClick: () => undo(id) })
     const nx = nextAfter(id)
     if (nx) setSelectedId(nx.id)
+    detailRef.current?.focus({ preventScroll: true })
   }
 
   function reject(e) {
@@ -117,9 +118,10 @@ export default function NotesQueue({ initialNotes, now }) {
     const id = selected.id
     const etag = preview?.etag
     schedule(id, 'Rifiuto', () => moderate(id, 'reject', text, etag))
-    notify('ok', `Rifiuto tra ${DELAY_S} secondi. Premi U o Annulla per fermarlo.`)
+    notify('ok', `Rifiuto tra ${DELAY_S} secondi.`, { label: 'Annulla', onClick: () => undo(id) })
     const nx = nextAfter(id)
     if (nx) setSelectedId(nx.id)
+    detailRef.current?.focus({ preventScroll: true })
   }
 
   function undo(id) {
@@ -199,7 +201,7 @@ export default function NotesQueue({ initialNotes, now }) {
             </ul>
           </div>
 
-          <div ref={detailRef} className="flex flex-col min-w-0 scroll-mt-16">
+          <div ref={detailRef} tabIndex={-1} className="flex flex-col min-w-0 scroll-mt-16 focus:outline-none">
             {selected && (
               <>
                 <div className={`px-4 sm:px-6 py-5 border-b ${ruleCls}`}>
@@ -212,9 +214,9 @@ export default function NotesQueue({ initialNotes, now }) {
                     <dt className={mutedCls}>Prezzo</dt>
                     <dd>{formatMoney(selected.price, selected.currency)}</dd>
                     <dt className={mutedCls}>Caricato</dt>
-                    <dd>{new Date(selected.createdAt).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })} · {ageLabel(selected.createdAt, now)}</dd>
+                    <dd>{new Date(selected.createdAt).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Zurich' })} · {ageLabel(selected.createdAt, now)}</dd>
                     <dt className={mutedCls}>File</dt>
-                    <dd>{viewed ? <>PDF · {formatSize(preview.size)} · <a href={preview.url} download={`${selected.title}.pdf`} className="underline underline-offset-4">Scarica il file</a></> : 'PDF'}</dd>
+                    <dd>{viewed ? <>PDF · {formatSize(preview.size)} · <a href={preview.url} download={`${selected.title}.pdf`} className="underline underline-offset-4">Scarica il file</a> · <a href={preview.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Apri in una nuova scheda</a></> : 'PDF'}</dd>
                   </dl>
                 </div>
 
