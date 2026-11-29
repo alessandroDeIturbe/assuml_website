@@ -124,7 +124,7 @@ export function useDelayedCommit() {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = e.target instanceof Element ? e.target.closest('a[href]') : null
       if (!a || a.target === '_blank' || a.hasAttribute('download') || /^(#|mailto:)/.test(a.getAttribute('href'))) return
-      if (window.confirm('Ci sono invii in sospeso: se lasci la pagina vengono annullati. Uscire comunque?')) Object.values(timers.current).forEach(clearTimeout)
+      if (window.confirm('Ci sono invii in sospeso: se lasci la pagina vengono annullati. Uscire comunque?')) Object.keys(timers.current).forEach(id => { clearTimeout(timers.current[id]); forget(id) })
       else { e.preventDefault(); e.stopPropagation() }
     }
     window.addEventListener('beforeunload', warn)
