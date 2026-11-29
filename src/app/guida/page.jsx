@@ -3,52 +3,12 @@ import { prisma } from '@/lib/prisma'
 export const metadata = { title: 'Guida per lo Studente — ASSUML' }
 export const dynamic = 'force-dynamic'
 
-// Fallback statico se il DB è vuoto (pre-seeding)
-const SEZIONI_DEFAULT = [
-  {
-    titolo: '1. Iscrizione e immatricolazione',
-    corpo: `Per iscriversi al Conservatorio della Svizzera Italiana è necessario superare un esame di ammissione.
-Le domande vanno presentate entro marzo per l'anno accademico successivo.
-Il modulo è disponibile sul sito ufficiale del CSI: conservatorio.ch.`,
-  },
-  {
-    titolo: '2. Tessera ASSUML',
-    corpo: `Tutti gli studenti regolarmente iscritti al CSI possono aderire ad ASSUML.
-La quota associativa annuale è simbolica e dà accesso a tutte le convenzioni, eventi e al portale degli appunti.
-Per iscriverti scrivi a studenti@conservatorio.ch con il tuo numero di matricola.`,
-  },
-  {
-    titolo: '3. Portale Appunti',
-    corpo: `Accedi con il tuo account istituzionale (@conservatorio.ch) per sfogliare o caricare materiali didattici.
-Ogni file caricato è soggetto a revisione da parte dell'admin ASSUML prima di essere reso visibile.
-I file sono protetti da DRM: nessun download, solo visualizzazione in-app con watermark.`,
-  },
-  {
-    titolo: '4. Alloggio e trasporti',
-    corpo: `Lugano offre diverse soluzioni abitative per studenti fuorisede.
-Consulta il board USI/SUPSI per camere e appartamenti convenzionati.
-ASSUML ha accordi con i Trasporti Pubblici Luganesi per abbonamenti a tariffa ridotta (vedi Convenzioni).`,
-  },
-  {
-    titolo: '5. Borse di studio',
-    corpo: `Il CSI mette a disposizione borse di studio per studenti meritevoli o in situazione economica difficile.
-ASSUML supporta il processo e può fornire referenze. Contattaci per informazioni.`,
-  },
-  {
-    titolo: '6. Supporto e contatti utili',
-    corpo: `Segreteria CSI: segreteria@conservatorio.ch
-ASSUML generale: studenti@conservatorio.ch
-Problemi tecnici portale: studenti@conservatorio.ch
-Emergenze: 112 (Europa) / 117 (Polizia CH) / 144 (Ambulanza CH)`,
-  },
-]
-
 export default async function GuidaPage() {
   const dbSections = await prisma.guidaSection
     .findMany({ where: { active: true }, orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] })
     .catch(() => [])
 
-  const sezioni = dbSections.length > 0 ? dbSections : SEZIONI_DEFAULT
+  const sezioni = dbSections
 
   return (
     <div className="max-w-6xl mx-auto px-6">
@@ -62,6 +22,9 @@ export default async function GuidaPage() {
         </p>
       </section>
 
+      {sezioni.length === 0 ? (
+        <p className="py-16 text-sm font-mono text-neutral-500">Nessuna sezione pubblicata al momento.</p>
+      ) : (
       <section className="py-16 space-y-0 divide-y divide-neutral-200 dark:divide-neutral-800">
         {sezioni.map((s, idx) => (
           <div
@@ -77,6 +40,7 @@ export default async function GuidaPage() {
           </div>
         ))}
       </section>
+      )}
 
     </div>
   )

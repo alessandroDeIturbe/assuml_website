@@ -26,17 +26,17 @@ export default function Bacheca({ initial = null }) {
   if (!announcement) return null
 
   return (
-    <div role="status" aria-label="Avviso ASSUML"
-      className="mt-6 px-5 py-4 border-l-2 border-[#FF4D4D] bg-neutral-50 dark:bg-neutral-900 flex items-start justify-between gap-4 motion-safe:animate-fade-in">
-      <div>
-        <p className="text-xs font-mono uppercase tracking-widest text-ink-red dark:text-brand-red mb-1">Avviso ASSUML</p>
-        <p className="text-sm font-semibold text-neutral-900 dark:text-white">{announcement.title}</p>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-0.5 line-clamp-3">{announcement.body}</p>
+    <aside role="status" aria-label="Avviso ASSUML"
+      className="band-tone mm-halftone mt-6 border-2 border-[#0A0A0A] px-5 py-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 motion-safe:animate-fade-in">
+      <div className="min-w-0 flex-1 basis-64">
+        <p className="text-xs font-mono uppercase tracking-widest mb-1">AVVISO</p>
+        <h2 className="text-2xl leading-tight">{announcement.title}</h2>
+        <p className="text-base max-w-prose mt-2 line-clamp-3">{announcement.body}</p>
       </div>
       <time dateTime={new Date(announcement.createdAt).toISOString()}
-        className="text-xs font-mono tabular-nums text-neutral-600 dark:text-neutral-400 shrink-0 mt-0.5">
+        className="text-xs font-mono tabular-nums text-[#0A0A0A] shrink-0">
         {new Date(announcement.createdAt).toLocaleDateString('it-IT')}
       </time>
-    </div>
+    </aside>
   )
 }
