@@ -31,7 +31,7 @@ export default async function AdminPage() {
       select: {
         id: true, amountPaid: true, currency: true, receiptKey: true, purchasedAt: true,
         user: { select: { name: true, email: true } },
-        note: { select: { title: true } },
+        note: { select: { title: true, price: true, currency: true, author: { select: { name: true, email: true } } } },
       },
     }),
     prisma.event.findMany({ where: { active: true }, orderBy: { date: 'asc' } }).catch(() => []),
@@ -40,15 +40,10 @@ export default async function AdminPage() {
   ])
 
   return (
-    <div className="max-w-5xl mx-auto px-6">
-      <section className="py-16 border-b border-neutral-200 dark:border-neutral-800">
-        <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D4D] mb-4" />
-        <h1 className="font-black text-5xl tracking-tight text-neutral-900 dark:text-white leading-none">
-          Pannello Admin
-        </h1>
-        <p className="mt-3 text-sm font-mono text-neutral-400">
-          Accesso riservato · {session.user.email}
-        </p>
+    <div className="max-w-6xl mx-auto px-6">
+      <section>
+        <h1>Pannello Admin</h1>
+        <p className="mt-3 text-sm">Accesso riservato · {session.user.email}</p>
       </section>
       <div className="py-12">
         <AdminClient
