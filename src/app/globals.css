@@ -126,6 +126,8 @@
     letter-spacing: -0.025em;
   }
   body:has([data-admin]) footer { display: none; }
+  /* lo spazio della barra di scorrimento verticale resta riservato: passando tra pagine corte e lunghe il contenuto non si sposta */
+  html:has([data-admin]) { scrollbar-gutter: stable; }
 
   /* Selezione testo con colore brand */
   ::selection {

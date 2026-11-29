@@ -1,34 +1,110 @@
 'use client'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { AdminHeader, EmptyState, Kbd, btn, btnApprove, btnLink, chip, inputCls, labelCls, hintCls, mutedCls, ruleCls, errorCls, focusRing } from '@/components/admin/parts'
+import { AdminHeader, EmptyState, Kbd, Tag, btn, btnApprove, btnDanger, btnLink, chip, inputCls, labelCls, hintCls, mutedCls, ruleCls, errorCls, focusRing } from '@/components/admin/parts'
 import { useNotice, Notice, InfoDialog, useDelayedCommit, PendingBar, isTyping, COMMIT_DELAY_MS } from '@/components/admin/ui'
-import { ageLabel, formatMoney, formatSize, shortEtag, hhmm } from '@/lib/adminutil.mjs'
+import { ageLabel, formatMoney, formatSize, shortEtag, hhmm, plural, DEFAULT_FILTERS, pickNote, filterQueue, authorCounts, quickSelect, groupSummary } from '@/lib/adminutil.mjs'
+import QueueFilters from '@/components/admin/QueueFilters'
 
 const QUICK_REASONS = ['PDF illeggibile', 'Contenuto protetto da diritti', 'Duplicato', 'Non pertinente']
 const DELAY_S = COMMIT_DELAY_MS / 1000
+const QUICK = [
+  { kind: 'all', label: 'Tutte le visibili' },
+  { kind: 'none', label: 'Nessuna' },
+  { kind: 'invert', label: 'Inverti' },
+  { kind: 'free', label: 'Solo gratuite' },
+  { kind: 'old7', label: 'Più vecchie di 7 giorni' },
+  { kind: 'author', label: 'Stesso autore della nota aperta' },
+]
+const checkCls = 'w-5 h-5 accent-neutral-900 dark:accent-white'
+
+// Rifiuto di gruppo: un motivo comune obbligatorio, poi un solo invio ritardato per tutto il gruppo
+function BulkRejectDialog({ open, count, reason, error, onReason, onSubmit, onClose }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    if (!open && d.open) d.close()
+  }, [open])
+  const what = plural(count, 'appunto', 'appunti')
+  return (
+    <dialog ref={ref} onClose={onClose} aria-labelledby="bulk-title"
+      className="p-0 border-2 border-neutral-900 dark:border-white bg-white dark:bg-[#121212] text-neutral-900 dark:text-white w-[calc(100%-2rem)] max-w-lg backdrop:bg-black/60">
+      {open && (
+        <form onSubmit={onSubmit} noValidate className="p-6 space-y-3">
+          <h2 id="bulk-title" className="text-xl">Rifiuta {what}</h2>
+          <p className="text-[15px]">Lo stesso motivo arriva a tutti gli autori. Il rifiuto parte dopo {DELAY_S} secondi e si può annullare.</p>
+          <label htmlFor="bulk-reason" className={labelCls}>Motivo del rifiuto (obbligatorio)</label>
+          <p id="bulk-hint" className={hintCls}>Da 3 a 500 caratteri.</p>
+          <div role="group" aria-label="Motivi rapidi" className="flex flex-wrap gap-2">
+            {QUICK_REASONS.map(r => <button key={r} type="button" className={chip} onClick={() => onReason(r)}>{r}</button>)}
+          </div>
+          <textarea id="bulk-reason" autoFocus rows={3} maxLength={500} value={reason} onChange={e => onReason(e.target.value)}
+            aria-invalid={error || undefined} aria-describedby={error ? 'bulk-hint bulk-error' : 'bulk-hint'} className={`${inputCls} resize-y`} />
+          {error && <p id="bulk-error" role="alert" className={errorCls}>Scrivi un motivo di almeno 3 caratteri.</p>}
+          <div className="flex flex-wrap justify-end gap-3">
+            <button type="button" onClick={onClose} className={btn}>Annulla</button>
+            <button type="submit" className={btnDanger}>Rifiuta {what}</button>
+          </div>
+        </form>
+      )}
+    </dialog>
+  )
+}
 
 export default function NotesQueue({ initialNotes, now }) {
   const router = useRouter()
   const [notes, setNotes] = useState(initialNotes)
   const [selectedId, setSelectedId] = useState(initialNotes[0]?.id ?? null)
-  // anteprima per nota: { status: 'loading' | 'ok' | 'error', url, etag, at, size, error }
+  // anteprima per nota: { status: 'loading' | 'ok' | 'error', url, etag, at, size, error }. In memoria resta solo il PDF della nota aperta.
   const [previews, setPreviews] = useState({})
+  // note visionate in questa pagina: id -> { etag, at }. L'approvazione di gruppo usa SOLO questi ETag.
+  const [seen, setSeen] = useState({})
   const [reasons, setReasons] = useState({})
   const [reasonError, setReasonError] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const [checked, setChecked] = useState({})
+  // invii di gruppo programmati: gid -> id delle note
+  const [groups, setGroups] = useState({})
+  const [bulkOpen, setBulkOpen] = useState(false)
+  const [bulkReason, setBulkReason] = useState('')
+  const [bulkError, setBulkError] = useState(false)
   const { notice, notify, close } = useNotice()
-  const { pending, schedule, cancel, secondsLeft, fractionLeft } = useDelayedCommit()
+  const { pending: scheduled, schedule, cancel, secondsLeft, fractionLeft } = useDelayedCommit()
   const urls = useRef({})
   const reasonRef = useRef(null)
   const detailRef = useRef(null)
+  const allRef = useRef(null)
 
+  // invii in sospeso per nota: singoli (chiave = id) e membri di un gruppo (con gid)
+  const pending = {}
+  for (const [k, v] of Object.entries(scheduled)) {
+    if (groups[k]) groups[k].forEach(id => { pending[id] = { ...v, gid: k } })
+    else pending[k] = v
+  }
+  const visible = filterQueue(notes, filters, now, pickNote)
+  const visibleIds = visible.map(n => n.id).join(',')
+  const authors = authorCounts(notes, pickNote)
   const selected = notes.find(n => n.id === selectedId) ?? null
   const preview = selected ? previews[selected.id] : undefined
   const sending = notes.filter(n => pending[n.id]).length
   const reason = selected ? (reasons[selected.id] ?? '') : ''
+  // le azioni di gruppo valgono solo per le righe visibili, selezionate e non già in invio
+  const chosen = visible.filter(n => checked[n.id] && !pending[n.id])
+  const ready = chosen.filter(n => seen[n.id])
+  const allChecked = visible.length > 0 && visible.every(n => checked[n.id])
+  const someChecked = visible.some(n => checked[n.id])
 
   const dropPreview = useCallback((id) => {
+    if (urls.current[id]) { URL.revokeObjectURL(urls.current[id]); delete urls.current[id] }
+    setPreviews(p => { const n = { ...p }; delete n[id]; return n })
+    setSeen(s => { const n = { ...s }; delete n[id]; return n })
+  }, [])
+
+  // libera il PDF di una nota non più aperta: l'ETag visionato resta in seen
+  const releaseBlob = useCallback((id) => {
     if (urls.current[id]) { URL.revokeObjectURL(urls.current[id]); delete urls.current[id] }
     setPreviews(p => { const n = { ...p }; delete n[id]; return n })
   }, [])
@@ -47,16 +123,21 @@ export default function NotesQueue({ initialNotes, now }) {
       const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))
       if (urls.current[id]) URL.revokeObjectURL(urls.current[id])
       urls.current[id] = url
-      setPreviews(p => ({ ...p, [id]: { status: 'ok', url, etag, at: new Date(), size: blob.size } }))
+      const at = new Date()
+      setPreviews(p => ({ ...p, [id]: { status: 'ok', url, etag, at, size: blob.size } }))
+      setSeen(s => ({ ...s, [id]: { etag, at } }))
     } catch (e) {
       setPreviews(p => ({ ...p, [id]: { status: 'error', error: e.message || 'File non disponibile' } }))
+      setSeen(s => { const n = { ...s }; delete n[id]; return n })
     }
   }, [])
 
-  // l'anteprima si carica da sola quando si seleziona una nota
+  // l'anteprima si carica da sola quando si apre una nota; i PDF delle altre si liberano
   useEffect(() => { if (selectedId && !previews[selectedId]) loadPreview(selectedId) }, [selectedId, previews, loadPreview])
-  // se la nota selezionata esce dalla coda si passa alla prima rimasta
-  useEffect(() => { if (selectedId && !notes.some(n => n.id === selectedId)) setSelectedId(notes[0]?.id ?? null) }, [notes, selectedId])
+  useEffect(() => { Object.keys(urls.current).forEach(id => { if (id !== selectedId) releaseBlob(id) }) }, [selectedId, releaseBlob])
+  // se la nota aperta esce dalla coda o dai filtri si passa alla prima visibile
+  useEffect(() => { if (!visible.some(n => n.id === selectedId)) setSelectedId(visible[0]?.id ?? null) }, [visibleIds, selectedId])
+  useEffect(() => { if (allRef.current) allRef.current.indeterminate = someChecked && !allChecked }, [someChecked, allChecked])
   useEffect(() => () => { Object.values(urls.current).forEach(u => URL.revokeObjectURL(u)) }, [])
 
   function removeNote(id) {
@@ -64,38 +145,42 @@ export default function NotesQueue({ initialNotes, now }) {
     dropPreview(id)
   }
 
-  async function moderate(id, action, reasonText, etag) {
+  // Esito: 'ok' | 'gone' (già moderata) | 'changed' (file cambiato o assente) | 'net' | 'error'. quiet = parte di un gruppo: nessun messaggio singolo.
+  async function moderate(id, action, reasonText, etag, quiet = false) {
     const res = await fetch(`/api/admin/notes/${id}/moderate`, {
       method:  'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify({ action, expectedEtag: etag, ...(action === 'reject' ? { reason: reasonText } : {}) }),
     }).catch(() => null)
-    if (!res) { notify('error', 'Rete non disponibile: azione non inviata, la nota resta in coda. Riprova.'); return }
+    if (!res) {
+      if (!quiet) notify('error', 'Rete non disponibile: azione non inviata, la nota resta in coda. Riprova.')
+      return 'net'
+    }
     if (res.ok) {
       removeNote(id)
-      notify('ok', action === 'approve' ? 'Appunto approvato.' : "Appunto rifiutato: l'autore vedrà il motivo.")
-      router.refresh()
-      return
+      if (!quiet) { notify('ok', action === 'approve' ? 'Appunto approvato.' : "Appunto rifiutato: l'autore vedrà il motivo."); router.refresh() }
+      return 'ok'
     }
     const json = await res.json().catch(() => ({}))
     // 409 ha tre cause: solo "Nota già moderata" toglie la riga; file cambiato o assente richiede una nuova visione
     if (res.status === 409 && json.error === 'Nota già moderata') {
       removeNote(id)
-      notify('error', 'Già moderata da un altro admin: la nota è stata tolta dalla coda.')
-      router.refresh()
-    } else if (res.status === 409) {
-      dropPreview(id)
-      setSelectedId(id)
-      notify('error', `${json.error ?? 'Il file è cambiato'}. Anteprima ricaricata: rivedi il file prima di approvare.`)
-    } else {
-      notify('error', json.error ?? 'Operazione non riuscita')
+      if (!quiet) { notify('error', 'Già moderata da un altro admin: la nota è stata tolta dalla coda.'); router.refresh() }
+      return 'gone'
     }
+    if (res.status === 409) {
+      dropPreview(id)
+      if (!quiet) { setSelectedId(id); notify('error', `${json.error ?? 'Il file è cambiato'}. Anteprima ricaricata: rivedi il file prima di approvare.`) }
+      return 'changed'
+    }
+    if (!quiet) notify('error', json.error ?? 'Operazione non riuscita')
+    return 'error'
   }
 
   function nextAfter(id) {
-    const idx = notes.findIndex(n => n.id === id)
-    const free = notes.filter(n => n.id !== id && !pending[n.id])
-    return free.find(n => notes.indexOf(n) > idx) ?? free[0] ?? null
+    const idx = visible.findIndex(n => n.id === id)
+    const free = visible.filter(n => n.id !== id && !pending[n.id])
+    return free.find(n => visible.indexOf(n) > idx) ?? free[0] ?? null
   }
 
   function approve() {
@@ -125,7 +210,61 @@ export default function NotesQueue({ initialNotes, now }) {
   }
 
   function undo(id) {
-    if (cancel(id)) notify('ok', 'Invio annullato: la nota resta in coda.')
+    if (cancel(id)) notify('ok', 'Invio annullato: resta tutto in coda.')
+  }
+
+  // Le PATCH del gruppo partono una alla volta allo scadere dell'attesa; un solo riepilogo alla fine
+  async function runGroup(items, action, reasonText) {
+    const tally = { ok: 0, gone: 0, changed: 0, net: 0, error: 0 }
+    for (const it of items) tally[await moderate(it.id, action, reasonText, it.etag, true)]++
+    const s = groupSummary(tally, action)
+    notify(s.type, s.msg)
+    router.refresh()
+  }
+
+  function scheduleGroup(items, action, reasonText) {
+    const gid = `g${Date.now()}`
+    const what = plural(items.length, 'appunto', 'appunti')
+    const label = action === 'approve' ? `Approvazione di ${what}` : `Rifiuto di ${what}`
+    setGroups(g => ({ ...g, [gid]: items.map(i => i.id) }))
+    schedule(gid, label, () => runGroup(items, action, reasonText))
+    notify('ok', `${label} tra ${DELAY_S} secondi.`, { label: 'Annulla', onClick: () => undo(gid) })
+  }
+
+  // approvazione di gruppo: solo note selezionate E visionate; l'ETag di ciascuna è quello visionato, catturato adesso
+  function approveGroup() {
+    const items = ready.map(n => ({ id: n.id, etag: seen[n.id].etag }))
+    if (items.length) scheduleGroup(items, 'approve', '')
+  }
+
+  function rejectGroup(e) {
+    e.preventDefault()
+    const text = bulkReason.trim()
+    if (text.length < 3) { setBulkError(true); return }
+    const items = chosen.map(n => ({ id: n.id }))
+    if (!items.length) return
+    setBulkOpen(false)
+    setBulkError(false)
+    setBulkReason('')
+    scheduleGroup(items, 'reject', text)
+  }
+
+  function toggle(id) {
+    setChecked(c => ({ ...c, [id]: !c[id] }))
+  }
+
+  function toggleAll() {
+    setChecked(allChecked ? {} : Object.fromEntries(visible.map(n => [n.id, true])))
+  }
+
+  function applyQuick(kind) {
+    const ids = quickSelect(kind, visible, checked, now, pickNote, selected ? pickNote(selected).authorKey : '')
+    setChecked(Object.fromEntries(ids.map(i => [i, true])))
+  }
+
+  function nextToView() {
+    const n = chosen.find(x => !seen[x.id])
+    if (n) select(n.id)
   }
 
   function select(id) {
@@ -134,19 +273,20 @@ export default function NotesQueue({ initialNotes, now }) {
     if (window.matchMedia('(max-width: 1023px)').matches) detailRef.current?.scrollIntoView({ block: 'start' })
   }
 
-  // Scorciatoie: J/K naviga, V ricarica, A approva, R motivo, U annulla, ? elenco. Mai dentro i campi o con un dialogo aperto.
+  // Scorciatoie: J/K naviga tra le visibili, X seleziona, V ricarica, A approva, R motivo, U annulla, ? elenco. Mai dentro i campi o con un dialogo aperto.
   useEffect(() => {
     function onKey(e) {
       if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e) || document.querySelector('dialog[open]')) return
       const k = e.key.toLowerCase()
       if (k === 'j' || k === 'k') {
         e.preventDefault()
-        const idx = notes.findIndex(n => n.id === selectedId)
-        const nx = notes[Math.min(notes.length - 1, Math.max(0, idx + (k === 'j' ? 1 : -1)))]
+        const idx = visible.findIndex(n => n.id === selectedId)
+        const nx = visible[Math.min(visible.length - 1, Math.max(0, idx + (k === 'j' ? 1 : -1)))]
         if (nx) setSelectedId(nx.id)
       } else if (k === 'a') { e.preventDefault(); approve() }
       else if (k === 'r') { e.preventDefault(); reasonRef.current?.focus() }
       else if (k === 'u') { e.preventDefault(); undo() }
+      else if (k === 'x') { if (selectedId) { e.preventDefault(); toggle(selectedId) } }
       else if (k === 'v') { if (selectedId) { e.preventDefault(); loadPreview(selectedId) } }
       else if (e.key === '?') { e.preventDefault(); setHelpOpen(true) }
     }
@@ -155,46 +295,96 @@ export default function NotesQueue({ initialNotes, now }) {
   })
 
   const viewed = preview?.status === 'ok'
+  const selPending = selected ? pending[selected.id] : null
+  const selKey = selPending?.gid ?? selected?.id
 
   return (
     <>
       <AdminHeader title="Appunti da moderare">
-        <span>Dal più vecchio</span>
         <button type="button" onClick={() => setHelpOpen(true)} className={btnLink}>Scorciatoie <Kbd>?</Kbd></button>
       </AdminHeader>
       <Notice notice={notice} onClose={close} />
       <InfoDialog open={helpOpen} onClose={() => setHelpOpen(false)} title="Scorciatoie da tastiera">
         <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt><Kbd>J</Kbd> / <Kbd>K</Kbd></dt><dd>Nota successiva / precedente</dd>
+          <dt><Kbd>J</Kbd> / <Kbd>K</Kbd></dt><dd>Nota successiva / precedente tra quelle visibili</dd>
+          <dt><Kbd>X</Kbd></dt><dd>Seleziona o deseleziona la nota aperta</dd>
           <dt><Kbd>V</Kbd></dt><dd>Ricarica l'anteprima</dd>
           <dt><Kbd>A</Kbd></dt><dd>Approva (solo dopo aver visionato il file)</dd>
           <dt><Kbd>R</Kbd></dt><dd>Scrivi il motivo del rifiuto</dd>
-          <dt><Kbd>U</Kbd></dt><dd>Annulla l'ultimo invio in sospeso</dd>
+          <dt><Kbd>U</Kbd></dt><dd>Annulla l'ultimo invio in sospeso (anche di gruppo)</dd>
           <dt><Kbd>?</Kbd></dt><dd>Mostra questo elenco</dd>
         </dl>
-        <p className={hintCls}>Le scorciatoie non funzionano mentre scrivi in un campo.</p>
+        <p className={hintCls}>Le scorciatoie non funzionano mentre scrivi in un campo o nella ricerca.</p>
       </InfoDialog>
+      <BulkRejectDialog open={bulkOpen} count={chosen.length} reason={bulkReason} error={bulkError}
+        onReason={v => { setBulkReason(v); setBulkError(false) }} onSubmit={rejectGroup} onClose={() => setBulkOpen(false)} />
 
       {notes.length === 0 ? (
         <EmptyState>Nessun appunto da moderare. I nuovi caricamenti compaiono qui.</EmptyState>
       ) : (
-        <div className="lg:grid lg:grid-cols-[360px_minmax(0,1fr)]">
-          <div id="coda-lista" className={`border-b lg:border-b-0 lg:border-r ${ruleCls}`}>
-            <p role="status" className={`px-4 py-2 border-b ${ruleCls} text-[13px] ${mutedCls}`}>
-              {notes.length - sending} in attesa{sending > 0 ? ` · ${sending} in invio` : ''}
-            </p>
-            <ul aria-label="Appunti in attesa">
-              {notes.map(n => {
+        <div className="lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
+          <div id="coda-lista" className={`flex flex-col border-b lg:border-b-0 lg:border-r ${ruleCls} lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)]`}>
+            <QueueFilters id="nf" filters={filters} onChange={setFilters} authors={authors} searchLabel="Cerca per titolo, autore o email"
+              shown={visible.length} total={notes.length} note={sending > 0 ? ` · ${sending} in invio` : ''} />
+
+            <div className={`shrink-0 px-4 py-2 border-b ${ruleCls} space-y-2`}>
+              <label className="min-h-11 inline-flex items-center gap-3 text-sm font-semibold text-neutral-900 dark:text-white cursor-pointer">
+                <input ref={allRef} type="checkbox" checked={allChecked} onChange={toggleAll} disabled={visible.length === 0} className={checkCls} />
+                Seleziona tutte le visibili
+              </label>
+              <details className="group">
+                <summary className={`min-h-11 flex items-center justify-between gap-2 cursor-pointer text-sm font-semibold text-neutral-900 dark:text-white ${focusRing}`}>
+                  <span>Selezione rapida</span>
+                  <span aria-hidden="true" className="group-open:rotate-180">▾</span>
+                </summary>
+                <div role="group" aria-label="Selezione rapida" className="flex flex-wrap gap-2 pb-2">
+                  {QUICK.map(q => (
+                    <button key={q.kind} type="button" className={chip} onClick={() => applyQuick(q.kind)} disabled={q.kind === 'author' && !selected}>{q.label}</button>
+                  ))}
+                </div>
+              </details>
+
+              {chosen.length > 0 && (
+                <div role="region" aria-label="Azioni di gruppo" className="border-2 border-neutral-900 dark:border-white p-3 space-y-2">
+                  <p className="text-sm font-semibold text-neutral-900 dark:text-white">{plural(chosen.length, 'selezionata', 'selezionate')} · {ready.length} di {chosen.length} visionate</p>
+                  <p className={hintCls}>Si approvano solo le note di cui hai aperto l'anteprima in questa pagina.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={approveGroup} disabled={ready.length === 0} className={btnApprove}>Approva {ready.length} visionat{ready.length === 1 ? 'a' : 'e'}</button>
+                    {ready.length < chosen.length && <button type="button" onClick={nextToView} className={btn}>Vai alla prossima da visionare</button>}
+                    <button type="button" onClick={() => { setBulkError(false); setBulkOpen(true) }} className={btn}>Rifiuta {chosen.length}…</button>
+                  </div>
+                </div>
+              )}
+              {Object.keys(scheduled).filter(k => groups[k]).map(gid => (
+                <div key={gid} className="-mx-4">
+                  <PendingBar label={scheduled[gid].label} seconds={secondsLeft(gid)} fraction={fractionLeft(gid)} onUndo={() => undo(gid)} />
+                </div>
+              ))}
+            </div>
+
+            <ul aria-label="Appunti in attesa" className="flex-1 min-h-0 overflow-y-auto max-h-[60vh] lg:max-h-none">
+              {visible.length === 0 && (
+                <li className={`px-4 py-6 text-[15px] ${mutedCls}`}>
+                  Nessuna nota corrisponde ai filtri. <button type="button" onClick={() => setFilters(DEFAULT_FILTERS)} className={btnLink}>Azzera filtri</button>
+                </li>
+              )}
+              {visible.map(n => {
                 const p = pending[n.id]
                 const current = n.id === selectedId
                 return (
-                  <li key={n.id} className={`border-b ${ruleCls}`}>
-                    <button type="button" aria-current={current ? 'true' : undefined} onClick={() => select(n.id)}
-                      className={`w-full text-left px-4 py-3.5 min-h-11 hover:bg-neutral-100 dark:hover:bg-neutral-900 ${current ? 'bg-neutral-100 dark:bg-neutral-900 outline outline-2 outline-offset-[-2px] outline-neutral-900 dark:outline-white' : ''} ${focusRing}`}>
-                      <span className="block font-semibold text-neutral-900 dark:text-white">{n.title}</span>
-                      <span className={`block text-[13px] ${mutedCls}`}>{n.author?.name ?? n.author?.email ?? '—'} · {ageLabel(n.createdAt, now)} · {formatMoney(n.price, n.currency)}</span>
-                    </button>
-                    {p && <PendingBar label={p.label} seconds={secondsLeft(n.id)} fraction={fractionLeft(n.id)} onUndo={() => undo(n.id)} />}
+                  <li key={n.id} className={`flex border-b ${ruleCls}`}>
+                    <label className="w-11 shrink-0 flex items-center justify-center cursor-pointer">
+                      <input type="checkbox" checked={!!checked[n.id]} onChange={() => toggle(n.id)} aria-label={`Seleziona «${n.title}»`} className={checkCls} />
+                    </label>
+                    <div className="flex-1 min-w-0">
+                      <button type="button" aria-current={current ? 'true' : undefined} onClick={() => select(n.id)}
+                        className={`w-full text-left pl-1 pr-4 py-3.5 min-h-11 hover:bg-neutral-100 dark:hover:bg-neutral-900 ${current ? 'bg-neutral-100 dark:bg-neutral-900 outline outline-2 outline-offset-[-2px] outline-neutral-900 dark:outline-white' : ''} ${focusRing}`}>
+                        <span className="block font-semibold text-neutral-900 dark:text-white">{n.title}</span>
+                        <span className={`block text-[13px] ${mutedCls}`}>{n.author?.name ?? n.author?.email ?? '—'} · {ageLabel(n.createdAt, now)} · {formatMoney(n.price, n.currency)}{seen[n.id] ? ' · visionata' : ''}</span>
+                      </button>
+                      {p && !p.gid && <PendingBar label={p.label} seconds={secondsLeft(n.id)} fraction={fractionLeft(n.id)} onUndo={() => undo(n.id)} />}
+                      {p?.gid && <p className="pl-1 pb-3"><Tag kind="wait">In invio con il gruppo</Tag></p>}
+                    </div>
                   </li>
                 )
               })}
@@ -240,8 +430,8 @@ export default function NotesQueue({ initialNotes, now }) {
                 </p>
 
                 <div className="sticky bottom-0 mt-4 bg-white dark:bg-[#121212] border-t-2 border-neutral-900 dark:border-white px-4 sm:px-6 py-4">
-                  {pending[selected.id] ? (
-                    <PendingBar label={pending[selected.id].label} seconds={secondsLeft(selected.id)} fraction={fractionLeft(selected.id)} onUndo={() => undo(selected.id)} />
+                  {selPending ? (
+                    <PendingBar label={selPending.label} seconds={secondsLeft(selKey)} fraction={fractionLeft(selKey)} onUndo={() => undo(selKey)} />
                   ) : (
                     <div className="flex flex-wrap items-start gap-8">
                       <div className="w-full sm:w-auto">
@@ -268,7 +458,7 @@ export default function NotesQueue({ initialNotes, now }) {
                   )}
                 </div>
                 <p className={`hidden sm:block px-4 sm:px-6 pt-3 pb-5 text-[13px] ${mutedCls}`}>
-                  <Kbd>J</Kbd> / <Kbd>K</Kbd> successivo / precedente · <Kbd>V</Kbd> anteprima · <Kbd>A</Kbd> approva · <Kbd>R</Kbd> rifiuta · <Kbd>U</Kbd> annulla invio · Se lasci la pagina durante un invio in sospeso, l'azione non parte.
+                  <Kbd>J</Kbd> / <Kbd>K</Kbd> successivo / precedente · <Kbd>X</Kbd> seleziona · <Kbd>V</Kbd> anteprima · <Kbd>A</Kbd> approva · <Kbd>R</Kbd> rifiuta · <Kbd>U</Kbd> annulla invio · Se lasci la pagina durante un invio in sospeso, l'azione non parte.
                 </p>
               </>
             )}

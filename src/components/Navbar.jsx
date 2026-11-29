@@ -17,6 +17,7 @@ function buildNav(t) {
       dropdown: [
         { href: '/cisiamo',       label: t('nav.cisiamoPodcast') },
         { href: '/ramificazioni', label: t('nav.ramificazioni') },
+        { href: '/progetti',      label: t('nav.tuttiProgetti') },
       ],
     },
     { label: t('nav.shop'),      href: '/shop' },

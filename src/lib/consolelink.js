@@ -12,3 +12,16 @@ export function consoleLink(raw) {
   if (h === '::1' || h === '::' || h === '0.0.0.0' || /^127\./.test(h) || /^169\.254\./.test(h)) return null
   return u.href
 }
+
+// Console del filer SeaweedFS pubblicata SOLO su loopback del Mac (deploy/compose.console.yml). STORAGE_CONSOLE_URL deve essere http://127.0.0.1:<porta>/… o http://localhost:<porta>/…
+// Si apre solo se anche la richiesta arriva dal Mac (Host di loopback, nessun cf-connecting-ip): da remoto un link a 127.0.0.1 punterebbe al PC dell'admin.
+const isLoopHost = (h) => h === 'localhost' || h === '::1' || /^127\.\d+\.\d+\.\d+$/.test(h)
+export function storageConsoleTarget(raw, host, cfIp) {
+  let u
+  try { u = new URL(String(raw ?? '').trim()) } catch { return { reason: 'non-configurata' } }
+  if (u.protocol !== 'http:' || u.username || u.password || !u.port || !isLoopHost(u.hostname.replace(/^\[|\]$/g, ''))) return { reason: 'non-configurata' }
+  if (cfIp) return { reason: 'remoto' }
+  let h
+  try { h = new URL(`http://${String(host ?? '')}`).hostname.replace(/^\[|\]$/g, '') } catch { return { reason: 'remoto' } }
+  return isLoopHost(h) ? { url: u.href } : { reason: 'remoto' }
+}

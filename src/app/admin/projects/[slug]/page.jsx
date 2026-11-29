@@ -1,12 +1,13 @@
-import { auth }      from '@/lib/auth'
-import { prisma }    from '@/lib/prisma'
-import { redirect }  from 'next/navigation'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { prisma } from '@/lib/prisma'
+import { adminSession } from '@/lib/adminguard'
+import { AdminHeader, btnLink } from '@/components/admin/parts'
 import ProjectEditor from './ProjectEditor'
 
 export const dynamic = 'force-dynamic'
 
-const ADMIN_EMAIL = 'studenti@conservatorio.ch'
-
+// Editor dei due progetti storici: le pagine pubbliche /cisiamo e /ramificazioni leggono questi JSON
 const SLUGS = {
   cisiamo:       'CiSIamo Podcast',
   ramificazioni: 'Festival Ramificazioni',
@@ -18,33 +19,23 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProjectAdminPage({ params }) {
+  // ruolo ADMIN come tutte le pagine admin e come la sua API (requireAdmin)
+  await adminSession()
   const { slug } = await params
-
-  const session = await auth()
-  if (!session?.user || session.user.email !== ADMIN_EMAIL) redirect('/')
-
-  if (!SLUGS[slug]) redirect('/admin')
+  if (!Object.hasOwn(SLUGS, slug)) redirect(`/admin/progetti/${encodeURIComponent(slug)}`)
 
   const project = await prisma.project.findUnique({ where: { slug } })
   const content = project?.content ?? {}
 
   return (
-    <div className="max-w-3xl mx-auto px-6">
-      <section className="py-16 border-b border-neutral-200 dark:border-neutral-800">
-        <a href="/admin" className="text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition">
-          ← Admin
-        </a>
-        <div className="mt-6">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D4D] mb-4" />
-          <h1 data-plain className="font-black text-4xl tracking-tight text-neutral-900 dark:text-white leading-none">
-            {SLUGS[slug]}
-          </h1>
-          <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Editor contenuti pagina pubblica</p>
-        </div>
-      </section>
-      <div className="py-12">
+    <>
+      <AdminHeader title={SLUGS[slug]}>
+        <Link href="/admin/progetti" className={btnLink}>← Progetti</Link>
+        <a href={`/${slug}`} target="_blank" rel="noopener noreferrer" className={btnLink}>Vedi la pagina ↗</a>
+      </AdminHeader>
+      <div className="px-4 sm:px-8 py-8 max-w-3xl">
         <ProjectEditor slug={slug} initialContent={content} />
       </div>
-    </div>
+    </>
   )
 }

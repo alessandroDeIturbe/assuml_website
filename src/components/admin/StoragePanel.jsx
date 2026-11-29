@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { consoleLink } from '@/lib/consolelink'
-import { AdminHeader, btn, btnPrimary, chip, inputCls, labelCls, hintCls, mutedCls, ruleCls, errorCls } from '@/components/admin/parts'
+import { AdminHeader, btn, btnPrimary, btnLink, chip, inputCls, labelCls, hintCls, mutedCls, ruleCls, errorCls } from '@/components/admin/parts'
 import { sendJson } from '@/components/admin/ui'
 import { formatSize } from '@/lib/adminutil.mjs'
 
@@ -49,9 +49,10 @@ export default function StoragePanel() {
     <>
       <AdminHeader title="Storage">
         {MINIO_CONSOLE
-          ? <a href={MINIO_CONSOLE} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Apri la console dello storage ↗</a>
-          : <span>Console dello storage non esposta: accesso solo locale sul server.</span>}
+          ? <a href={MINIO_CONSOLE} target="_blank" rel="noopener noreferrer" className={btnLink}>Apri la console dello storage ↗</a>
+          : <a href="/admin/storage-console" target="_blank" rel="noopener noreferrer" className={btnLink}>Apri console dello storage ↗<span className="sr-only"> (nuova scheda; funziona solo dal Mac dove gira il sito)</span></a>}
       </AdminHeader>
+      <p className={`px-4 sm:px-8 pt-4 ${hintCls}`}>La console (filer di SeaweedFS) si apre solo dal browser del Mac dove gira lo stack; da remoto la pagina spiega perché non è disponibile.</p>
       <div className="px-4 sm:px-8 py-8 space-y-4">
         <form onSubmit={e => { e.preventDefault(); load(prefix) }} className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[16rem] max-w-xl">

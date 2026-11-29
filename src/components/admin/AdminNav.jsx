@@ -16,19 +16,21 @@ const GROUPS = [
     { href: '/admin/convenzioni', label: 'Convenzioni' },
     { href: '/admin/guida', label: 'Guida studente' },
     { href: '/admin/comitato', label: 'Comitato' },
-    { href: '/admin/projects/cisiamo', label: 'Pagina CiSiamo' },
-    { href: '/admin/projects/ramificazioni', label: 'Pagina Ramificazioni' },
+    { href: '/admin/progetti', label: 'Progetti', also: '/admin/projects' },
+    { href: '/admin/statuto', label: 'Statuto' },
   ] },
   { title: 'Sistema', items: [
     { href: '/admin/storage', label: 'Storage' },
+    { href: '/admin/storage-console', label: 'Console storage', external: true },
     { href: '/', label: 'Vedi il sito', site: true },
   ] },
 ]
 
 function isActive(pathname, item) {
-  if (item.site) return false
+  if (item.site || item.external) return false
   if (item.href === '/admin') return pathname === '/admin'
-  return pathname === item.href || pathname.startsWith(item.href + '/')
+  const under = (p) => pathname === p || pathname.startsWith(p + '/')
+  return under(item.href) || (!!item.also && under(item.also))
 }
 
 function NavLinks({ idPrefix, pathname, counts, onNavigate }) {
@@ -41,13 +43,15 @@ function NavLinks({ idPrefix, pathname, counts, onNavigate }) {
           {g.items.map(item => {
             const active = isActive(pathname, item)
             const n = item.count ? counts[item.count] : null
+            // la console è un <a> semplice in una nuova scheda: niente prefetch di una pagina che reindirizza
+            const El = item.external ? 'a' : Link
             return (
               <li key={item.href}>
-                <Link href={item.href} onClick={onNavigate} aria-current={active ? 'page' : undefined}
+                <El href={item.href} onClick={onNavigate} {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} aria-current={active ? 'page' : undefined}
                   className={`flex items-center justify-between gap-3 min-h-11 px-5 text-[15px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-[-2px] ${active ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800'}`}>
-                  <span>{item.label}{item.site && <span aria-hidden="true"> ↗</span>}</span>
+                  <span>{item.label}{(item.site || item.external) && <span aria-hidden="true"> ↗</span>}{item.external && <span className="sr-only"> (nuova scheda, solo dal Mac del server)</span>}</span>
                   {n != null && <span className="font-semibold tabular-nums">{n}<span className="sr-only"> in attesa</span></span>}
-                </Link>
+                </El>
               </li>
             )
           })}

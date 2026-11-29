@@ -6,9 +6,12 @@ import { Kbd, btn, btnDanger, btnLink } from '@/components/admin/parts'
 export const COMMIT_DELAY_MS = 6000
 
 // Vero quando il tasto arriva da un campo di testo: lì le scorciatoie sono disattive
+// le caselle di selezione e i pulsanti non contano come campi: con il focus su una casella le scorciatoie funzionano
 export function isTyping(e) {
   const t = e.target
-  return t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))
+  if (!(t instanceof HTMLElement)) return false
+  if (t.tagName === 'INPUT') return !['checkbox', 'radio', 'button', 'submit', 'reset'].includes(t.type)
+  return t.isContentEditable || ['TEXTAREA', 'SELECT'].includes(t.tagName)
 }
 
 // fetch JSON con un errore leggibile. URL, metodi e corpi sono quelli delle API esistenti.

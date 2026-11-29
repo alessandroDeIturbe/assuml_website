@@ -3,7 +3,8 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { AdminHeader, EmptyState, Kbd, Tag, btn, btnApprove, btnLink, hintCls, mutedCls, ruleCls, errorCls, focusRing } from '@/components/admin/parts'
 import { useNotice, Notice, InfoDialog, useDelayedCommit, PendingBar, isTyping, COMMIT_DELAY_MS } from '@/components/admin/ui'
-import { ageLabel, formatMoney, formatSize, hhmm, mimeFromKey } from '@/lib/adminutil.mjs'
+import { ageLabel, formatMoney, formatSize, hhmm, mimeFromKey, DEFAULT_FILTERS, pickReceipt, filterQueue, authorCounts } from '@/lib/adminutil.mjs'
+import QueueFilters from '@/components/admin/QueueFilters'
 
 const DELAY_S = COMMIT_DELAY_MS / 1000
 
@@ -14,11 +15,15 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
   // anteprima per acquisto: { status: 'loading' | 'ok' | 'error', url, type, key, at, size, error }
   const [previews, setPreviews] = useState({})
   const [helpOpen, setHelpOpen] = useState(false)
+  const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const { notice, notify, close } = useNotice()
   const { pending, schedule, cancel, secondsLeft, fractionLeft } = useDelayedCommit()
   const urls = useRef({})
   const detailRef = useRef(null)
 
+  const visible = filterQueue(purchases, filters, now, pickReceipt)
+  const visibleIds = visible.map(p => p.id).join(',')
+  const authors = authorCounts(purchases, pickReceipt)
   const selected = purchases.find(p => p.id === selectedId) ?? null
   const preview = selected ? previews[selected.id] : undefined
   const sending = purchases.filter(p => pending[p.id]).length
@@ -50,7 +55,8 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
   }, [])
 
   useEffect(() => { if (selected?.receiptKey && !previews[selected.id]) loadPreview(selected) }, [selected, previews, loadPreview])
-  useEffect(() => { if (selectedId && !purchases.some(p => p.id === selectedId)) setSelectedId(purchases[0]?.id ?? null) }, [purchases, selectedId])
+  // se la ricevuta aperta esce dalla coda o dai filtri si passa alla prima visibile
+  useEffect(() => { if (!visible.some(p => p.id === selectedId)) setSelectedId(visible[0]?.id ?? null) }, [visibleIds, selectedId])
   useEffect(() => () => { Object.values(urls.current).forEach(u => URL.revokeObjectURL(u)) }, [])
 
   async function unlock(id, receiptKey) {
@@ -75,9 +81,9 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
   }
 
   function nextAfter(id) {
-    const idx = purchases.findIndex(p => p.id === id)
-    const free = purchases.filter(p => p.id !== id && !pending[p.id])
-    return free.find(p => purchases.indexOf(p) > idx) ?? free[0] ?? null
+    const idx = visible.findIndex(p => p.id === id)
+    const free = visible.filter(p => p.id !== id && !pending[p.id])
+    return free.find(p => visible.indexOf(p) > idx) ?? free[0] ?? null
   }
 
   function approve() {
@@ -106,8 +112,8 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
       const k = e.key.toLowerCase()
       if (k === 'j' || k === 'k') {
         e.preventDefault()
-        const idx = purchases.findIndex(p => p.id === selectedId)
-        const nx = purchases[Math.min(purchases.length - 1, Math.max(0, idx + (k === 'j' ? 1 : -1)))]
+        const idx = visible.findIndex(p => p.id === selectedId)
+        const nx = visible[Math.min(visible.length - 1, Math.max(0, idx + (k === 'j' ? 1 : -1)))]
         if (nx) setSelectedId(nx.id)
       } else if (k === 'a') { e.preventDefault(); approve() }
       else if (k === 'u') { e.preventDefault(); undo() }
@@ -124,7 +130,6 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
   return (
     <>
       <AdminHeader title="Ricevute da verificare">
-        <span>Dalla più vecchia</span>
         <button type="button" onClick={() => setHelpOpen(true)} className={btnLink}>Scorciatoie <Kbd>?</Kbd></button>
       </AdminHeader>
       <Notice notice={notice} onClose={close} />
@@ -142,13 +147,17 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
       {purchases.length === 0 ? (
         <EmptyState>Nessuna ricevuta da verificare. Quando un compratore carica una ricevuta compare qui.</EmptyState>
       ) : (
-        <div className="lg:grid lg:grid-cols-[360px_minmax(0,1fr)]">
-          <div id="coda-lista" className={`border-b lg:border-b-0 lg:border-r ${ruleCls}`}>
-            <p role="status" className={`px-4 py-2 border-b ${ruleCls} text-[13px] ${mutedCls}`}>
-              {purchases.length - sending} in attesa{sending > 0 ? ` · ${sending} in invio` : ''}
-            </p>
-            <ul aria-label="Ricevute in attesa">
-              {purchases.map(p => {
+        <div className="lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
+          <div id="coda-lista" className={`flex flex-col border-b lg:border-b-0 lg:border-r ${ruleCls} lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)]`}>
+            <QueueFilters id="rf" filters={filters} onChange={setFilters} authors={authors} authorLabel="Acquirente" priceLabel="Importo"
+              searchLabel="Cerca per nota, acquirente, venditore o email" shown={visible.length} total={purchases.length} note={sending > 0 ? ` · ${sending} in invio` : ''} />
+            <ul aria-label="Ricevute in attesa" className="flex-1 min-h-0 overflow-y-auto max-h-[60vh] lg:max-h-none">
+              {visible.length === 0 && (
+                <li className={`px-4 py-6 text-[15px] ${mutedCls}`}>
+                  Nessuna ricevuta corrisponde ai filtri. <button type="button" onClick={() => setFilters(DEFAULT_FILTERS)} className={btnLink}>Azzera filtri</button>
+                </li>
+              )}
+              {visible.map(p => {
                 const pend = pending[p.id]
                 const current = p.id === selectedId
                 return (

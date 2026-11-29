@@ -29,7 +29,7 @@ export function Tag({ kind = 'plain', children }) {
 export function AdminHeader({ title, children }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-8 py-5 border-b-2 border-neutral-900 dark:border-white">
-      <h1 data-plain className="text-[26px] sm:text-[32px] text-neutral-900 dark:text-white">{title}</h1>
+      <h1 data-plain className="text-[26px] sm:text-[32px] leading-[44px] text-neutral-900 dark:text-white">{title}</h1>
       {children && <div className="flex flex-wrap items-center gap-3 text-[13px] text-neutral-600 dark:text-neutral-400">{children}</div>}
     </div>
   )

@@ -12,8 +12,10 @@ load_env() {
   if [ -n "${APP_DB_USER:-}" ]; then APP_DB_URL="postgresql://$APP_DB_USER:$APP_DB_PASSWORD@127.0.0.1:$PG_PORT/${DB_NAME:-$POSTGRES_DB}"; else APP_DB_URL=$ADMIN_DB_URL; fi
 }
 dc() {
-  if [ -n "${S3_CONFIG:-}" ]; then docker compose --env-file "$ENVF" -f "$D/compose.yml" -f "$D/compose.s3auth.yml" "$@"
-  else docker compose --env-file "$ENVF" -f "$D/compose.yml" "$@"; fi
+  # override facoltativi: identità S3 separate (S3_CONFIG) e console del filer su 127.0.0.1 (STORAGE_CONSOLE_PORT, compose.console.yml)
+  case "${STORAGE_CONSOLE_PORT:-}" in '') ;; *[!0-9]*) die "STORAGE_CONSOLE_PORT non numerico";; *) set -- -f "$D/compose.console.yml" "$@";; esac
+  if [ -n "${S3_CONFIG:-}" ]; then set -- -f "$D/compose.s3auth.yml" "$@"; fi
+  docker compose --env-file "$ENVF" -f "$D/compose.yml" "$@"
 }
 NODE_DIR="${NODE_DIR:-/opt/homebrew/opt/node@22/bin}"; export PATH="$NODE_DIR:$PATH"
 # SECURITY_EPOCH: la release porta il PROPRIO epoch nel codice sorgente (src/SECURITY_EPOCH, tracciato con il codice); la soglia minima è deploy/SECURITY_EPOCH.

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { STATUTO_SLUG, parseStatuto, currentVersion } from '@/lib/statuto.mjs'
 
 export const metadata = { title: 'Associazione — ASSUML' }
 export const dynamic = 'force-dynamic'
@@ -7,6 +8,8 @@ export default async function AssociazionePage() {
   const committee = await prisma.committeeMember
     .findMany({ where: { active: true }, orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] })
     .catch(() => [])
+  const statutoRow = await prisma.project.findUnique({ where: { slug: STATUTO_SLUG }, select: { content: true } }).catch(() => null)
+  const statuto = currentVersion(parseStatuto(statutoRow?.content))
 
   return (
     <div className="max-w-6xl mx-auto px-6">
@@ -41,14 +44,23 @@ export default async function AssociazionePage() {
         <h2>Statuto</h2>
         <div className="mt-8 text-sm leading-relaxed space-y-3 max-w-2xl">
           <p>Lo statuto ufficiale dell'associazione regola la governance, i diritti e i doveri dei soci.</p>
-          <a
-            href="/documents/statuto_AS_v151208_def.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block text-sm font-mono underline underline-offset-4 hover:text-[#00CFCF] transition"
-          >
-            Leggi lo statuto (PDF) →
-          </a>
+          {statuto ? (
+            <a
+              href="/api/statuto"
+              className="inline-block text-sm font-mono underline underline-offset-4 hover:text-[#00CFCF] transition"
+            >
+              Scarica lo statuto (PDF, versione del {new Date(statuto.uploadedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' })}) →
+            </a>
+          ) : (
+            <a
+              href="/documents/statuto_AS_v151208_def.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-sm font-mono underline underline-offset-4 hover:text-[#00CFCF] transition"
+            >
+              Leggi lo statuto (PDF) →
+            </a>
+          )}
         </div>
       </section>
 
