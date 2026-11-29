@@ -1,9 +1,13 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { Suspense, useState, useEffect } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 export default function AccediPage() {
+  return <Suspense fallback={null}><AccediForm /></Suspense>
+}
+
+function AccediForm() {
   const router       = useRouter()
   const searchParams = useSearchParams()
   const [email, setEmail]     = useState('')

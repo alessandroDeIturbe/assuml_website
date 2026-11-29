@@ -1,12 +1,10 @@
-import Link from 'next/link'
-import { prisma } from '@/lib/prisma'
-import { auth }   from '@/lib/auth'
+import Link          from 'next/link'
+import { prisma }    from '@/lib/prisma'
+import { auth, isAdminSession } from '@/lib/auth'
 import AppuntiClient from './AppuntiClient'
 
 export const metadata = { title: 'Appunti & Dispense — ASSUML' }
 export const dynamic  = 'force-dynamic'
-
-const ADMIN_EMAIL = 'studenti@conservatorio.ch'
 
 async function getNotes() {
   try {
@@ -15,21 +13,31 @@ async function getNotes() {
       orderBy: { createdAt: 'desc' },
       select: {
         id: true, title: true, price: true, currency: true, description: true,
-        author: { select: { name: true, email: true } },
+        author: { select: { name: true } },  // paymentInfo/email mai nei props pubblici: vedi GET /api/notes/[id]/pay
       },
     })
+  } catch (e) {
+    console.error('[appunti] getNotes:', e?.message)
+    return []
+  }
+}
+
+async function getPurchasedIds(userId) {
+  if (!userId) return []
+  try {
+    const rows = await prisma.purchase.findMany({ where: { userId, purchaseStatus: 'ACTIVE' }, select: { noteId: true } })
+    return rows.map(r => r.noteId)
   } catch { return [] }
 }
 
 export default async function AppuntiPage() {
   const [notes, session] = await Promise.all([getNotes(), auth()])
-  const isAdmin = session?.user?.isAdmin === true
-               || session?.user?.email   === ADMIN_EMAIL
-               || session?.user?.role    === 'ADMIN'
+  const userId  = session?.user?.id ?? null
+  const isAdmin = isAdminSession(session)
+  const purchasedIds = await getPurchasedIds(userId)
 
   return (
     <div className="max-w-6xl mx-auto px-6">
-
       <section className="py-20 border-b border-neutral-200 dark:border-neutral-700">
         <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D4D] mb-6" />
         <div className="flex items-end justify-between gap-8 flex-wrap">
@@ -47,9 +55,8 @@ export default async function AppuntiPage() {
           Materiale didattico condiviso dagli studenti. DRM integrato: visualizzazione solo in-app, nessun download.
         </p>
       </section>
-
       <section className="py-16">
-        <AppuntiClient notes={notes} isAdmin={isAdmin} />
+        <AppuntiClient notes={notes} isAdmin={isAdmin} purchasedIds={purchasedIds} />
       </section>
     </div>
   )

@@ -17,6 +17,7 @@ model User {
   image         String?
   role          Role       @default(STUDENT)
   password      String?    // bcrypt hash (Credentials provider)
+  paymentInfo   String?    // IBAN / Twint del venditore (visibile ai compratori al momento dell'acquisto)
   createdAt     DateTime   @default(now())
 
   notes         Note[]
@@ -81,6 +82,7 @@ model Note {
   updatedAt   DateTime   @updatedAt
   moderatedAt DateTime?
   rejectNote  String?    // motivo rifiuto
+  fileEtag    String?    // ETag del file al momento dell'approvazione: stream rifiuta file modificati dopo
 }
 
 enum NoteStatus {
@@ -90,16 +92,24 @@ enum NoteStatus {
 }
 
 model Purchase {
-  id          String   @id @default(cuid())
-  userId      String
-  noteId      String
-  stripeId    String   @unique
-  amountPaid  Float
-  currency    String   @default("CHF")
-  purchasedAt DateTime @default(now())
-  user        User     @relation(fields: [userId], references: [id])
-  note        Note     @relation(fields: [noteId], references: [id])
+  id             String         @id @default(cuid())
+  userId         String
+  noteId         String
+  stripeId       String         @unique
+  amountPaid     Float
+  currency       String         @default("CHF")
+  purchaseStatus PurchaseStatus @default(PENDING_RECEIPT) // fail-closed: un codice che non imposta lo stato non concede accesso
+  receiptKey     String?        // MinIO key della ricevuta di pagamento P2P
+  purchasedAt    DateTime       @default(now())
+  user           User           @relation(fields: [userId], references: [id])
+  note           Note           @relation(fields: [noteId], references: [id])
   @@unique([userId, noteId])
+}
+
+enum PurchaseStatus {
+  PENDING_RECEIPT   // pagamento P2P: in attesa di ricevuta
+  PENDING_APPROVAL  // ricevuta caricata, in attesa di conferma admin
+  ACTIVE            // acquisto verificato, file accessibile
 }
 
 // ── Donazioni ─────────────────────────────────────────────────────────────
@@ -120,6 +130,28 @@ enum DonationStatus {
   FAILED
 }
 
+// ── Eventi ────────────────────────────────────────────────────────────────
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  tipo        String   @default("Evento")
+  luogo       String?
+  date        DateTime
+  description String?  @db.Text
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+// ── Convenzioni ───────────────────────────────────────────────────────────
+model Convention {
+  id          String   @id @default(cuid())
+  title       String
+  subtitle    String?
+  imageKey    String?  // MinIO key per la foto
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
 // ── Bacheca Istituzionale ─────────────────────────────────────────────────
 model Announcement {
   id        String   @id @default(cuid())
@@ -128,6 +160,37 @@ model Announcement {
   active    Boolean  @default(true)
   authorId  String
   author    User     @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ── Guida Studente ────────────────────────────────────────────────────────
+model GuidaSection {
+  id        String   @id @default(cuid())
+  titolo    String
+  corpo     String   @db.Text
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ── Schede Progetti (CiSiamo, Ramificazioni, …) ───────────────────────────
+model Project {
+  id        String   @id @default(cuid())
+  slug      String   @unique   // 'cisiamo' | 'ramificazioni'
+  content   Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+// ── Comitato ──────────────────────────────────────────────────────────────
+model CommitteeMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  email     String?
+  order     Int      @default(0)
+  active    Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
