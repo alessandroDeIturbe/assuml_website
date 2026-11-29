@@ -12,7 +12,8 @@ export const dynamic = 'force-dynamic'
 export default async function StorageConsolePage() {
   await adminSession()
   const h = await headers()
-  const target = storageConsoleTarget(process.env.STORAGE_CONSOLE_URL, h.get('host'), h.get('cf-connecting-ip'))
+  // x-forwarded-host lo imposta il Worker: se c'è conta lui (l'Host che arriva al proxy locale può essere di loopback anche da remoto)
+  const target = storageConsoleTarget(process.env.STORAGE_CONSOLE_URL, h.get('x-forwarded-host') || h.get('host'), h.get('cf-connecting-ip'))
   if (target.url) redirect(target.url)
   return (
     <>

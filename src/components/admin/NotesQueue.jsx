@@ -125,7 +125,6 @@ export default function NotesQueue({ initialNotes, now }) {
       urls.current[id] = url
       const at = new Date()
       setPreviews(p => ({ ...p, [id]: { status: 'ok', url, etag, at, size: blob.size } }))
-      setSeen(s => ({ ...s, [id]: { etag, at } }))
     } catch (e) {
       setPreviews(p => ({ ...p, [id]: { status: 'error', error: e.message || 'File non disponibile' } }))
       setSeen(s => { const n = { ...s }; delete n[id]; return n })
@@ -134,6 +133,11 @@ export default function NotesQueue({ initialNotes, now }) {
 
   // l'anteprima si carica da sola quando si apre una nota; i PDF delle altre si liberano
   useEffect(() => { if (selectedId && !previews[selectedId]) loadPreview(selectedId) }, [selectedId, previews, loadPreview])
+  // visionata = anteprima mostrata per la nota aperta: un caricamento finito dopo essere passati a un'altra nota non conta
+  useEffect(() => {
+    if (!selectedId || preview?.status !== 'ok') return
+    setSeen(s => (s[selectedId]?.etag === preview.etag ? s : { ...s, [selectedId]: { etag: preview.etag, at: preview.at } }))
+  }, [selectedId, preview])
   useEffect(() => { Object.keys(urls.current).forEach(id => { if (id !== selectedId) releaseBlob(id) }) }, [selectedId, releaseBlob])
   // se la nota aperta esce dalla coda o dai filtri si passa alla prima visibile
   useEffect(() => { if (!visible.some(n => n.id === selectedId)) setSelectedId(visible[0]?.id ?? null) }, [visibleIds, selectedId])
@@ -216,6 +220,8 @@ export default function NotesQueue({ initialNotes, now }) {
   // Le PATCH del gruppo partono una alla volta allo scadere dell'attesa; un solo riepilogo alla fine
   async function runGroup(items, action, reasonText) {
     const tally = { ok: 0, gone: 0, changed: 0, net: 0, error: 0 }
+    // l'invio è partito: le note escono dalla selezione, così la barra di gruppo non le ripropone mentre le PATCH sono in corso
+    setChecked(c => { const n = { ...c }; for (const it of items) delete n[it.id]; return n })
     for (const it of items) tally[await moderate(it.id, action, reasonText, it.etag, true)]++
     const s = groupSummary(tally, action)
     notify(s.type, s.msg)
@@ -242,7 +248,7 @@ export default function NotesQueue({ initialNotes, now }) {
     const text = bulkReason.trim()
     if (text.length < 3) { setBulkError(true); return }
     const items = chosen.map(n => ({ id: n.id }))
-    if (!items.length) return
+    if (!items.length) { setBulkOpen(false); return }
     setBulkOpen(false)
     setBulkError(false)
     setBulkReason('')

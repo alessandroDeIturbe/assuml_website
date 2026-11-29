@@ -44,8 +44,9 @@ export function normalizeProject(input) {
   const url = (v, label, required) => {
     const s = str(v)
     if (!s) { if (required) errors.push(`${label}: manca l'indirizzo`); return '' }
-    if (s.length > 500 || !isHttpUrl(s)) errors.push(`${label}: usa un indirizzo http:// o https:// valido`)
-    return s.slice(0, 500)
+    // un indirizzo non valido non resta nel valore: le pagine pubbliche usano value anche quando ok è false
+    if (s.length > 500 || !isHttpUrl(s)) { errors.push(`${label}: usa un indirizzo http:// o https:// valido`); return '' }
+    return s
   }
   const list = (v, max, label, fn) => {
     const a = Array.isArray(v) ? v : []
@@ -64,7 +65,7 @@ export function normalizeProject(input) {
     links: list(o.links, 20, 'Link', (l, i) => {
       const label = text(l?.label, 80, `Link ${i + 1}, etichetta`)
       const u = url(l?.url, `Link ${i + 1}`, !!label)
-      return label || u ? { label: label || u, url: u } : null
+      return u ? { label: label || u, url: u } : null
     }),
     partners: list(o.partners, 40, 'Partner', (p, i) => {
       const name = text(p?.name, 120, `Partner ${i + 1}, nome`)

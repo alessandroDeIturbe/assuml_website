@@ -46,3 +46,9 @@ test('listProjects: i due storici sempre presenti, statuto escluso', () => {
   assert.equal(l[2].href, '/progetti/coro')
   assert.equal(l[2].editHref, '/admin/progetti/coro')
 })
+
+test('normalizeProject: un URL non valido non resta nel valore', () => {
+  const v = normalizeProject({ name: 'x', links: [{ label: 'X', url: 'javascript:alert(1)' }], partners: [{ name: 'P', url: 'javascript:alert(2)' }] }).value
+  assert.deepEqual(v.links, [])
+  assert.deepEqual(v.partners, [{ name: 'P', url: '' }])
+})

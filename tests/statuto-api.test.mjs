@@ -34,7 +34,7 @@ function admin({ prisma, put = async () => ({}), allow = true, session = { user:
     NextResponse, createHash, PutObjectCommand, prisma,
     requireAdmin: async () => session,
     getS3: () => ({ send: async (cmd) => { sent.push(cmd.input); return put(cmd.input) } }), BUCKET: () => 'b',
-    matchesMagic, reserve: () => (allow ? {} : null), clientIp: () => '1.2.3.4', readCapped, ...statuto,
+    matchesMagic, reserve: () => (allow ? {} : null), clientIp: () => '1.2.3.4', isLoopback: () => false, readCapped, ...statuto,
   }
   return { sent, load: () => route('../src/app/api/admin/statuto/route.js', ['POST', 'PATCH'], deps) }
 }
@@ -123,4 +123,15 @@ test('GET pubblico: senza versioni rimanda al PDF storico, altrimenti allegato P
   assert.equal(r.headers.get('content-type'), 'application/pdf')
   assert.match(r.headers.get('content-disposition'), /attachment; filename="statuto-assuml-2026-11-29\.pdf"/)
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff')
+})
+
+test('POST: un caricamento alla volta (429 mentre un altro è in corso)', async () => {
+  const { prisma } = db()
+  const { POST } = await admin({ prisma }).load()
+  let release
+  const slow = new ReadableStream({ start(c) { c.enqueue(new Uint8Array(PDF)); release = () => c.close() } })
+  const first = POST(req({ stream: slow }))
+  assert.equal((await POST(req())).status, 429)
+  release()
+  assert.equal((await first).status, 201)
 })

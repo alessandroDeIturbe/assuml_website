@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth'
 import { getS3, BUCKET } from '@/lib/minio'
 import { matchesMagic } from '@/lib/filetype'
-import { reserve, clientIp } from '@/lib/ratelimit'
+import { reserve, clientIp, isLoopback } from '@/lib/ratelimit'
 import { readCapped } from '@/lib/adminutil.mjs'
 import { STATUTO_SLUG, MAX_STATUTO_BYTES, statutoKey, cleanPdfName, parseStatuto, addVersion, setCurrent, versionStamp } from '@/lib/statuto.mjs'
 
@@ -26,7 +26,9 @@ export async function POST(req) {
   const len = Number(req.headers.get('content-length'))
   if (!Number.isFinite(len) || len <= 0) return fail(411, 'Dimensione del file mancante')
   if (len > MAX_STATUTO_BYTES) return fail(413, 'Il file supera 10 MB')
-  if (!reserve(clientIp(req), `statuto:${session.user?.email ?? ''}`)) return fail(429, 'Troppi caricamenti: riprova tra 15 minuti')
+  // chiave IP separata da quella del login (i:<ip> è condivisa); un IP non fidato resta tale: vale solo il tetto per admin
+  const ip = clientIp(req)
+  if (!reserve(isLoopback(ip) ? ip : `statuto:${ip}`, `statuto:${session.user?.email ?? ''}`)) return fail(429, 'Troppi caricamenti: riprova tra 15 minuti')
   if (busy) return fail(429, 'Un altro caricamento è in corso: riprova tra poco')
   busy = true
   try {
