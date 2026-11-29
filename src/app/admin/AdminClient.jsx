@@ -403,8 +403,7 @@ export default function AdminClient({ initialNotes, initialAnnouncements, initia
           { href: '#convenzioni', label: 'Convenzioni', n: convenzioni.length },
           { href: '#guida', label: 'Guida', n: guida.length },
           { href: '#storage', label: 'Storage', n: null },
-          { href: '/admin/projects/cisiamo', label: 'Pagina CiSiamo', n: null },
-          { href: '/admin/projects/ramificazioni', label: 'Pagina Ramificazioni', n: null },
+          { href: '/admin/progetti', label: 'Progetti', n: null },
         ].map(({ href, label, n }) => (
           <a key={href} href={href}
             className="inline-flex items-center gap-2 min-h-11 px-4 border-2 border-neutral-900 dark:border-white text-sm font-semibold hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-2">

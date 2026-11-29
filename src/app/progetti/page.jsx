@@ -12,7 +12,7 @@ export default async function ProjectsPage() {
   const lang = await getLang()
   const t = tFor(lang)
   const rows = await prisma.project.findMany({ select: { slug: true, content: true, updatedAt: true } }).catch(() => [])
-  const items = listProjects(rows).filter(p => p.legacy || (p.published && !p.archived))
+  const items = listProjects(rows).filter(p => p.published && !p.archived)
   return (
     <div className="max-w-6xl mx-auto px-6">
       <section className="py-20">

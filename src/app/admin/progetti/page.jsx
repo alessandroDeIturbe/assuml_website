@@ -11,8 +11,7 @@ export const dynamic = 'force-dynamic'
 const day = (d) => (d ? new Date(d).toLocaleDateString('it-IT', { timeZone: 'Europe/Zurich' }) : 'mai')
 
 function Row({ p }) {
-  const state = p.legacy ? <Tag kind="plain">Pagina dedicata</Tag>
-    : p.archived ? <Tag kind="plain">Archiviato</Tag>
+  const state = p.archived ? <Tag kind="plain">Archiviato</Tag>
     : p.published ? <Tag kind="ok">Pubblicato</Tag>
     : <Tag kind="wait">Bozza</Tag>
   return (
@@ -23,7 +22,7 @@ function Row({ p }) {
       </div>
       <div className="flex flex-wrap gap-2">
         <Link href={p.editHref} className={btn}>Modifica<span className="sr-only"> {p.name}</span></Link>
-        {(p.legacy || (p.published && !p.archived)) && (
+        {p.published && !p.archived && (
           <a href={p.href} target="_blank" rel="noopener noreferrer" className={btnLink}>Vedi ↗<span className="sr-only"> la pagina di {p.name}</span></a>
         )}
       </div>

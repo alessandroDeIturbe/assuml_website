@@ -1,4 +1,4 @@
-// Offline: API dei progetti (elenco, creazione, salvataggio con controllo di versione, GET pubblico limitato agli storici)
+// Offline: API dei progetti (elenco, creazione, salvataggio con controllo di versione, uguale per tutti i progetti)
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -40,7 +40,7 @@ const deps = (prisma, session = { user: { email: 'a@assuml.test' } }) => ({ Next
 const jreq = (obj, raw) => ({ headers: new Headers({ 'content-type': 'application/json' }), body: new Blob([raw ?? JSON.stringify(obj)]).stream() })
 const ctx = (slug) => ({ params: Promise.resolve({ slug }) })
 const list = (p, s) => route('../src/app/api/admin/projects/route.js', ['GET', 'POST'], deps(p, s))
-const one = (p, s) => route('../src/app/api/admin/projects/[slug]/route.js', ['GET', 'PATCH'], deps(p, s))
+const one = (p, s) => route('../src/app/api/admin/projects/[slug]/route.js', ['PATCH'], deps(p, s))
 
 test('POST: crea con slug dal nome; 409 se esiste; 422 se riservato o non valido; 413 e 400', async () => {
   const { rows, prisma } = store()
@@ -57,33 +57,31 @@ test('POST: crea con slug dal nome; 409 se esiste; 422 se riservato o non valido
   assert.equal((await POST(jreq(null, '{rotto'))).status, 400)
 })
 
-test('GET elenco: solo admin; i due storici sempre presenti, statuto escluso', async () => {
+test('GET elenco: solo admin; solo righe Project, statuto escluso', async () => {
   const { prisma } = store([{ slug: 'statuto', content: {}, updatedAt: new Date() }])
   const { GET } = await list(prisma)
-  assert.deepEqual((await GET()).body.map(p => p.slug), ['cisiamo', 'ramificazioni'])
+  assert.deepEqual((await GET()).body.map(p => p.slug), [])
   const denied = await list(prisma, Response.json({}, { status: 403 }))
   assert.equal((await denied.GET()).status, 403)
 })
 
-test('GET [slug] pubblico: solo i due progetti storici', async () => {
-  const { prisma } = store([
-    { slug: 'cisiamo', content: { a: 1 }, updatedAt: new Date() },
-    { slug: 'statuto', content: { current: 'x' }, updatedAt: new Date() },
-    { slug: 'bozza', content: { name: 'B' }, updatedAt: new Date() },
-  ])
-  const { GET } = await one(prisma)
-  assert.deepEqual((await GET({}, ctx('cisiamo'))).body, { a: 1 })
-  assert.deepEqual((await GET({}, ctx('statuto'))).body, {})
-  assert.deepEqual((await GET({}, ctx('bozza'))).body, {})
+test('[slug]: nessun GET pubblico (le pagine leggono il DB sul server)', async () => {
+  const code = await readFile(new URL('../src/app/api/admin/projects/[slug]/route.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(code, /export async function GET/)
+  assert.doesNotMatch(code, /LEGACY/)
 })
 
-test('PATCH storico: il corpo resta il contenuto (editor esistenti invariati)', async () => {
-  const { rows, prisma } = store()
+test('PATCH cisiamo: stessa validazione e controllo di versione degli altri progetti', async () => {
+  const at = new Date('2026-11-30T09:00:00.000Z')
+  const { rows, prisma } = store([{ slug: 'cisiamo', content: { name: 'CiSIamo Podcast', published: true }, updatedAt: at }])
   const { PATCH } = await one(prisma)
-  const r = await PATCH(jreq({ hero: { title: 'CiSiamo' } }), ctx('cisiamo'))
-  assert.equal(r.status, 200)
-  assert.deepEqual(rows.get('cisiamo').content, { hero: { title: 'CiSiamo' } })
-  assert.equal((await PATCH(jreq([1, 2]), ctx('cisiamo'))).status, 422)
+  // il vecchio corpo libero dell'editor storico non passa più
+  assert.equal((await PATCH(jreq({ hero: { title: 'CiSiamo' } }), ctx('cisiamo'))).status, 422)
+  assert.equal((await PATCH(jreq({ content: { name: 'CiSIamo Podcast', subtitle: 'Nuovo' }, expectedUpdatedAt: '2020-01-01T00:00:00.000Z' }), ctx('cisiamo'))).status, 409)
+  const ok = await PATCH(jreq({ content: { name: 'CiSIamo Podcast', subtitle: 'Nuovo', published: true }, expectedUpdatedAt: at.toISOString() }), ctx('cisiamo'))
+  assert.equal(ok.status, 200)
+  assert.equal(rows.get('cisiamo').content.subtitle, 'Nuovo')
+  assert.equal((await PATCH(jreq({ content: { name: 'R' }, expectedUpdatedAt: at.toISOString() }), ctx('ramificazioni'))).status, 404)
 })
 
 test('PATCH generico: validazione, controllo di versione, statuto e slug protetti', async () => {

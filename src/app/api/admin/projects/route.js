@@ -1,4 +1,4 @@
-// Progetti (solo admin). GET: elenco (righe Project e i due progetti storici). POST: crea un progetto generico { name, slug? } come bozza.
+// Progetti (solo admin). GET: elenco delle righe Project (statuto escluso). POST: crea un progetto { name, slug? } come bozza.
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth'

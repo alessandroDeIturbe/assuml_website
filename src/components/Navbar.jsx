@@ -15,7 +15,7 @@ function buildNav(t, lang, projects) {
     {
       label: t('nav.progetti'),
       dropdown: [
-        ...projects.map(p => ({ href: p.href, label: p.slug === 'cisiamo' ? t('nav.cisiamoPodcast') : p.slug === 'ramificazioni' ? t('nav.ramificazioni') : (lang === 'en' && p.name_en ? p.name_en : p.name) })),
+        ...projects.map(p => ({ href: p.href, label: lang === 'en' && p.name_en ? p.name_en : p.name })),
         { href: '/progetti',      label: t('nav.tuttiProgetti') },
       ],
     },

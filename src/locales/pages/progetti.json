@@ -5,7 +5,9 @@
     "appuntamenti": "Appuntamenti",
     "partner": "Partner",
     "link": "Link",
-    "dataDaDefinire": "Data da definire"
+    "dataDaDefinire": "Data da definire",
+    "episodi": "Ultimi episodi",
+    "episodiErrore": "Episodi non disponibili al momento."
   },
   "en": {
     "title": "Projects",
@@ -13,6 +15,8 @@
     "appuntamenti": "Dates",
     "partner": "Partners",
     "link": "Links",
-    "dataDaDefinire": "Date to be confirmed"
+    "dataDaDefinire": "Date to be confirmed",
+    "episodi": "Latest episodes",
+    "episodiErrore": "Episodes are not available right now."
   }
 }

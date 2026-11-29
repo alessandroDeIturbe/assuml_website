@@ -1,10 +1,13 @@
-// Progetti (WP4): una riga Project per progetto. I due storici (cisiamo, ramificazioni) hanno editor e forma propri e non passano da qui.
+// Progetti: una riga Project per progetto, tutti con la stessa forma (normalizeProject) e lo stesso editor.
+// cisiamo e ramificazioni hanno in più un indirizzo storico (link esterni, QR, footer): stesso template, altro percorso.
+import { isImageKey } from './collections.mjs'
+
 export const SLUG_RE = /^[a-z0-9-]{2,40}$/
-export const LEGACY = {
-  cisiamo:       { name: 'CiSiamo Podcast', subtitle: 'Il podcast degli studenti', href: '/cisiamo' },
-  ramificazioni: { name: 'Festival Ramificazioni', subtitle: 'Il festival di ASSUML', href: '/ramificazioni' },
-}
-export const RESERVED = new Set(['statuto', 'cisiamo', 'ramificazioni', 'nuovo', 'new', 'admin', 'api', 'progetti', 'projects', 'index'])
+export const ALIASES = { cisiamo: '/cisiamo', ramificazioni: '/ramificazioni' }
+export const hrefFor = (slug) => (Object.hasOwn(ALIASES, slug) ? ALIASES[slug] : `/progetti/${slug}`)
+export const RESERVED = new Set(['statuto', 'nuovo', 'new', 'admin', 'api', 'progetti', 'projects', 'index'])
+// Feed degli episodi: solo YouTube, così il server non scarica indirizzi arbitrari
+export const FEED_RE = /^https:\/\/www\.youtube\.com\/feeds\/videos\.xml\?(user|channel_id)=[A-Za-z0-9_-]{1,64}$/
 // Nomi dei 9 toni di src/lib/spectrum.js, nello stesso ordine
 export const TONES = ['Rosso', 'Ambra', 'Oliva', 'Verde', 'Ciano', 'Turchese', 'Menta', 'Lime', 'Acido']
 export const MAX_PROJECT_CHARS = 100000
@@ -29,9 +32,17 @@ export function isHttpUrl(s) {
   } catch { return false }
 }
 
+// Link e partner: http(s) senza credenziali, mailto:, oppure una pagina del sito (/percorso, non //)
+export function isLinkUrl(s) {
+  if (typeof s !== 'string') return false
+  if (/^\/(?!\/)[^\s\\]*$/.test(s)) return true
+  if (/^mailto:[^\s@/]+@[^\s@/]+\.[^\s@/]+$/i.test(s)) return true
+  return isHttpUrl(s)
+}
+
 const str = (v) => (typeof v === 'string' ? v.trim() : '')
 
-// Valida e ripulisce il contenuto di un progetto generico. Restituisce SEMPRE value (ripulito); ok=false con il primo errore.
+// Valida e ripulisce il contenuto di un progetto. Restituisce SEMPRE value (ripulito); ok=false con il primo errore.
 export function normalizeProject(input) {
   const o = input && typeof input === 'object' && !Array.isArray(input) ? input : {}
   const errors = []
@@ -45,14 +56,22 @@ export function normalizeProject(input) {
     const s = str(v)
     if (!s) { if (required) errors.push(`${label}: manca l'indirizzo`); return '' }
     // un indirizzo non valido non resta nel valore: le pagine pubbliche usano value anche quando ok è false
-    if (s.length > 500 || !isHttpUrl(s)) { errors.push(`${label}: usa un indirizzo http:// o https:// valido`); return '' }
+    if (s.length > 500 || !isLinkUrl(s)) { errors.push(`${label}: usa un indirizzo http:// o https://, mailto: oppure una pagina del sito che inizia con /`); return '' }
     return s
+  }
+  // foto: solo chiavi img/<sha256>.<ext> caricate dall'admin, mai URL arbitrari
+  const img = (v, label) => {
+    if (v == null || v === '') return null
+    if (!isImageKey(v)) { errors.push(`${label}: immagine non valida`); return null }
+    return v
   }
   const list = (v, max, label, fn) => {
     const a = Array.isArray(v) ? v : []
     if (a.length > max) errors.push(`${label}: massimo ${max} elementi`)
     return a.slice(0, max).map(fn).filter(Boolean)
   }
+  const feed = str(o.feed)
+  if (feed && !FEED_RE.test(feed)) errors.push('Feed YouTube: usa https://www.youtube.com/feeds/videos.xml?user=… oppure ?channel_id=…')
   const value = {
     name: text(o.name, 120, 'Titolo', true),
     subtitle: text(o.subtitle, 200, 'Sottotitolo'),
@@ -60,30 +79,51 @@ export function normalizeProject(input) {
     name_en: text(o.name_en, 120, 'Titolo in inglese'),
     subtitle_en: text(o.subtitle_en, 200, 'Sottotitolo in inglese'),
     description_en: text(o.description_en, 5000, 'Descrizione in inglese'),
+    kicker: text(o.kicker, 120, 'Etichetta sopra il titolo'),
+    kicker_en: text(o.kicker_en, 120, 'Etichetta sopra il titolo in inglese'),
+    cover: img(o.cover, 'Logo della testata'),
+    feed: feed && FEED_RE.test(feed) ? feed : '',
+    eventsTitle: text(o.eventsTitle, 120, 'Titolo degli appuntamenti'),
+    eventsTitle_en: text(o.eventsTitle_en, 120, 'Titolo degli appuntamenti in inglese'),
+    partnersTitle: text(o.partnersTitle, 120, 'Titolo dei partner'),
+    partnersTitle_en: text(o.partnersTitle_en, 120, 'Titolo dei partner in inglese'),
     sections: list(o.sections, 20, 'Sezioni', (s, i) => {
-      const title = text(s?.title, 120, `Sezione ${i + 1}, titolo`)
-      const body = text(s?.text, 5000, `Sezione ${i + 1}, testo`)
-      return title || body ? { title, text: body } : null
+      const n = `Sezione ${i + 1}`
+      const v = {
+        kicker: text(s?.kicker, 120, `${n}, etichetta`), kicker_en: text(s?.kicker_en, 120, `${n}, etichetta in inglese`),
+        title: text(s?.title, 120, `${n}, titolo`), title_en: text(s?.title_en, 120, `${n}, titolo in inglese`),
+        text: text(s?.text, 5000, `${n}, testo`), text_en: text(s?.text_en, 5000, `${n}, testo in inglese`),
+        image: img(s?.image, `${n}, foto`), alt: text(s?.alt, 200, `${n}, descrizione della foto`), alt_en: text(s?.alt_en, 200, `${n}, descrizione della foto in inglese`),
+      }
+      return v.title || v.text || v.image ? v : null
     }),
     links: list(o.links, 20, 'Link', (l, i) => {
       const label = text(l?.label, 80, `Link ${i + 1}, etichetta`)
+      const label_en = text(l?.label_en, 80, `Link ${i + 1}, etichetta in inglese`)
       const u = url(l?.url, `Link ${i + 1}`, !!label)
-      return u ? { label: label || u, url: u } : null
+      return u ? { label: label || u, label_en, url: u, hero: l?.hero === true } : null
     }),
     partners: list(o.partners, 40, 'Partner', (p, i) => {
       const name = text(p?.name, 120, `Partner ${i + 1}, nome`)
       const u = url(p?.url, `Partner ${i + 1}`, false)
       if (!name && u) errors.push(`Partner ${i + 1}: manca il nome`)
-      return name ? { name, url: u } : null
+      const role = text(p?.role, 120, `Partner ${i + 1}, ruolo`)
+      const role_en = text(p?.role_en, 120, `Partner ${i + 1}, ruolo in inglese`)
+      const logo = img(p?.logo, `Partner ${i + 1}, logo`)
+      return name ? { name, role, role_en, url: u, logo } : null
     }),
     events: list(o.events, 40, 'Appuntamenti', (e, i) => {
-      const title = text(e?.title, 120, `Appuntamento ${i + 1}, titolo`)
+      const n = `Appuntamento ${i + 1}`
+      const title = text(e?.title, 120, `${n}, titolo`)
       const date = str(e?.date)
-      if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.push(`Appuntamento ${i + 1}: data non valida`)
-      const place = text(e?.place, 120, `Appuntamento ${i + 1}, luogo`)
-      const body = text(e?.text, 1000, `Appuntamento ${i + 1}, dettagli`)
-      if (!title && (date || place || body)) errors.push(`Appuntamento ${i + 1}: manca il titolo`)
-      return title ? { title, date, place, text: body } : null
+      if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.push(`${n}: data non valida`)
+      const place = text(e?.place, 120, `${n}, luogo`)
+      const body = text(e?.text, 1000, `${n}, dettagli`)
+      if (!title && (date || place || body)) errors.push(`${n}: manca il titolo`)
+      return title ? {
+        title, title_en: text(e?.title_en, 120, `${n}, titolo in inglese`), date, place, place_en: text(e?.place_en, 120, `${n}, luogo in inglese`),
+        text: body, text_en: text(e?.text_en, 1000, `${n}, dettagli in inglese`),
+      } : null
     }),
     tone: Number.isInteger(o.tone) && o.tone >= 0 && o.tone <= 8 ? o.tone : 4,
     order: Number.isInteger(o.order) && Math.abs(o.order) <= 999 ? o.order : 0,
@@ -95,20 +135,32 @@ export function normalizeProject(input) {
   return errors.length ? { ok: false, error: errors[0], errors, value } : { ok: true, value }
 }
 
-// Elenco per l'admin e per /progetti: i due storici sempre presenti, poi i generici; righe con slug riservato escluse
+// Elenco per l'admin, per /progetti e per il menu: tutte le righe Project tranne quelle con slug riservato (statuto)
 export function listProjects(rows) {
   const iso = (d) => (d ? new Date(d).toISOString() : null)
-  const items = Object.entries(LEGACY).map(([slug, meta]) => ({
-    slug, name: meta.name, subtitle: meta.subtitle, legacy: true, published: true, archived: false, order: -1000,
-    updatedAt: iso(rows.find(r => r.slug === slug)?.updatedAt), href: meta.href, editHref: `/admin/projects/${slug}`,
-  }))
-  for (const r of rows) {
-    if (RESERVED.has(r.slug)) continue
+  return rows.filter(r => !RESERVED.has(r.slug)).map(r => {
     const v = normalizeProject(r.content).value
-    items.push({
-      slug: r.slug, name: v.name || r.slug, subtitle: v.subtitle, name_en: v.name_en, subtitle_en: v.subtitle_en, legacy: false, published: v.published, archived: v.archived, order: v.order,
-      updatedAt: iso(r.updatedAt), href: `/progetti/${r.slug}`, editHref: `/admin/progetti/${r.slug}`,
-    })
+    return {
+      slug: r.slug, name: v.name || r.slug, subtitle: v.subtitle, name_en: v.name_en, subtitle_en: v.subtitle_en, published: v.published, archived: v.archived, order: v.order,
+      updatedAt: iso(r.updatedAt), href: hrefFor(r.slug), editHref: `/admin/progetti/${r.slug}`,
+    }
+  }).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'it'))
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'" }
+const decode = (s) => s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e) => ENTITIES[e])
+
+// Ultimi 8 video da un feed Atom di YouTube (testo XML); [] se il testo non è un feed
+export function parseYoutubeFeed(xml) {
+  const out = []
+  for (const m of String(xml ?? '').matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const e = m[1]
+    const id = e.match(/<yt:videoId>([A-Za-z0-9_-]{6,20})<\/yt:videoId>/)?.[1]
+    if (!id) continue
+    const title = decode(e.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '').trim().slice(0, 200) || '—'
+    const date = e.match(/<published>(\d{4}-\d{2}-\d{2})/)?.[1] ?? ''
+    out.push({ id, title, date, url: `https://www.youtube.com/watch?v=${id}`, thumb: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` })
+    if (out.length === 8) break
   }
-  return items.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'it'))
+  return out
 }
