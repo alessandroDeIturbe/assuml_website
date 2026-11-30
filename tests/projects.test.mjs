@@ -55,6 +55,17 @@ test('listProjects: solo righe Project, statuto escluso, indirizzi storici per c
   assert.equal(hrefFor('coro'), '/progetti/coro')
 })
 
+test("V5: slug riservati per le impostazioni (sostienici, shop) e tono nell'elenco", () => {
+  assert.match(slugError('sostienici'), /riservato/)
+  assert.match(slugError('shop'), /riservato/)
+  const l = listProjects([
+    { slug: 'shop', content: { iban: 'x' }, updatedAt: null },
+    { slug: 'sostienici', content: { tiers: [] }, updatedAt: null },
+    { slug: 'coro', content: { name: 'Coro', published: true, tone: 2 }, updatedAt: null },
+  ])
+  assert.deepEqual(l.map(p => [p.slug, p.tone]), [['coro', 2]])
+})
+
 test('normalizeProject: un URL non valido non resta nel valore', () => {
   const v = normalizeProject({ name: 'x', links: [{ label: 'X', url: 'javascript:alert(1)' }], partners: [{ name: 'P', url: 'javascript:alert(2)' }] }).value
   assert.deepEqual(v.links, [])

@@ -208,6 +208,10 @@ export default function Navbar({ projects = [] }) {
                       className="block px-4 py-3 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors duration-150">
                       {t('nav.areaPersonale')}
                     </Link>
+                    <Link href="/shop/ordini" onClick={() => setDropOpen(false)}
+                      className="block px-4 py-3 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors duration-150">
+                      {t('shop.myOrders')}
+                    </Link>
                     {(session.user.isAdmin || session.user.email === 'studenti@conservatorio.ch') && (
                       <Link href="/admin" onClick={() => setDropOpen(false)}
                         className="block px-4 py-3 text-sm font-semibold text-ink-red dark:text-brand-red hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors duration-150">
@@ -304,6 +308,9 @@ export default function Navbar({ projects = [] }) {
                   <p className="text-xs font-mono text-neutral-600 dark:text-neutral-400 mb-1">{session.user.email}</p>
                   <Link href="/area-personale" className="flex items-center min-h-11 text-sm font-medium text-neutral-700 dark:text-neutral-300" onClick={() => setMobileOpen(false)}>
                     {t('nav.areaPersonale')}
+                  </Link>
+                  <Link href="/shop/ordini" className="flex items-center min-h-11 text-sm font-medium text-neutral-700 dark:text-neutral-300" onClick={() => setMobileOpen(false)}>
+                    {t('shop.myOrders')}
                   </Link>
                   {(session.user.isAdmin || session.user.email === 'studenti@conservatorio.ch') && (
                     <Link href="/admin" className="flex items-center min-h-11 text-sm font-semibold text-ink-red dark:text-brand-red" onClick={() => setMobileOpen(false)}>

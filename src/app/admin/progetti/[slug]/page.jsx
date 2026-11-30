@@ -16,6 +16,8 @@ export default async function AdminProjectPage({ params }) {
   const { slug } = await params
   // lo statuto ha la sua pagina; tutti gli altri progetti (cisiamo e ramificazioni compresi) usano questo editor
   if (slug === 'statuto') redirect('/admin/statuto')
+  if (slug === 'shop') redirect('/admin/shop')
+  if (slug === 'sostienici') redirect('/admin/sostienici')
   const row = await prisma.project.findUnique({ where: { slug } })
   if (!row) notFound()
   const updatedAt = new Date(row.updatedAt).toISOString()

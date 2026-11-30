@@ -9,8 +9,23 @@ import { tFor } from '@/lib/dict'
 import { dateLocale, pickLang } from '@/lib/i18n.mjs'
 
 // Template unico delle pagine progetto: /progetti/<slug>, /cisiamo, /ramificazioni. Legge il DB sul server, mai dal browser.
+// V6: griglia a 12 colonne come le pagine ridisegnate in V5 (testa di sezione a sinistra, contenuto a destra).
+// Scala: occhiello 13 px, testo 16-18 px, titoli di riga 20-24 px, titoli di sezione 24-30 px; l'h1 resta quello delle testate.
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-2'
 const rule = 'border-b border-neutral-200 dark:border-neutral-800'
+const kicker = 'text-[13px] font-semibold uppercase tracking-wide'
+const h2 = 'text-2xl md:text-3xl break-words'
+const row = 'grid gap-6 md:grid-cols-12 md:gap-8'
+
+// Testa di sezione: occhiello e titolo nelle prime 4 colonne su 12
+function Head({ k, title }) {
+  return (
+    <div className="md:col-span-4 space-y-2">
+      {k && <p className={kicker}>{k}</p>}
+      {title && <h2 className={`${h2} whitespace-pre-line`}>{title}</h2>}
+    </div>
+  )
+}
 const ext = (u) => (/^https?:/.test(u) ? { target: '_blank', rel: 'noopener noreferrer' } : {})
 const host = (u) => { try { return new URL(u).hostname } catch { return '' } }
 const dateIt = (d, lang) => new Date(`${d}T12:00:00Z`).toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' })
@@ -81,10 +96,11 @@ export default async function ProjectPage({ slug }) {
     <div style={{ '--tone': tone, '--tone2': tone2, '--poster': posterUri(hrefFor(slug), tone, tone2) }}>
       <div className="max-w-6xl mx-auto px-6">
         <section className="py-20">
-          {p.kicker && <p className="text-xs font-mono mb-8">{L(p, 'kicker')}</p>}
-          {cover && <img src={cover} alt="" className="w-full max-w-[14rem] h-auto object-contain mb-8" />}
+          {/* larghezza fissa, non w-full: la regola delle testate dà ai figli max-width calc(100% - 24rem) e il logo diventava largo 720 px */}
+          {cover && <img src={cover} alt="" className="w-24 md:w-32 h-auto mb-8" />}
+          {p.kicker && <p className={`${kicker} mb-4`}>{L(p, 'kicker')}</p>}
           <h1>{L(p, 'name')}</h1>
-          {p.subtitle && <p className="mt-6 text-lg max-w-2xl leading-relaxed">{L(p, 'subtitle')}</p>}
+          {p.subtitle && <p className="mt-6 text-lg md:text-xl max-w-2xl leading-relaxed">{L(p, 'subtitle')}</p>}
           {hero.length > 0 && (
             <div className="mt-10 flex flex-wrap gap-3">
               {hero.map((l, k) => {
@@ -101,23 +117,27 @@ export default async function ProjectPage({ slug }) {
 
         {p.description && (
           <section className={`py-16 ${rule}`}>
-            <div className="max-w-2xl text-lg leading-relaxed whitespace-pre-line">{L(p, 'description')}</div>
+            <div className={row}>
+              <div className="md:col-start-5 md:col-span-8 max-w-[65ch] text-lg md:text-xl leading-relaxed whitespace-pre-line">{L(p, 'description')}</div>
+            </div>
           </section>
         )}
 
         {eps && (
           <section className={`py-16 ${rule}`}>
-            <h2>{t('progetti.episodi')}</h2>
+            <h2 className={h2}>{t('progetti.episodi')}</h2>
             {eps.length === 0 ? (
-              <p className="mt-8 text-sm font-mono">{t('progetti.episodiErrore')}</p>
+              <p className="mt-6 text-base">{t('progetti.episodiErrore')}</p>
             ) : (
-              <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <ul className="rule-grid mt-8 sm:grid-cols-2 lg:grid-cols-4">
                 {eps.map(ep => (
-                  <li key={ep.id}>
-                    <a href={ep.url} target="_blank" rel="noopener noreferrer" className={`group block hover:opacity-90 transition ${focus}`}>
+                  <li key={ep.id} className="flex">
+                    <a href={ep.url} target="_blank" rel="noopener noreferrer" className={`flex flex-col w-full hover:opacity-90 transition ${focus}`}>
                       <img src={ep.thumb} alt="" loading="lazy" className="w-full aspect-video object-cover bg-neutral-200 dark:bg-neutral-800" />
-                      {ep.date && <span className="block pt-3 text-xs font-mono">{dateIt(ep.date, lang)}</span>}
-                      <span className="block text-sm font-semibold leading-snug line-clamp-2 text-neutral-900 dark:text-white">{ep.title}</span>
+                      <span className="block p-4 space-y-1">
+                        {ep.date && <span className={`block ${kicker}`}>{dateIt(ep.date, lang)}</span>}
+                        <span className="block text-base font-semibold leading-snug line-clamp-3 text-neutral-900 dark:text-white">{ep.title}</span>
+                      </span>
                     </a>
                   </li>
                 ))}
@@ -130,25 +150,29 @@ export default async function ProjectPage({ slug }) {
           const src = imageUrl(s.image)
           return (
             <section key={k} className={`py-16 ${rule}`}>
-              {s.kicker && <p className="text-xs font-mono mb-3">{L(s, 'kicker')}</p>}
-              {s.title && <h2 className="whitespace-pre-line">{L(s, 'title')}</h2>}
-              {src && <img src={src} alt={L(s, 'alt') || ''} loading="lazy" className="mt-8 w-full max-w-2xl h-auto" />}
-              {s.text && <div className="mt-8 max-w-2xl text-base leading-relaxed whitespace-pre-line">{L(s, 'text')}</div>}
+              <div className={row}>
+                <Head k={s.kicker && L(s, 'kicker')} title={s.title && L(s, 'title')} />
+                <div className="md:col-span-8 min-w-0 space-y-6">
+                  {/* foto intera, con le sue proporzioni */}
+                  {src && <img src={src} alt={L(s, 'alt') || ''} loading="lazy" className="w-full h-auto" />}
+                  {s.text && <div className="max-w-[65ch] text-base md:text-[17px] leading-relaxed whitespace-pre-line">{L(s, 'text')}</div>}
+                </div>
+              </div>
             </section>
           )
         })}
 
         {p.events.length > 0 && (
           <section className="band-tone py-14 md:py-20">
-            <h2>{p.eventsTitle ? L(p, 'eventsTitle') : t('progetti.appuntamenti')}</h2>
+            <h2 className={h2}>{p.eventsTitle ? L(p, 'eventsTitle') : t('progetti.appuntamenti')}</h2>
             <ul className="mt-8 border-t-2 border-[#0A0A0A] divide-y-2 divide-[#0A0A0A]">
               {p.events.map((e, k) => (
-                <li key={k} className={`py-4 grid gap-1 ${dated ? 'md:grid-cols-[14rem_1fr]' : ''}`}>
-                  {dated && <span className="font-semibold">{e.date ? dateIt(e.date, lang) : t('progetti.dataDaDefinire')}</span>}
-                  <span>
-                    <span className="block font-display text-xl font-extrabold">{L(e, 'title')}</span>
-                    {e.place && <span className="block">{L(e, 'place')}</span>}
-                    {e.text && <span className="block mt-1 whitespace-pre-line">{L(e, 'text')}</span>}
+                <li key={k} className={`py-5 grid gap-2 ${dated ? 'md:grid-cols-12 md:gap-8' : ''}`}>
+                  {dated && <span className="md:col-span-4 font-display font-extrabold text-xl md:text-2xl tabular-nums">{e.date ? dateIt(e.date, lang) : t('progetti.dataDaDefinire')}</span>}
+                  <span className={dated ? 'md:col-span-8' : ''}>
+                    <span className="block font-display text-xl md:text-2xl font-extrabold">{L(e, 'title')}</span>
+                    {e.place && <span className="block mt-1 text-base font-semibold">{L(e, 'place')}</span>}
+                    {e.text && <span className="block mt-2 max-w-[65ch] text-base whitespace-pre-line">{L(e, 'text')}</span>}
                   </span>
                 </li>
               ))}
@@ -158,24 +182,27 @@ export default async function ProjectPage({ slug }) {
 
         {p.partners.length > 0 && (
           <section className={`py-16 ${rule}`}>
-            <h2>{p.partnersTitle ? L(p, 'partnersTitle') : t('progetti.partner')}</h2>
-            <ul className="mt-8 flex flex-wrap gap-3">
+            <h2 className={h2}>{p.partnersTitle ? L(p, 'partnersTitle') : t('progetti.partner')}</h2>
+            <ul className="rule-grid mt-8 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {p.partners.map((x, k) => {
                 const logo = imageUrl(x.logo)
                 const body = (
                   <>
-                    {logo && <img src={logo} alt="" className="h-10 w-auto object-contain" />}
-                    <span>
-                      <span className="block">{x.name}{/^https?:/.test(x.url) && ' ↗'}</span>
-                      {x.role && <span className="block text-xs font-mono font-normal">{L(x, 'role')}</span>}
+                    {/* logo al naturale, su bianco anche in tema scuro così i loghi scuri restano leggibili */}
+                    <span className="h-20 flex items-center">
+                      {logo
+                        ? <img src={logo} alt="" className="max-h-full max-w-full w-auto object-contain dark:bg-white dark:p-2" />
+                        : <span aria-hidden="true" className="font-display font-black text-4xl uppercase">{(x.name || '?').slice(0, 1)}</span>}
                     </span>
+                    <span className="block text-base font-semibold text-neutral-900 dark:text-white break-words">{x.name}{/^https?:/.test(x.url) && ' ↗'}</span>
+                    {x.role && <span className={`block ${kicker}`}>{L(x, 'role')}</span>}
                   </>
                 )
                 return (
-                  <li key={k}>
+                  <li key={k} className="flex">
                     {x.url
-                      ? <a href={x.url} {...ext(x.url)} className={`inline-flex min-h-11 items-center gap-3 px-4 py-2 border-2 border-neutral-900 dark:border-white font-semibold text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 ${focus}`}>{body}</a>
-                      : <span className="inline-flex min-h-11 items-center gap-3 px-4 py-2 border-2 border-neutral-300 dark:border-neutral-700 font-semibold">{body}</span>}
+                      ? <a href={x.url} {...ext(x.url)} className={`flex flex-col gap-3 w-full p-5 hover:bg-neutral-100 dark:hover:bg-neutral-800 ${focus}`}>{body}</a>
+                      : <div className="flex flex-col gap-3 w-full p-5">{body}</div>}
                   </li>
                 )
               })}
@@ -185,11 +212,13 @@ export default async function ProjectPage({ slug }) {
 
         {links.length > 0 && (
           <section className="py-16">
-            <h2>{t('progetti.link')}</h2>
-            <ul className="mt-8 space-y-3">
+            <h2 className={h2}>{t('progetti.link')}</h2>
+            <ul className="mt-8 border-t-2 border-neutral-900 dark:border-white divide-y-2 divide-neutral-900 dark:divide-white">
               {links.map((l, k) => (
                 <li key={k}>
-                  <a href={l.url} {...ext(l.url)} className={`inline-flex max-w-full [overflow-wrap:anywhere] min-h-11 items-center text-lg underline underline-offset-4 text-neutral-900 dark:text-white ${focus}`}>{L(l, 'label')}{/^https?:/.test(l.url) && ' ↗'}</a>
+                  <a href={l.url} {...ext(l.url)} className={`flex min-h-14 items-center justify-between gap-4 py-3 text-lg font-semibold [overflow-wrap:anywhere] text-neutral-900 dark:text-white hover:opacity-75 ${focus}`}>
+                    <span>{L(l, 'label')}</span>{/^https?:/.test(l.url) && <span aria-hidden="true">↗</span>}
+                  </a>
                 </li>
               ))}
             </ul>

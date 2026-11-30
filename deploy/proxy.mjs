@@ -2,7 +2,7 @@
 // Unico processo da esporre (cloudflared). Ascolta solo su 127.0.0.1. Uso: STATE_DIR=... PROXY_PORT=... TRUST_CF=0|1 node proxy.mjs  (TRUST_CF OBBLIGATORIO e esplicito: 1 solo dietro Cloudflare/cloudflared come unico ingresso)
 // Header: x-forwarded-for è SOVRASCRITTO con l'indirizzo del peer (un client non lo forgia); cf-connecting-ip passa solo con TRUST_CF=1 (dietro Cloudflare), altrimenti è rimosso.
 // Corpo richiesta, limite PER ROTTA (413 oltre, anche in chunked: conteggio nel flusso, upstream abbattuto): auth 64 KB; webhook e donazioni 256 KB; upload file (/api/storage/proxy) 26 MB (25 + margine);
-// ricevuta (/api/notes/<id>/pay) 11 MB; foto del sito (/api/admin/images) 6 MB (5 + margine); tutto il resto 1 MB (JSON). ponytail: tetti fissi, il limite vero per file è applicato dalle route; per-route configurabile se serve.
+// ricevuta (/api/notes/<id>/pay e /api/shop/orders/<id>/receipt) 11 MB; foto del sito (/api/admin/images) 6 MB (5 + margine); tutto il resto 1 MB (JSON). ponytail: tetti fissi, il limite vero per file è applicato dalle route; per-route configurabile se serve.
 // /api/health non è raggiungibile da qui (bg.sh lo chiama sulla porta dello slot): niente amplificazione né info su DB/storage dall'esterno.
 import http from 'node:http'
 import fs from 'node:fs'
@@ -13,7 +13,7 @@ const ports = JSON.parse(fs.readFileSync(`${STATE_DIR}/ports.json`, 'utf8'))   /
 const slot = () => fs.readFileSync(`${STATE_DIR}/active`, 'utf8').trim()
 
 const KB = 1024, MB = 1024 * 1024
-const LIMITS = [[/^\/api\/auth(\/|$)/, 64 * KB], [/^\/api\/(donate|notes\/webhook)(\/|$)/, 256 * KB], [/^\/api\/storage\/proxy$/, 26 * MB], [/^\/api\/notes\/[^/]+\/pay$/, 11 * MB], [/^\/api\/admin\/images$/, 6 * MB]]
+const LIMITS = [[/^\/api\/auth(\/|$)/, 64 * KB], [/^\/api\/(donate|notes\/webhook)(\/|$)/, 256 * KB], [/^\/api\/storage\/proxy$/, 26 * MB], [/^\/api\/notes\/[^/]+\/pay$/, 11 * MB], [/^\/api\/shop\/orders\/[^/]+\/receipt$/, 11 * MB],[/^\/api\/admin\/images$/, 6 * MB]]
 const bodyLimit = (p) => LIMITS.find(([re]) => re.test(p))?.[1] ?? 1 * MB
 
 http.createServer((req, res) => {

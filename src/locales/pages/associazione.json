@@ -10,7 +10,8 @@
     "download": "Scarica lo statuto (PDF, versione del {date}) →",
     "read": "Leggi lo statuto (PDF) →",
     "committee": "Comitato {year}",
-    "committeeEmpty": "Informazioni sul comitato in aggiornamento."
+    "committeeEmpty": "Informazioni sul comitato in aggiornamento.",
+    "committeeCount": "{n} membri"
   },
   "en": {
     "title": "Who We Are",
@@ -23,6 +24,7 @@
     "download": "Download the statute (PDF in Italian, version of {date}) →",
     "read": "Read the statute (PDF in Italian) →",
     "committee": "Committee {year}",
-    "committeeEmpty": "Committee information is being updated."
+    "committeeEmpty": "Committee information is being updated.",
+    "committeeCount": "{n} members"
   }
 }

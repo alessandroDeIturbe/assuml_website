@@ -1,7 +1,7 @@
 // Offline: schema delle voci admin, chiavi delle immagini, prezzi, conversioni del modulo
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { KINDS, normalize, toForm, toBody, toCents, fromCents, formatChf, toLocalInput, imageUrl, imageKey, isImageKey, initials, IMG_NAME_RE } from '../src/lib/collections.mjs'
+import { KINDS, normalize, toForm, toBody, toCents, fromCents, formatChf, toLocalInput, imageUrl, imageKey, isImageKey, initials, IMG_NAME_RE, mapsUrl } from '../src/lib/collections.mjs'
 
 const SHA = 'a'.repeat(64)
 const IMG = `img/${SHA}.jpg`
@@ -56,14 +56,17 @@ test('normalize: comitato, shop, url ed email', () => {
   assert.equal(m.data.active, true)
   assert.match(normalize('member', { name: 'Ada', role: 'P', photoKey: '/etc/passwd' }).error, /immagine/)
   assert.match(normalize('member', { name: 'Ada', role: 'P', email: 'non-una-mail' }).error, /Email/)
-  assert.match(normalize('member', { name: 'Ada', role: 'P', order: 1.5 }).error, /intero/)
+  // l'ordine non passa dal modulo: si cambia solo trascinando (rotta /api/admin/reorder)
+  assert.equal(normalize('member', { name: 'Ada', role: 'P', order: 1.5 }).data.order, undefined)
   const s = normalize('shop', { name: 'Felpa', priceCents: 4500, orderUrl: 'https://forms.example/x' })
   assert.equal(s.ok, true)
   assert.equal(s.data.published, false)
   assert.equal(s.data.soldOut, false)
   assert.match(normalize('shop', { name: 'Felpa', priceCents: null }).error, /importo/)
   assert.match(normalize('shop', { name: 'Felpa', priceCents: 45.5 }).error, /importo/)
-  assert.match(normalize('shop', { name: 'Felpa', priceCents: 100, orderUrl: 'javascript:alert(1)' }).error, /http/)
+  assert.equal(s.data.orderUrl, undefined)
+  assert.deepEqual(s.data.variants, [])
+  assert.equal(s.data.stock, null)
 })
 
 test('toForm e toBody: andata e ritorno', () => {
@@ -77,7 +80,11 @@ test('toForm e toBody: andata e ritorno', () => {
   assert.equal(toForm('event', {}).tipo, 'Evento')
   assert.equal(toForm('shop', { priceCents: 4550 }).priceCents, '45.50')
   assert.equal(toBody('shop', { ...toForm('shop', {}), priceCents: '12,5' }).priceCents, 1250)
-  assert.equal(toBody('guida', { ...toForm('guida', {}), order: '3' }).order, 3)
+  assert.equal(toBody('guida', { ...toForm('guida', {}), order: '3' }).order, undefined)
+  assert.equal(toForm('shop', { variants: ['S', 'M'], stock: 4 }).variants, 'S, M')
+  assert.equal(toForm('shop', { stock: null }).stock, '')
+  assert.equal(toBody('shop', { ...toForm('shop', {}), stock: '7' }).stock, 7)
+  assert.equal(toBody('shop', { ...toForm('shop', {}), stock: '' }).stock, null)
   assert.equal(toBody('event', { ...toForm('event', {}), date: 'xx' }).date, '')
   for (const k of Object.keys(KINDS)) assert.equal(typeof KINDS[k].api, 'string')
 })
@@ -86,4 +93,28 @@ test('email del comitato: niente parametri mailto', () => {
   const base = { name: 'Maria Rossi', role: 'Presidente' }
   assert.equal(normalize('member', { ...base, email: 'a@b.ch?bcc=x@y.ch' }).ok, false)
   assert.equal(normalize('member', { ...base, email: 'maria.rossi@conservatorio.ch' }).ok, true)
+})
+
+test("V5: indirizzo e Google Maps, progetto dell'evento, varianti e pezzi dello shop", () => {
+  const c = normalize('convention', { title: 'Libreria', address: ' Via Soldino 9, 6900 Lugano ' })
+  assert.equal(c.ok, true)
+  assert.equal(c.data.address, 'Via Soldino 9, 6900 Lugano')
+  assert.equal(normalize('convention', { title: 'L', address: 'x'.repeat(201) }).ok, false)
+  assert.equal(mapsUrl('Via Soldino 9, 6900 Lugano'), 'https://www.google.com/maps/search/?api=1&query=Via%20Soldino%209%2C%206900%20Lugano')
+  assert.equal(mapsUrl('  '), null)
+  assert.equal(mapsUrl(null), null)
+  const base = { title: 'Concerto', date: '2027-01-10T19:30:00.000Z' }
+  assert.equal(normalize('event', { ...base, project: 'ramificazioni' }).data.project, 'ramificazioni')
+  assert.equal(normalize('event', { ...base, project: '' }).data.project, null)
+  assert.equal(normalize('event', { ...base, project: '../admin' }).ok, false)
+  const shop = { name: 'Felpa', priceCents: 4500 }
+  assert.deepEqual(normalize('shop', { ...shop, variants: 'S, M, , M, L' }).data.variants, ['S', 'M', 'L'])
+  assert.deepEqual(normalize('shop', { ...shop, variants: ['XL'] }).data.variants, ['XL'])
+  assert.equal(normalize('shop', { ...shop, variants: Array.from({ length: 13 }, (_, i) => `v${i}`) }).ok, false)
+  assert.equal(normalize('shop', { ...shop, variants: '<b>' }).ok, false)
+  assert.equal(normalize('shop', { ...shop, variants: 'x'.repeat(21) }).ok, false)
+  assert.equal(normalize('shop', { ...shop, stock: 0 }).data.stock, 0)
+  assert.equal(normalize('shop', { ...shop, stock: -1 }).ok, false)
+  assert.equal(normalize('shop', { ...shop, stock: 2.5 }).ok, false)
+  assert.equal(normalize('shop', { ...shop, stock: '' }).data.stock, null)
 })

@@ -69,6 +69,7 @@ export default async function PrivacyPage() {
         <li className={LI}><strong>Infrastruttura di hosting e database:</strong> attualmente ospitati su server privato dedicato in Svizzera (fase di anteprima); in produzione potranno essere migrati verso un fornitore cloud situato in Svizzera o nello Spazio economico europeo.</li>
         <li className={LI}><strong>Fornitore di posta elettronica:</strong> per l&apos;invio delle notifiche di servizio, quando attive (Google o Infomaniak, in fase di finalizzazione).</li>
         <li className={LI}><strong>Google</strong>, per l&apos;autenticazione tramite account istituzionale.</li>
+        <li className={LI}><strong>Google Maps</strong>, solo se nella pagina di un evento scegli di mostrare la mappa: Google riceve il tuo indirizzo IP e può impostare cookie. Senza il tuo clic la mappa non viene caricata.</li>
         <li className={LI}><strong>Cloudflare</strong>, per l&apos;instradamento e la protezione del traffico di rete.</li>
         <li className={LI}><strong>Stripe</strong>, per l&apos;elaborazione delle donazioni con carta (quando attive).</li>
         <li className={LI}><strong>Gli altri utenti</strong>, limitatamente a titolo, descrizione e prezzo dei materiali pubblicati, e alle coordinate di pagamento del venditore, esclusivamente per gli utenti che avviano la procedura d&apos;acquisto per completarla.</li>

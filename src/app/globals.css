@@ -118,6 +118,10 @@
   /* filetti di sezione: 2px d'inchiostro */
   main section.border-b { border-bottom-width: 2px; border-bottom-color: #0A0A0A; }
   .dark main section.border-b { border-bottom-color: #FFFFFF; }
+  /* l'ultima sezione filettata della pagina non disegna il filetto: subito sotto c'è la barra spettro del footer (V5) */
+  main > section.border-b:last-child,
+  main > :last-child > section.border-b:last-child,
+  main > :last-child > :last-child > section.border-b:last-child { border-bottom-width: 0; }
 
   /* Area admin (contenitore [data-admin] in src/app/admin/layout.jsx): titoli di sezione non maiuscoli né condensati,
      niente footer del sito. Gli h1 dell'admin hanno data-plain, quindi non diventano testate a poster. */
@@ -190,6 +194,24 @@
   }
   /* Foto reali (quando arrivano): bianco e nero che prende il tono del campo dietro */
   .mm-photo { filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
+  /* Mezzitoni sopra una foto o un campo di tono: punti d'inchiostro in moltiplica, decorativi (V5) */
+  .mm-dots { position: relative; isolation: isolate; }
+  .mm-dots::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgba(10, 10, 10, 0.5) 1px, transparent 1.7px);
+    background-size: 6px 6px;
+    mix-blend-mode: multiply;
+  }
+  /* Sovrastampa a registro sfalsato: il testo ripetuto nel secondo tono della pagina, spostato di qualche pixel */
+  .mm-misregister { text-shadow: 0.05em 0.045em 0 var(--tone2); }
+  /* Griglia a filetti: celle separate da 2px d'inchiostro (bianco in tema scuro); le celle hanno il fondo della pagina */
+  /* filetti 2px disegnati dalle celle (outline nel gap): le celle mancanti dell'ultima riga restano vuote, non nere */
+  .rule-grid { display: grid; gap: 2px; padding: 2px; }
+  .rule-grid > * { background: #FFFFFF; outline: 2px solid #0A0A0A; }
+  .dark .rule-grid > * { background: #121212; outline-color: #FFFFFF; }
 
   /* Fasce a tutta larghezza (da usare su una <section>) */
   .band-ink, .band-tone, .band-tone2 {

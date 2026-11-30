@@ -88,7 +88,7 @@ test('R7-1: limiti PER ROTTA (webhook/donazioni 256 KB, JSON generico 1 MB, rice
     const big = (path, n) => post(p.pp, path, { body: Buffer.alloc(n, 97), headers: cl(n) })
     const KB = 1024, MB = 1024 * KB
     for (const [path, ok, over] of [['/api/notes/webhook', 256 * KB, 256 * KB + 1], ['/api/donate/webhook', 256 * KB, 256 * KB + 1], ['/api/donate/checkout', 256 * KB, 256 * KB + 1],
-                                    ['/api/notes/upload', 1 * MB, 1 * MB + 1], ['/api/user/payment-info', 1 * MB, 1 * MB + 1], ['/api/admin/projects/home', 1 * MB, 1 * MB + 1], ['/api/notes/abc123/pay', 11 * MB, 11 * MB + 1],
+                                    ['/api/notes/upload', 1 * MB, 1 * MB + 1], ['/api/user/payment-info', 1 * MB, 1 * MB + 1], ['/api/admin/projects/home', 1 * MB, 1 * MB + 1], ['/api/notes/abc123/pay', 11 * MB, 11 * MB + 1], ['/api/shop/orders/abc123/receipt', 11 * MB, 11 * MB + 1], ['/api/shop/orders', 1 * MB, 1 * MB + 1],
                                     ['/api/storage/proxy?key=k', 26 * MB, 26 * MB + 1]]) {
       assert.equal((await big(path, ok)).status, 200, `${path}: ${ok} byte passano`)
       const r = await post(p.pp, path, { headers: cl(over) }); assert.ok(r.status === 413 || r.status === 'reset', `${path}: ${over} byte rifiutati (${r.status})`)

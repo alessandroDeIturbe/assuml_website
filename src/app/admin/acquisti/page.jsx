@@ -11,7 +11,7 @@ export default async function AdminReceiptsPage() {
     where:   { purchaseStatus: 'PENDING_APPROVAL' },
     orderBy: { purchasedAt: 'asc' },
     select: {
-      id: true, amountPaid: true, currency: true, receiptKey: true, purchasedAt: true,
+      id: true, amountPaid: true, currency: true, receiptKey: true, purchasedAt: true, rejectReason: true, rejectedAt: true,
       user: { select: { name: true, email: true } },
       note: { select: { title: true, price: true, currency: true, author: { select: { name: true, email: true } } } },
     },

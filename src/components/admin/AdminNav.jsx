@@ -9,6 +9,7 @@ const GROUPS = [
   { title: 'Coda', items: [
     { href: '/admin/appunti', label: 'Appunti', count: 'notes' },
     { href: '/admin/acquisti', label: 'Ricevute', count: 'receipts' },
+    { href: '/admin/ordini', label: 'Ordini shop', count: 'orders' },
   ] },
   { title: 'Contenuti', items: [
     { href: '/admin/bacheca', label: 'Bacheca' },
@@ -18,6 +19,7 @@ const GROUPS = [
     { href: '/admin/comitato', label: 'Comitato' },
     { href: '/admin/progetti', label: 'Progetti', also: '/admin/projects' },
     { href: '/admin/statuto', label: 'Statuto' },
+    { href: '/admin/sostienici', label: 'Sostienici' },
     { href: '/admin/shop', label: 'Shop' },
   ] },
   { title: 'Sistema', items: [
@@ -75,7 +77,7 @@ export default function AdminNav({ counts, email }) {
       <details ref={details} className="lg:hidden border-t border-neutral-300 dark:border-neutral-700">
         <summary className={`min-h-11 px-4 flex items-center justify-between gap-3 cursor-pointer text-[15px] font-semibold text-neutral-900 dark:text-white ${focusRing}`}>
           <span>Sezioni</span>
-          <span className="text-[13px] font-medium">Appunti {counts.notes} · Ricevute {counts.receipts}</span>
+          <span className="text-[13px] font-medium">Appunti {counts.notes} · Ricevute {counts.receipts} · Ordini {counts.orders}</span>
         </summary>
         <nav aria-label="Sezioni admin" className="pb-3">
           <NavLinks idPrefix="m" pathname={pathname} counts={counts} onNavigate={closeMenu} />

@@ -1,10 +1,11 @@
 'use client'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { AdminHeader, EmptyState, Kbd, Tag, btn, btnApprove, btnLink, hintCls, mutedCls, ruleCls, errorCls, focusRing } from '@/components/admin/parts'
+import { AdminHeader, EmptyState, Kbd, Tag, btn, btnApprove, btnLink, chip, inputCls, labelCls, hintCls, mutedCls, ruleCls, errorCls, focusRing } from '@/components/admin/parts'
 import { useNotice, Notice, InfoDialog, useDelayedCommit, PendingBar, isTyping, COMMIT_DELAY_MS } from '@/components/admin/ui'
 import { ageLabel, formatMoney, formatSize, hhmm, plural, mimeFromKey, DEFAULT_FILTERS, pickReceipt, filterQueue, authorCounts, quickSelect, receiptGroupSummary } from '@/lib/adminutil.mjs'
 import QueueFilters from '@/components/admin/QueueFilters'
+import { REJECT_REASONS } from '@/lib/purchases.mjs'
 import { SelectionTools, RowCheck } from '@/components/admin/QueueSelection'
 
 const DELAY_S = COMMIT_DELAY_MS / 1000
@@ -29,6 +30,10 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
   const [checked, setChecked] = useState({})
   // invii di gruppo programmati: gid -> id degli acquisti
   const [groups, setGroups] = useState({})
+  // motivo del rifiuto scritto per ogni acquisto (id -> testo)
+  const [reasons, setReasons] = useState({})
+  const [reasonError, setReasonError] = useState(false)
+  const reasonRef = useRef(null)
   const { notice, notify, close } = useNotice()
   const { pending: scheduled, schedule, cancel, secondsLeft, fractionLeft } = useDelayedCommit()
   const urls = useRef({})
@@ -98,6 +103,7 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
   // se la ricevuta aperta esce dalla coda o dai filtri si passa alla prima visibile
   useEffect(() => { if (!visible.some(p => p.id === selectedId)) setSelectedId(visible[0]?.id ?? null) }, [visibleIds, selectedId])
   useEffect(() => () => { Object.values(urls.current).forEach(u => URL.revokeObjectURL(u)) }, [])
+  useEffect(() => { setReasonError(false) }, [selectedId])
 
   function removePurchase(id) {
     setPurchases(ps => ps.filter(p => p.id !== id))
@@ -106,16 +112,18 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
   }
 
   // Esito: 'ok' | 'gone' (409: già gestito o ricevuta sostituita) | 'net' | 'error'. quiet = parte di un gruppo: nessun messaggio singolo.
-  // Il server sblocca solo PENDING_APPROVAL -> ACTIVE con la receiptKey attesa: un acquisto ACTIVE non torna mai indietro.
-  async function unlock(id, receiptKey, quiet = false) {
-    const res = await fetch(`/api/admin/purchases/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expectedReceiptKey: receiptKey }) }).catch(() => null)
+  // Il server accetta solo PENDING_APPROVAL con la receiptKey attesa: sblocco -> ACTIVE; con reason, rifiuto -> di nuovo "ricevuta richiesta".
+  // Un acquisto ACTIVE non torna mai indietro.
+  async function unlock(id, receiptKey, quiet = false, reason = null) {
+    const body = reason ? { action: 'reject', expectedReceiptKey: receiptKey, reason } : { expectedReceiptKey: receiptKey }
+    const res = await fetch(`/api/admin/purchases/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
     if (!res) {
-      if (!quiet) notify('error', "Rete non disponibile: sblocco non inviato, l'acquisto resta in coda. Riprova.")
+      if (!quiet) notify('error', `Rete non disponibile: ${reason ? 'rifiuto' : 'sblocco'} non inviato, l'acquisto resta in coda. Riprova.`)
       return 'net'
     }
     if (res.ok) {
       removePurchase(id)
-      if (!quiet) { notify('ok', "Accesso sbloccato per l'acquirente."); router.refresh() }
+      if (!quiet) { notify('ok', reason ? "Ricevuta rifiutata: il compratore vede il motivo e può caricarne un'altra." : "Accesso sbloccato per l'acquirente."); router.refresh() }
       return 'ok'
     }
     const json = await res.json().catch(() => ({}))
@@ -150,6 +158,22 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
 
   function undo(id) {
     if (cancel(id)) notify('ok', "Invio annullato: resta tutto in coda.")
+  }
+
+  // Rifiuto con motivo obbligatorio: stessa attesa annullabile dello sblocco, con la chiave della ricevuta visionata
+  function reject(e) {
+    e?.preventDefault()
+    if (!selected || pending[selected.id] || !viewed) return
+    const reason = (reasons[selected.id] ?? '').trim()
+    if (reason.length < 3) { setReasonError(true); reasonRef.current?.focus(); return }
+    setReasonError(false)
+    const id = selected.id
+    const key = preview.key
+    schedule(id, 'Rifiuto', () => unlock(id, key, false, reason))
+    notify('ok', `Rifiuto tra ${DELAY_S} secondi.`, { label: 'Annulla', onClick: () => undo(id) })
+    const nx = nextAfter(id)
+    if (nx) setSelectedId(nx.id)
+    detailRef.current?.focus({ preventScroll: true })
   }
 
   // Le PATCH del gruppo partono una alla volta allo scadere dell'attesa; un solo riepilogo alla fine
@@ -207,6 +231,7 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
         const nx = visible[Math.min(visible.length - 1, Math.max(0, idx + (k === 'j' ? 1 : -1)))]
         if (nx) setSelectedId(nx.id)
       } else if (k === 'a') { e.preventDefault(); approve() }
+      else if (k === 'r') { if (selected && !pending[selected.id]) { e.preventDefault(); reasonRef.current?.focus() } }
       else if (k === 'u') { e.preventDefault(); undo() }
       else if (k === 'x') { if (selectedId) { e.preventDefault(); toggle(selectedId) } }
       else if (k === 'v') { if (selected) { e.preventDefault(); loadPreview(selected) } }
@@ -233,6 +258,7 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
           <dt><Kbd>X</Kbd></dt><dd>Seleziona o deseleziona la ricevuta aperta</dd>
           <dt><Kbd>V</Kbd></dt><dd>Ricarica l'anteprima</dd>
           <dt><Kbd>A</Kbd></dt><dd>Sblocca l'accesso (solo dopo aver visionato la ricevuta)</dd>
+          <dt><Kbd>R</Kbd></dt><dd>Scrivi il motivo del rifiuto (si invia con «Rifiuta ricevuta»)</dd>
           <dt><Kbd>U</Kbd></dt><dd>Annulla l'ultimo invio in sospeso (anche di gruppo)</dd>
           <dt><Kbd>?</Kbd></dt><dd>Mostra questo elenco</dd>
         </dl>
@@ -316,6 +342,12 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
                     <dd>{new Date(selected.purchasedAt).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Zurich' })} · {ageLabel(selected.purchasedAt, now)}</dd>
                     <dt className={mutedCls}>Ricevuta</dt>
                     <dd className="break-all">{selected.receiptKey ? <>{selected.receiptKey.split('/').pop()}{viewed && <> · {formatSize(preview.size)} · <a href={preview.url} download={selected.receiptKey.split('/').pop()} className="underline underline-offset-4">Scarica</a> · <a href={preview.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Apri</a></>}</> : 'nessuna'}</dd>
+                    {selected.rejectReason && (
+                      <>
+                        <dt className={mutedCls}>Ricevuta precedente</dt>
+                        <dd className="break-words">Rifiutata{selected.rejectedAt ? ` il ${new Date(selected.rejectedAt).toLocaleDateString('it-IT', { timeZone: 'Europe/Zurich' })}` : ''}: {selected.rejectReason}</dd>
+                      </>
+                    )}
                   </dl>
                   <p className={`mt-3 max-w-[72ch] ${hintCls}`}>L'importo registrato è copiato dal prezzo della nota quando l'acquisto viene avviato: non prova il pagamento. Controlla sulla ricevuta importo, data e destinatario.</p>
                 </div>
@@ -349,16 +381,32 @@ export default function ReceiptsQueue({ initialPurchases, now }) {
                   {selPending ? (
                     <PendingBar label={selPending.label} seconds={secondsLeft(selKey)} fraction={fractionLeft(selKey)} onUndo={() => undo(selKey)} />
                   ) : (
-                    <div className="flex flex-wrap items-center gap-8">
-                      <button type="button" onClick={approve} disabled={!viewed} aria-describedby="receipt-state" className={`w-full sm:w-auto ${btnApprove}`}>Sblocca accesso <Kbd>A</Kbd></button>
-                      <p className={`flex-1 basis-64 ${hintCls}`}>
-                        Ricevuta non valida? Scrivi al compratore{selected.user?.email ? <>: <a href={`mailto:${selected.user.email}`} className="underline underline-offset-4">{selected.user.email}</a></> : ''}. Rifiutare una ricevuta dalla dashboard non è ancora possibile.
-                      </p>
+                    <div className="flex flex-wrap items-start gap-8">
+                      <div className="w-full sm:w-auto">
+                        <button type="button" onClick={approve} disabled={!viewed} aria-describedby="receipt-state" className={`w-full sm:w-auto ${btnApprove}`}>Sblocca accesso <Kbd>A</Kbd></button>
+                      </div>
+                      <form onSubmit={reject} className="flex-1 basis-80 min-w-0" noValidate>
+                        <label htmlFor="receipt-reason" className={labelCls}>Motivo del rifiuto (obbligatorio)</label>
+                        <p id="receipt-reason-hint" className={hintCls}>Lo vedrà il compratore nella sua area personale, con la possibilità di caricare un'altra ricevuta. Da 3 a 300 caratteri.</p>
+                        <div role="group" aria-label="Motivi rapidi" className="flex flex-wrap gap-2 my-2">
+                          {REJECT_REASONS.map(r => (
+                            <button key={r} type="button" className={chip}
+                              onClick={() => { setReasons(x => ({ ...x, [selected.id]: r })); setReasonError(false); reasonRef.current?.focus() }}>{r}</button>
+                          ))}
+                        </div>
+                        <textarea id="receipt-reason" ref={reasonRef} rows={2} maxLength={300} aria-describedby={reasonError ? 'receipt-reason-hint receipt-reason-error' : 'receipt-reason-hint'} aria-invalid={reasonError || undefined}
+                          value={reasons[selected.id] ?? ''} onChange={e => setReasons(x => ({ ...x, [selected.id]: e.target.value }))} className={`${inputCls} resize-y`} />
+                        {reasonError && <p id="receipt-reason-error" role="alert" className={`mt-1 ${errorCls}`}>Scrivi un motivo di almeno 3 caratteri.</p>}
+                        <div className="mt-2 flex flex-wrap items-center gap-3">
+                          <button type="submit" disabled={!viewed} className={btn}>Rifiuta ricevuta</button>
+                          <span className={hintCls}>{(reasons[selected.id] ?? '').length}/300{viewed ? '' : ' · si attiva dopo aver visionato la ricevuta'}</span>
+                        </div>
+                      </form>
                     </div>
                   )}
                 </div>
                 <p className={`hidden sm:block px-4 sm:px-6 pt-3 pb-5 text-[13px] ${mutedCls}`}>
-                  <Kbd>J</Kbd> / <Kbd>K</Kbd> successiva / precedente · <Kbd>X</Kbd> seleziona · <Kbd>V</Kbd> anteprima · <Kbd>A</Kbd> sblocca · <Kbd>U</Kbd> annulla invio · Se lasci la pagina durante un invio in sospeso, lo sblocco non parte.
+                  <Kbd>J</Kbd> / <Kbd>K</Kbd> successiva / precedente · <Kbd>X</Kbd> seleziona · <Kbd>V</Kbd> anteprima · <Kbd>A</Kbd> sblocca · <Kbd>R</Kbd> motivo del rifiuto · <Kbd>U</Kbd> annulla invio · Se lasci la pagina durante un invio in sospeso, lo sblocco o il rifiuto non parte.
                 </p>
               </>
             )}

@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth'
 import { readCapped } from '@/lib/adminutil.mjs'
-import { SLUG_RE, MAX_PROJECT_BYTES, normalizeProject } from '@/lib/projects.mjs'
+import { SLUG_RE, MAX_PROJECT_BYTES, normalizeProject, RESERVED } from '@/lib/projects.mjs'
 import { STATUTO_SLUG } from '@/lib/statuto.mjs'
 
 const fail = (status, error) => NextResponse.json({ error }, { status })
@@ -15,7 +15,7 @@ export async function PATCH(req, { params }) {
 
   const { slug } = await params
   if (typeof slug !== 'string' || !SLUG_RE.test(slug)) return fail(422, 'Slug non valido')
-  if (slug === STATUTO_SLUG) return fail(403, 'Lo statuto si gestisce dalla pagina Statuto')
+  if (RESERVED.has(slug)) return fail(403, slug === STATUTO_SLUG ? 'Lo statuto si gestisce dalla pagina Statuto' : 'Queste impostazioni si gestiscono dalla loro pagina admin')
 
   const bytes = await readCapped(req.body, MAX_PROJECT_BYTES)
   if (!bytes) return fail(413, 'Contenuto troppo grande')

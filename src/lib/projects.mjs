@@ -5,7 +5,8 @@ import { isImageKey } from './collections.mjs'
 export const SLUG_RE = /^[a-z0-9-]{2,40}$/
 export const ALIASES = { cisiamo: '/cisiamo', ramificazioni: '/ramificazioni' }
 export const hrefFor = (slug) => (Object.hasOwn(ALIASES, slug) ? ALIASES[slug] : `/progetti/${slug}`)
-export const RESERVED = new Set(['statuto', 'nuovo', 'new', 'admin', 'api', 'progetti', 'projects', 'index'])
+// statuto, sostienici e shop sono righe di impostazioni, non progetti
+export const RESERVED = new Set(['statuto', 'sostienici', 'shop', 'nuovo', 'new', 'admin', 'api', 'progetti', 'projects', 'index'])
 // Feed degli episodi: solo YouTube, così il server non scarica indirizzi arbitrari
 export const FEED_RE = /^https:\/\/www\.youtube\.com\/feeds\/videos\.xml\?(user|channel_id)=[A-Za-z0-9_-]{1,64}$/
 // Nomi dei 9 toni di src/lib/spectrum.js, nello stesso ordine
@@ -141,7 +142,7 @@ export function listProjects(rows) {
   return rows.filter(r => !RESERVED.has(r.slug)).map(r => {
     const v = normalizeProject(r.content).value
     return {
-      slug: r.slug, name: v.name || r.slug, subtitle: v.subtitle, name_en: v.name_en, subtitle_en: v.subtitle_en, published: v.published, archived: v.archived, order: v.order,
+      slug: r.slug, name: v.name || r.slug, subtitle: v.subtitle, name_en: v.name_en, subtitle_en: v.subtitle_en, published: v.published, archived: v.archived, order: v.order, tone: v.tone,
       updatedAt: iso(r.updatedAt), href: hrefFor(r.slug), editHref: `/admin/progetti/${r.slug}`,
     }
   }).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'it'))

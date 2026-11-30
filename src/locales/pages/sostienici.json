@@ -20,7 +20,17 @@
     "tierInstDesc": "Logo su materiali, inviti VIP, report annuale",
     "perYear": "/anno",
     "quoteContact1": "Contattaci a",
-    "quoteContact2": " per le quote istituzionali."
+    "quoteContact2": " per le quote istituzionali.",
+    "tierHint": "Tocca una quota per sapere come diventare sostenitore.",
+    "dialogAmount": "{amount} CHF all'anno",
+    "dialogHow": "Come diventare sostenitore",
+    "dialogCta": "Scrivici per aderire",
+    "dialogSubject": "Quota sostenitore: {name}",
+    "dialogClose": "Chiudi",
+    "howToDefault": "Scrivici indicando la quota che hai scelto, il tuo nome e un recapito: ti rispondiamo con le coordinate per il versamento e con i dettagli della quota.",
+    "thanksTitle": "Grazie",
+    "thanksText": "Se il pagamento è andato a buon fine, Stripe ti manda la ricevuta per email. Il tuo sostegno aiuta gli studenti del Conservatorio.",
+    "thanksHome": "Torna alla home"
   },
   "en": {
     "title": "Support us",
@@ -43,6 +53,16 @@
     "tierInstDesc": "Logo on materials, VIP invitations, annual report",
     "perYear": "/year",
     "quoteContact1": "Contact us at",
-    "quoteContact2": " for institutional memberships."
+    "quoteContact2": " for institutional memberships.",
+    "tierHint": "Tap a membership to see how to become a supporter.",
+    "dialogAmount": "{amount} CHF per year",
+    "dialogHow": "How to become a supporter",
+    "dialogCta": "Write to us to join",
+    "dialogSubject": "Supporter membership: {name}",
+    "dialogClose": "Close",
+    "howToDefault": "Write to us with the membership you chose, your name and a contact: we will reply with the payment details and the details of the membership.",
+    "thanksTitle": "Thank you",
+    "thanksText": "If the payment went through, Stripe will email you the receipt. Your support helps the students of the Conservatory.",
+    "thanksHome": "Back to the home page"
   }
 }

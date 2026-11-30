@@ -12,6 +12,9 @@ function AccediForm() {
   const router       = useRouter()
   const searchParams = useSearchParams()
   const { t } = useLang()
+  // ritorno dopo il login (es. dalla cassa dello shop): solo percorsi del sito, mai //host o URL esterni
+  const back = searchParams.get('callbackUrl') ?? ''
+  const next = /^\/(?!\/)[^\s\\]*$/.test(back) ? back : '/'
   const [email, setEmail]     = useState('')
   const [password, setPass]   = useState('')
   const [error, setError]     = useState(null)
@@ -29,11 +32,11 @@ function AccediForm() {
     const res = await signIn('credentials', { email, password, redirect: false })
     setLoading(false)
     if (res?.error) { setError('accedi.errCredentials'); return }
-    router.push('/')
+    router.push(next)
   }
 
   async function handleGoogle() {
-    await signIn('google', { callbackUrl: '/' })
+    await signIn('google', { callbackUrl: next })
   }
 
   return (

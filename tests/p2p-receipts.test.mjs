@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { parseReview, reviewUpdate } from '../src/lib/purchases.mjs'
 
 async function route(path, names, deps) {
   let code = await readFile(new URL(path, import.meta.url), 'utf8')
@@ -32,7 +33,7 @@ test('approvazione richiede la chiave della ricevuta esaminata', async () => {
     updateMany: async ({ where }) => { if (state !== where.purchaseStatus || (where.receiptKey !== undefined && key !== where.receiptKey)) return { count: 0 }; state = 'ACTIVE'; return { count: 1 } },
     findUnique: async () => ({ purchaseStatus: state }),
   } }
-  const { PATCH } = await route('../src/app/api/admin/purchases/[id]/route.js', ['PATCH'], { NextResponse, prisma, requireAdmin: async () => ({}) })
+  const { PATCH } = await route('../src/app/api/admin/purchases/[id]/route.js', ['PATCH'], { NextResponse, prisma, requireAdmin: async () => ({}), parseReview, reviewUpdate })
   const result = await PATCH({ json: async () => ({ expectedReceiptKey: 'payment-receipts/examined' }) }, { params: { id: 'p' } })
   assert.equal(result.status, 409)
   assert.equal(state, 'PENDING_APPROVAL')
@@ -69,3 +70,29 @@ for (const mode of ['create', 'updateMany']) {
     assert.ok(alerts.some(a => JSON.stringify(a).includes(committed)), 'allerta identificabile per riconciliazione')
   })
 }
+
+test('rifiuto: torna a PENDING_RECEIPT con motivo; un acquisto ACTIVE non retrocede', async () => {
+  let row = { purchaseStatus: 'PENDING_APPROVAL', receiptKey: 'payment-receipts/u/n_a.pdf' }, data = null
+  const prisma = { purchase: {
+    updateMany: async ({ where, data: d }) => { if (row.purchaseStatus !== where.purchaseStatus || row.receiptKey !== where.receiptKey) return { count: 0 }; data = d; row = { ...row, ...d }; return { count: 1 } },
+    findUnique: async () => row,
+  } }
+  const { PATCH } = await route('../src/app/api/admin/purchases/[id]/route.js', ['PATCH'], { NextResponse, prisma, requireAdmin: async () => ({}), parseReview, reviewUpdate })
+  const body = (b) => ({ json: async () => b })
+  assert.equal((await PATCH(body({ action: 'reject', expectedReceiptKey: row.receiptKey, reason: 'x' }), { params: { id: 'p' } })).status, 422)
+  assert.equal((await PATCH(body({ action: 'reject', expectedReceiptKey: row.receiptKey, reason: 'Importo diverso dal prezzo' }), { params: { id: 'p' } })).status, 200)
+  assert.equal(row.purchaseStatus, 'PENDING_RECEIPT')
+  assert.equal(data.rejectReason, 'Importo diverso dal prezzo')
+  row = { purchaseStatus: 'ACTIVE', receiptKey: 'payment-receipts/u/n_b.pdf' }
+  assert.equal((await PATCH(body({ action: 'reject', expectedReceiptKey: row.receiptKey, reason: 'Ricevuta illeggibile' }), { params: { id: 'p' } })).status, 409)
+  assert.equal(row.purchaseStatus, 'ACTIVE')
+})
+
+test('dopo il rifiuto il compratore può caricare una nuova ricevuta', async () => {
+  let updated = null
+  const prisma = { note: { findUnique: async () => ({ status: 'APPROVED', price: 5, currency: 'CHF' }) }, purchase: { findUnique: async () => ({ purchaseStatus: 'PENDING_RECEIPT' }), updateMany: async (a) => { updated = a; return { count: 1 } } } }
+  const { POST } = await route('../src/app/api/notes/[id]/pay/route.js', ['POST'], { NextResponse, auth: async () => ({ user: { id: 'other-user' } }), prisma, PutObjectCommand, DeleteObjectCommand, getS3: () => ({ send: async () => {} }), BUCKET: () => 'test', matchesMagic: () => true, nanoid: () => 'random' })
+  assert.equal((await POST(req, params)).status, 201)
+  assert.equal(updated.where.purchaseStatus, 'PENDING_RECEIPT')
+  assert.equal(updated.data.purchaseStatus, 'PENDING_APPROVAL')
+})

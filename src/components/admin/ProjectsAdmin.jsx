@@ -2,11 +2,12 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { AdminHeader, SectionTitle, TextField, TextArea, btn, btnPrimary, btnLink, labelCls, hintCls, ruleCls, errorCls } from '@/components/admin/parts'
+import { AdminHeader, SectionTitle, TextField, TextArea, Tag, btn, btnPrimary, btnLink, labelCls, hintCls, mutedCls, ruleCls, errorCls } from '@/components/admin/parts'
 import { useNotice, Notice, ConfirmDialog, sendJson } from '@/components/admin/ui'
 import { slugify, slugError, normalizeProject, hrefFor, TONES } from '@/lib/projects.mjs'
 import { SPECTRUM } from '@/lib/spectrum'
 import ImageField from '@/components/admin/ImageField'
+import SortableList from '@/components/admin/SortableList'
 
 // Nuovo progetto: lo slug segue il nome finché non lo si modifica a mano
 export function NewProjectForm() {
@@ -43,46 +44,83 @@ export function NewProjectForm() {
   )
 }
 
-// Elenco ripetibile (sezioni, appuntamenti, partner, link) con aggiungi, sposta e togli. Campi: testo, area, foto (image) o casella (check)
+// Elenco ripetibile (sezioni, appuntamenti, partner, link): aggiungi, togli e riordina trascinando. Campi: testo, area, foto (image) o casella (check)
+// Le righe non hanno un id: la chiave è la posizione (i campi sono controllati, quindi seguono i dati dopo uno spostamento)
 function Rows({ id, title, hint, items, fields, max, blank, addLabel, onChange }) {
   const set = (i, k, v) => onChange(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)))
-  const move = (i, d) => {
-    const j = i + d
-    if (j < 0 || j >= items.length) return
-    const n = [...items]
-    ;[n[i], n[j]] = [n[j], n[i]]
-    onChange(n)
-  }
+  const keyed = items.map((it, i) => ({ it, key: `${id}-${i}` }))
   return (
     <fieldset className="border-t-2 border-neutral-900 dark:border-white pt-4 space-y-4">
       <legend className="pr-2 font-display text-xl font-extrabold text-neutral-900 dark:text-white">{title}</legend>
       {hint && <p className={hintCls}>{hint}</p>}
-      {items.map((it, i) => (
-        <div key={i} className={`border ${ruleCls} p-4 space-y-3`}>
-          <p className="text-sm font-semibold text-neutral-900 dark:text-white">{title} · {i + 1}</p>
-          {fields.map(f => f.image
-            ? <ImageField key={f.k} id={`${id}-${i}-${f.k}`} label={f.label} hint={f.hint} value={it[f.k] ?? null} onChange={v => set(i, f.k, v)} />
-            : f.check
-            ? <label key={f.k} className="min-h-11 flex items-center gap-3 text-[15px] font-semibold text-neutral-900 dark:text-white cursor-pointer">
-                <input type="checkbox" checked={it[f.k] === true} onChange={e => set(i, f.k, e.target.checked)} className="w-5 h-5 accent-neutral-900 dark:accent-white" />{f.label}
-              </label>
-            : f.area
-            ? <TextArea key={f.k} id={`${id}-${i}-${f.k}`} label={f.label} rows={f.rows ?? 4} maxLength={f.max} value={it[f.k] ?? ''} onChange={e => set(i, f.k, e.target.value)} />
-            : <TextField key={f.k} id={`${id}-${i}-${f.k}`} label={f.label} hint={f.hint} type={f.type ?? 'text'} maxLength={f.max} value={it[f.k] ?? ''} onChange={e => set(i, f.k, e.target.value)} />)}
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className={btn}>↑ Su<span className="sr-only"> ({title} {i + 1})</span></button>
-            <button type="button" onClick={() => move(i, 1)} disabled={i === items.length - 1} className={btn}>↓ Giù<span className="sr-only"> ({title} {i + 1})</span></button>
-            <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className={btn}>Togli<span className="sr-only"> ({title} {i + 1})</span></button>
-          </div>
-        </div>
-      ))}
+      {items.length > 1 && <p className={hintCls}>Trascina con la maniglia per cambiare l'ordine.</p>}
+      <SortableList items={keyed} getId={x => x.key} getName={x => `${title} ${keyed.indexOf(x) + 1}`} label={title}
+        onReorder={next => onChange(next.map(x => x.it))} disabled={items.length < 2} className="space-y-4"
+        itemClassName={() => `border ${ruleCls} p-4 space-y-3 bg-white dark:bg-[#121212]`}
+        renderItem={({ it }, handle, i) => (
+          <>
+            <div className="flex items-center gap-3">{handle}<p className="text-sm font-semibold text-neutral-900 dark:text-white">{title} · {i + 1}</p></div>
+            {fields.map(f => f.image
+              ? <ImageField key={f.k} id={`${id}-${i}-${f.k}`} label={f.label} hint={f.hint} value={it[f.k] ?? null} onChange={v => set(i, f.k, v)} />
+              : f.check
+              ? <label key={f.k} className="min-h-11 flex items-center gap-3 text-[15px] font-semibold text-neutral-900 dark:text-white cursor-pointer">
+                  <input type="checkbox" checked={it[f.k] === true} onChange={e => set(i, f.k, e.target.checked)} className="w-5 h-5 accent-neutral-900 dark:accent-white" />{f.label}
+                </label>
+              : f.area
+              ? <TextArea key={f.k} id={`${id}-${i}-${f.k}`} label={f.label} rows={f.rows ?? 4} maxLength={f.max} value={it[f.k] ?? ''} onChange={e => set(i, f.k, e.target.value)} />
+              : <TextField key={f.k} id={`${id}-${i}-${f.k}`} label={f.label} hint={f.hint} type={f.type ?? 'text'} maxLength={f.max} value={it[f.k] ?? ''} onChange={e => set(i, f.k, e.target.value)} />)}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className={btn}>Togli<span className="sr-only"> ({title} {i + 1})</span></button>
+            </div>
+          </>
+        )} />
       <button type="button" onClick={() => onChange([...items, { ...blank }])} disabled={items.length >= max} className={btn}>{addLabel}</button>
     </fieldset>
   )
 }
 
+// Progetti attivi riordinabili: è l'ordine del menu Progetti e della pagina /progetti. Salva subito e aggiorna il menu (router.refresh).
+export function ProjectsOrder({ initial }) {
+  const router = useRouter()
+  const [list, setList] = useState(initial)
+  const [busy, setBusy] = useState(false)
+  const { notice, notify, close } = useNotice()
+  async function reorder(next) {
+    const before = list
+    setList(next)
+    setBusy(true)
+    const r = await sendJson('/api/admin/reorder', 'PATCH', { kind: 'project', ids: next.map(p => p.slug) })
+    setBusy(false)
+    if (!r.ok) { setList(before); notify('error', `Ordine non salvato: ${r.error}`); return }
+    notify('ok', 'Ordine salvato: menu e pagina Progetti sono aggiornati.')
+    router.refresh()
+  }
+  return (
+    <>
+      <Notice notice={notice} onClose={close} />
+      {list.length > 1 && <p className={`mb-2 ${hintCls}`}>Trascina con la maniglia: è l'ordine del menu Progetti e della pagina /progetti.</p>}
+      <SortableList items={list} getId={p => p.slug} getName={p => p.name} label="Progetti" onReorder={reorder} disabled={busy || list.length < 2}
+        className={`border-t ${ruleCls}`} itemClassName={() => `flex flex-wrap items-center gap-3 py-3 border-b ${ruleCls} bg-white dark:bg-[#121212]`}
+        renderItem={(p, handle) => (
+          <>
+            {handle}
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-neutral-900 dark:text-white break-words">{p.name} {p.published ? <Tag kind="ok">Pubblicato</Tag> : <Tag kind="wait">Bozza</Tag>}</p>
+              <p className={`text-[13px] ${mutedCls}`}>{p.href} · modificato: {p.day}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href={p.editHref} className={btn}>Modifica<span className="sr-only"> {p.name}</span></Link>
+              {p.published && <a href={p.href} target="_blank" rel="noopener noreferrer" className={btnLink}>Vedi ↗<span className="sr-only"> la pagina di {p.name}</span></a>}
+            </div>
+          </>
+        )} />
+    </>
+  )
+}
+
 // Editor di un progetto generico. Salvataggio con controllo di versione; "Archivia" al posto di eliminare.
 export function ProjectForm({ slug, initial, initialUpdatedAt }) {
+  const router = useRouter()
   const [p, setP] = useState(initial)
   const [updatedAt, setUpdatedAt] = useState(initialUpdatedAt)
   const [dirty, setDirty] = useState(false)
@@ -110,6 +148,8 @@ export function ProjectForm({ slug, initial, initialUpdatedAt }) {
     setUpdatedAt(r.data.updatedAt)
     setDirty(false)
     notify('ok', okMsg)
+    // il menu Progetti sta nel root layout, che le navigazioni lato client non rileggono: refresh lo aggiorna subito
+    router.refresh()
   }
 
   function submit(e) {

@@ -118,15 +118,24 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
           <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
             {myPurchases.map(p => {
               const ps = PURCHASE_STATUS[p.purchaseStatus] ?? { label: p.purchaseStatus, color: '#888' }
+              // ricevuta rifiutata dall'admin: stato PENDING_RECEIPT con il motivo dell'ultimo rifiuto
+              const rejected = p.purchaseStatus === 'PENDING_RECEIPT' && !!p.rejectReason
               return (
                 <div key={p.id} className="py-5 flex items-center justify-between gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-semibold text-neutral-900 dark:text-white">{p.note.title}</p>
                     <span className="text-[11px] font-mono px-2 py-0.5 border mt-1 inline-block"
                       style={{ color: ps.color, borderColor: ps.color + '55' }}>
-                      {t(ps.label)}
+                      {t(rejected ? 'area.purchaseRejected' : ps.label)}
                     </span>
+                    {rejected && <p className="mt-2 text-sm text-neutral-900 dark:text-white break-words">{t('area.purchaseRejectedWhy', { reason: p.rejectReason })}</p>}
                   </div>
+                  {p.purchaseStatus === 'PENDING_RECEIPT' && (
+                    <Link href="/appunti"
+                      className="text-xs font-mono underline underline-offset-4 hover:text-[#00CFCF] transition shrink-0">
+                      {t('area.newReceipt')}
+                    </Link>
+                  )}
                   {p.purchaseStatus === 'ACTIVE' && (
                     <Link href={`/appunti/${p.note.id}`}
                       className="text-xs font-mono underline underline-offset-4 hover:text-[#00CFCF] transition shrink-0">

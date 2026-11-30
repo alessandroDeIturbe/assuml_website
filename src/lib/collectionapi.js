@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth'
 import { readCapped } from '@/lib/adminutil.mjs'
 import { KINDS, normalize } from '@/lib/collections.mjs'
+import { ORDERABLE, ORDER_STEP } from '@/lib/reorder.mjs'
 
 const MAX_BODY = 64 * 1024
 const fail = (status, error) => NextResponse.json({ error }, { status })
@@ -30,7 +31,10 @@ export async function createItem(req, kind) {
   if (session instanceof Response) return session
   const { res, data } = await validBody(req, kind)
   if (res) return res
-  const item = await prisma[KINDS[kind].model].create({ data })
+  const model = prisma[KINDS[kind].model]
+  // le voci riordinabili nascono in fondo all'elenco
+  if (Object.hasOwn(ORDERABLE, kind)) data.order = ((await model.aggregate({ _max: { order: true } }))._max.order ?? 0) + ORDER_STEP
+  const item = await model.create({ data })
   return NextResponse.json(item, { status: 201 })
 }
 

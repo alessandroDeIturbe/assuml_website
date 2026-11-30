@@ -1,6 +1,6 @@
 // Voci gestite dall'admin (eventi, convenzioni, guida, comitato, shop) e immagini del sito.
 // Un solo schema per tipo (KINDS): lo usano le API per validare (normalize) e l'admin per costruire il modulo (toForm/toBody).
-import { isHttpUrl } from './projects.mjs'
+import { SLUG_RE } from './projects.mjs'
 
 // ── Immagini: chiavi decise dal server, img/<sha256>.<ext> ──────────────────
 export const IMG_KEY_RE = /^img\/[0-9a-f]{64}\.(jpg|png|webp)$/
@@ -12,6 +12,23 @@ export const imageKey = (sha256, ext) => `img/${sha256}.${ext}`
 export const isImageKey = (k) => typeof k === 'string' && IMG_KEY_RE.test(k)
 // URL pubblico della rotta /api/img/[name]; null per qualsiasi altra stringa (mai URL arbitrari nelle pagine)
 export const imageUrl = (key) => (isImageKey(key) ? `/api/img/${key.slice(4)}` : null)
+// Link a Google Maps per l'indirizzo di una convenzione; null se l'indirizzo è vuoto
+export const mapsUrl = (address) => {
+  const s = String(address ?? '').trim()
+  return s ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s)}` : null
+}
+// Mappa di Google incorporata (iframe) per l'indirizzo di un evento; null se l'indirizzo è vuoto. Si carica solo al clic (MapEmbed).
+// ponytail: URL di embed senza chiave (maps?q=…&output=embed), non documentato da Google; se smette di funzionare: Maps Embed API con chiave
+export const mapsEmbedUrl = (address) => {
+  const s = String(address ?? '').trim()
+  return s ? `https://www.google.com/maps?q=${encodeURIComponent(s)}&output=embed` : null
+}
+
+// Pixel RGBA (ImageData.data): vero se almeno un pixel non è del tutto opaco. Decide PNG (trasparenza) o JPEG in ImageField.
+export function hasAlpha(rgba) {
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i] < 255) return true
+  return false
+}
 
 // Iniziali per il riquadro al posto della foto: "Maria Rossi" -> "MR"
 export function initials(name) {
@@ -38,11 +55,11 @@ export function toLocalInput(v) {
 }
 
 // ── Schema ──────────────────────────────────────────────────────────────────
-// Campo: { k, label, type, len (testo), count (foto), required, fallback, area, rows, hint, en (riquadro "Versione inglese") }
+// Campo: { k, label, type (text|datetime|cents|count|bool|email|choice|tags|image|images), len (testo, singola variante), count (foto, varianti), required, fallback, area, rows, hint, en (riquadro "Versione inglese") }
 const T = (k, label, len, extra = {}) => ({ k, label, type: 'text', len, ...extra })
 const EN = (k, label, len, extra = {}) => T(k, label, len, { en: true, ...extra })
 const ACTIVE = { k: 'active', label: 'Visibile sul sito', type: 'bool', fallback: true }
-const ORDER = { k: 'order', label: 'Ordine', type: 'int', hint: 'Numero più basso = più in alto.' }
+// L'ordine non è un campo del modulo: si cambia trascinando le voci (PATCH /api/admin/reorder, src/lib/reorder.mjs)
 
 export const KINDS = {
   event: {
@@ -52,6 +69,8 @@ export const KINDS = {
       { k: 'date', label: 'Data e ora', type: 'datetime', required: true },
       T('tipo', 'Tipo', 60, { fallback: 'Evento', hint: 'Concerto, Masterclass, Festival…' }),
       T('luogo', 'Luogo', 200, { hint: 'Es. Conservatorio della Svizzera italiana' }),
+      T('address', 'Indirizzo (facoltativo)', 200, { hint: "Es. Via Soldino 9, 6900 Lugano. Sulla pagina dell'evento compaiono una piccola mappa di Google (si carica solo al clic) e il link per aprirla." }),
+      { k: 'project', label: 'Progetto (facoltativo)', type: 'choice', hint: "Collega l'evento a un progetto: sul sito compaiono l'etichetta con il colore del progetto e il link alla sua pagina." },
       T('description', 'Descrizione', 5000, { area: true, rows: 5, hint: 'Gli a capo restano.' }),
       { k: 'images', label: 'Foto', type: 'images', count: 6 },
       ACTIVE,
@@ -65,6 +84,7 @@ export const KINDS = {
     fields: [
       T('title', 'Nome del partner', 200, { required: true, hint: 'Es. Libreria Melisa' }),
       T('subtitle', 'Agevolazione', 300, { area: true, rows: 3, hint: 'Es. Sconto 15% su tutto mostrando la tessera' }),
+      T('address', 'Indirizzo (facoltativo)', 200, { hint: 'Es. Via Soldino 9, 6900 Lugano. Sul sito diventa un link a Google Maps.' }),
       { k: 'images', label: 'Foto o logo', type: 'images', count: 4 },
       ACTIVE,
       EN('title_en', 'Nome in inglese', 200),
@@ -76,7 +96,6 @@ export const KINDS = {
     fields: [
       T('titolo', 'Titolo', 200, { required: true, hint: 'Es. 7. Borse di mobilità' }),
       T('corpo', 'Testo', 10000, { required: true, area: true, rows: 8, hint: 'Gli a capo restano.' }),
-      ORDER,
       { k: 'images', label: 'Foto', type: 'images', count: 4 },
       ACTIVE,
       EN('titolo_en', 'Titolo in inglese', 200),
@@ -89,8 +108,7 @@ export const KINDS = {
       T('name', 'Nome', 120, { required: true, hint: 'Es. Maria Rossi' }),
       T('role', 'Carica', 120, { required: true, hint: 'Es. Presidente' }),
       { k: 'email', label: 'Email', type: 'email', hint: 'Facoltativa: compare sul sito.' },
-      ORDER,
-      { k: 'photoKey', label: 'Foto', type: 'image', hint: 'Facoltativa. Senza foto il sito mostra le iniziali.' },
+      { k: 'photoKey', label: 'Foto', type: 'image', hint: 'Facoltativa. Meglio un ritratto verticale: sul sito è in bianco e nero sul colore del sito. Senza foto compaiono le iniziali.' },
       ACTIVE,
       EN('role_en', 'Carica in inglese', 120, { hint: 'Es. President' }),
     ],
@@ -100,9 +118,9 @@ export const KINDS = {
     fields: [
       T('name', 'Nome', 120, { required: true, hint: 'Es. Felpa ASSUML' }),
       { k: 'priceCents', label: 'Prezzo (CHF)', type: 'cents', required: true, hint: 'Es. 45 oppure 45.50' },
-      T('description', 'Descrizione', 3000, { area: true, rows: 4, hint: 'Taglie, colori, materiali. Gli a capo restano.' }),
-      { k: 'orderUrl', label: 'Link per ordinare (facoltativo)', type: 'url', hint: "Indirizzo https://… di un modulo d'ordine. Vuoto: si ordina per email a studenti@conservatorio.ch." },
-      ORDER,
+      T('description', 'Descrizione', 3000, { area: true, rows: 4, hint: 'Materiali, misure, colori. Gli a capo restano.' }),
+      { k: 'variants', label: 'Varianti (facoltative)', type: 'tags', count: 12, len: 20, hint: 'Taglie o colori separati da virgola, es. S, M, L, XL. Chi compra deve sceglierne una.' },
+      { k: 'stock', label: 'Pezzi disponibili (facoltativo)', type: 'count', hint: "Vuoto = senza limite. Scende a ogni ordine e risale se l'ordine viene annullato. A 0 l'articolo risulta esaurito." },
       { k: 'images', label: 'Foto', type: 'images', count: 6 },
       { k: 'published', label: 'In vendita (visibile nello shop)', type: 'bool', fallback: false },
       { k: 'soldOut', label: 'Esaurito', type: 'bool', fallback: false },
@@ -133,23 +151,30 @@ export function normalize(kind, input) {
       const d = typeof v === 'string' && v ? new Date(v) : null
       if (!d || Number.isNaN(d.getTime())) return fail(f.required ? 'data obbligatoria' : 'data non valida')
       data[f.k] = d
-    } else if (f.type === 'int') {
-      const n = v === '' || v == null ? 0 : v
-      if (typeof n !== 'number' || !Number.isInteger(n) || Math.abs(n) > 9999) return fail('numero intero da -9999 a 9999')
-      data[f.k] = n
     } else if (f.type === 'cents') {
       if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 1000000) return fail('importo da 0 a 10000 CHF, al massimo due decimali')
       data[f.k] = v
+    } else if (f.type === 'count') {
+      if (v === '' || v == null) data[f.k] = null
+      else if (!Number.isInteger(v) || v < 0 || v > 100000) return fail('numero intero da 0 a 100000, oppure vuoto')
+      else data[f.k] = v
     } else if (f.type === 'bool') {
       data[f.k] = typeof v === 'boolean' ? v : f.fallback
     } else if (f.type === 'email') {
       const s = str(v)
       if (s && (s.length > 254 || !/^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(s))) return fail('indirizzo non valido')
       data[f.k] = s || null
-    } else if (f.type === 'url') {
+    } else if (f.type === 'choice') {
+      // slug di un progetto; l'esistenza la controlla la pagina pubblica (un progetto non pubblicato non compare)
       const s = str(v)
-      if (s && (s.length > 500 || !isHttpUrl(s))) return fail('usa un indirizzo http:// o https:// valido')
+      if (s && !SLUG_RE.test(s)) return fail('scelta non valida')
       data[f.k] = s || null
+    } else if (f.type === 'tags') {
+      const a = Array.isArray(v) ? v : str(v).split(',')
+      const u = [...new Set(a.map(x => String(x ?? '').trim()).filter(Boolean))]
+      if (u.length > f.count) return fail(`al massimo ${f.count}`)
+      if (u.some(x => x.length > f.len || /[\u0000-\u001f<>]/.test(x))) return fail(`ognuna al massimo ${f.len} caratteri, senza < e >`)
+      data[f.k] = u
     } else if (f.type === 'image') {
       if (v == null || v === '') data[f.k] = null
       else if (!isImageKey(v)) return fail('immagine non valida')
@@ -172,7 +197,8 @@ export function toForm(kind, item = {}) {
     const v = item?.[f.k]
     if (f.type === 'datetime') out[f.k] = v ? toLocalInput(v) : ''
     else if (f.type === 'cents') out[f.k] = Number.isInteger(v) ? fromCents(v) : ''
-    else if (f.type === 'int') out[f.k] = String(Number.isInteger(v) ? v : 0)
+    else if (f.type === 'count') out[f.k] = Number.isInteger(v) ? String(v) : ''
+    else if (f.type === 'tags') out[f.k] = Array.isArray(v) ? v.join(', ') : ''
     else if (f.type === 'images') out[f.k] = Array.isArray(v) ? v : []
     else if (f.type === 'image') out[f.k] = v ?? null
     else if (f.type === 'bool') out[f.k] = typeof v === 'boolean' ? v : f.fallback
@@ -188,7 +214,7 @@ export function toBody(kind, form) {
     const v = form?.[f.k]
     if (f.type === 'datetime') { const d = new Date(v); out[f.k] = v && !Number.isNaN(d.getTime()) ? d.toISOString() : '' }
     else if (f.type === 'cents') out[f.k] = toCents(v)
-    else if (f.type === 'int') out[f.k] = v === '' || v == null ? 0 : Number(v)
+    else if (f.type === 'count') out[f.k] = v === '' || v == null ? null : Number(v)
     else out[f.k] = v
   }
   return out

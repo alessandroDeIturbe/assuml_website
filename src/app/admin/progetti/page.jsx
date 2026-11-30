@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { adminSession } from '@/lib/adminguard'
 import { AdminHeader, SectionTitle, Tag, btn, btnLink, hintCls, mutedCls, ruleCls } from '@/components/admin/parts'
 import { listProjects } from '@/lib/projects.mjs'
-import { NewProjectForm } from '@/components/admin/ProjectsAdmin'
+import { NewProjectForm, ProjectsOrder } from '@/components/admin/ProjectsAdmin'
 
 export const metadata = { title: 'Progetti — Admin ASSUML' }
 export const dynamic = 'force-dynamic'
@@ -44,7 +44,7 @@ export default async function AdminProjectsPage() {
       <div className="px-4 sm:px-8 py-8 space-y-10 max-w-4xl">
         <section aria-labelledby="pj-list">
           <SectionTitle id="pj-list">Progetti</SectionTitle>
-          <ul className={`border-t ${ruleCls}`}>{active.map(p => <Row key={p.slug} p={p} />)}</ul>
+          <ProjectsOrder initial={active.map(p => ({ slug: p.slug, name: p.name, href: p.href, editHref: p.editHref, published: p.published, day: day(p.updatedAt) }))} />
         </section>
         <section id="nuovo" aria-labelledby="pj-new">
           <SectionTitle id="pj-new">Nuovo progetto</SectionTitle>

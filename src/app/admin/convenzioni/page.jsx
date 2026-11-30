@@ -7,6 +7,6 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminConvenzioniPage() {
   await adminSession()
-  const convenzioni = await prisma.convention.findMany({ orderBy: { createdAt: 'desc' } }).catch(() => [])
+  const convenzioni = await prisma.convention.findMany({ orderBy: [{ order: 'asc' }, { createdAt: 'desc' }] }).catch(() => [])
   return <ConvenzioniPanel initialConvenzioni={convenzioni} />
 }

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { readCapped } from '../src/lib/adminutil.mjs'
 import { KINDS, normalize } from '../src/lib/collections.mjs'
+import { ORDERABLE, ORDER_STEP } from '../src/lib/reorder.mjs'
 
 const NextResponse = { json: (body, options = {}) => ({ body, status: options.status ?? 200 }) }
 const IMG = `img/${'b'.repeat(64)}.webp`
@@ -14,6 +15,7 @@ function db() {
     create: async ({ data }) => { calls.push([name, 'create', data]); return { id: 'n1', ...data } },
     updateMany: async ({ where, data }) => { calls.push([name, 'updateMany', where, data]); return { count: where.id === 'x1' ? 1 : 0 } },
     findUnique: async ({ where }) => ({ id: where.id, from: name }),
+    aggregate: async () => ({ _max: { order: name === 'shopItem' ? 40 : null } }),
   })
   const prisma = Object.fromEntries(Object.values(KINDS).map(k => [k.model, model(k.model)]))
   return { calls, prisma }
@@ -23,7 +25,7 @@ async function api({ admin = true } = {}) {
   const d = db()
   let code = await readFile(new URL('../src/lib/collectionapi.js', import.meta.url), 'utf8')
   code = code.replace(/^import .*$/gm, '').replace(/export async function /g, 'async function ')
-  const deps = { NextResponse, prisma: d.prisma, readCapped, KINDS, normalize, requireAdmin: async () => (admin ? { user: { email: 'admin@assuml.test' } } : new Response(null, { status: 401 })) }
+  const deps = { NextResponse, prisma: d.prisma, readCapped, KINDS, normalize, ORDERABLE, ORDER_STEP, requireAdmin: async () => (admin ? { user: { email: 'admin@assuml.test' } } : new Response(null, { status: 401 })) }
   const fns = new Function(...Object.keys(deps), `${code}\nreturn { createItem, updateItem, archiveItem }`)(...Object.values(deps))
   return { ...fns, calls: d.calls }
 }
@@ -54,6 +56,13 @@ test('POST: corpo con tetto, JSON valido, schema; salva solo i campi ripuliti', 
   assert.equal(data.id, undefined)
   assert.equal(data.createdAt, undefined)
   assert.deepEqual(data.images, [IMG])
+  // riordinabile: nasce in fondo (max 40 + 10); l'ordine mandato dal browser non conta
+  assert.equal(data.order, 50)
+  const ev = await a.createItem(jreq({ title: 'Concerto', date: '2027-01-01', order: 3 }), 'event')
+  assert.equal(ev.status, 201)
+  assert.equal(a.calls.at(-1)[2].order, undefined)
+  await a.createItem(jreq({ name: 'Ada', role: 'P', order: 999 }), 'member')
+  assert.equal(a.calls.at(-1)[2].order, 10)
 })
 
 test('PATCH: id inesistente o fuori formato = 404; esistente = riga aggiornata', async () => {
@@ -64,7 +73,8 @@ test('PATCH: id inesistente o fuori formato = 404; esistente = riga aggiornata',
   const r = await a.updateItem(jreq(body), params('x1'), 'guida')
   assert.equal(r.status, 200)
   assert.deepEqual(r.body, { id: 'x1', from: 'guidaSection' })
-  assert.equal(a.calls.at(-1)[3].order, 2)
+  // il PATCH del modulo non tocca l'ordine (lo cambia solo il trascinamento)
+  assert.equal(a.calls.at(-1)[3].order, undefined)
 })
 
 test('DELETE: nasconde con active false, 404 se non esiste', async () => {

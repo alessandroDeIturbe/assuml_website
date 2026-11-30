@@ -10,21 +10,22 @@ datasource db {
 
 // ── Auth ──────────────────────────────────────────────────────────────────
 model User {
-  id            String     @id @default(cuid())
+  id            String    @id @default(cuid())
   name          String?
-  email         String     @unique
+  email         String    @unique
   emailVerified DateTime?
   image         String?
-  role          Role       @default(STUDENT)
-  password      String?    // bcrypt hash (Credentials provider)
-  paymentInfo   String?    // IBAN / Twint del venditore (visibile ai compratori al momento dell'acquisto)
-  createdAt     DateTime   @default(now())
+  role          Role      @default(STUDENT)
+  password      String? // bcrypt hash (Credentials provider)
+  paymentInfo   String? // IBAN / Twint del venditore (visibile ai compratori al momento dell'acquisto)
+  createdAt     DateTime  @default(now())
 
   notes         Note[]
   purchases     Purchase[]
   accounts      Account[]
   sessions      Session[]
   announcements Announcement[]
+  shopOrders    ShopOrder[]
 }
 
 enum Role {
@@ -47,6 +48,7 @@ model Account {
   id_token          String? @db.Text
   session_state     String?
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([provider, providerAccountId])
 }
 
@@ -62,6 +64,7 @@ model VerificationToken {
   identifier String
   token      String   @unique
   expires    DateTime
+
   @@unique([identifier, token])
 }
 
@@ -70,7 +73,7 @@ model Note {
   id          String     @id @default(cuid())
   title       String
   description String?    @db.Text
-  fileKey     String     // MinIO object key — mai esposto al client
+  fileKey     String // MinIO object key — mai esposto al client
   mimeType    String     @default("application/pdf")
   price       Float      @default(0)
   currency    String     @default("CHF")
@@ -81,8 +84,8 @@ model Note {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
   moderatedAt DateTime?
-  rejectNote  String?    // motivo rifiuto
-  fileEtag    String?    // ETag del file al momento dell'approvazione: stream rifiuta file modificati dopo
+  rejectNote  String? // motivo rifiuto
+  fileEtag    String? // ETag del file al momento dell'approvazione: stream rifiuta file modificati dopo
 }
 
 enum NoteStatus {
@@ -99,17 +102,20 @@ model Purchase {
   amountPaid     Float
   currency       String         @default("CHF")
   purchaseStatus PurchaseStatus @default(PENDING_RECEIPT) // fail-closed: un codice che non imposta lo stato non concede accesso
-  receiptKey     String?        // MinIO key della ricevuta di pagamento P2P
+  receiptKey     String? // MinIO key della ricevuta di pagamento P2P
+  rejectReason   String? // motivo dell'ultimo rifiuto della ricevuta (admin): il compratore lo vede finché lo stato è PENDING_RECEIPT
+  rejectedAt     DateTime?
   purchasedAt    DateTime       @default(now())
   user           User           @relation(fields: [userId], references: [id])
   note           Note           @relation(fields: [noteId], references: [id])
+
   @@unique([userId, noteId])
 }
 
 enum PurchaseStatus {
-  PENDING_RECEIPT   // pagamento P2P: in attesa di ricevuta
-  PENDING_APPROVAL  // ricevuta caricata, in attesa di conferma admin
-  ACTIVE            // acquisto verificato, file accessibile
+  PENDING_RECEIPT // pagamento P2P: in attesa di ricevuta
+  PENDING_APPROVAL // ricevuta caricata, in attesa di conferma admin
+  ACTIVE // acquisto verificato, file accessibile
 }
 
 // ── Donazioni ─────────────────────────────────────────────────────────────
@@ -138,10 +144,12 @@ model Event {
   tipo           String   @default("Evento")
   tipo_en        String?
   luogo          String?
+  address        String? // indirizzo (facoltativo): mappa al clic e link a Google Maps sulla pagina dell'evento
   date           DateTime
   description    String?  @db.Text
   description_en String?  @db.Text
   images         String[] @default([]) // chiavi img/<sha256>.<ext>, la prima è la copertina
+  project        String? // slug di un progetto (facoltativo): etichetta e link sulla pagina Eventi
   active         Boolean  @default(true)
   createdAt      DateTime @default(now())
 }
@@ -153,8 +161,10 @@ model Convention {
   title_en    String?
   subtitle    String?
   subtitle_en String?
-  imageKey    String?  // non più usato (nessuna rotta l'ha mai servito): le foto stanno in images
+  imageKey    String? // non più usato (nessuna rotta l'ha mai servito): le foto stanno in images
   images      String[] @default([])
+  address     String? // indirizzo: sul sito diventa un link a Google Maps
+  order       Int      @default(0)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
 }
@@ -190,7 +200,7 @@ model GuidaSection {
 // ── Schede Progetti (CiSiamo, Ramificazioni, …) ───────────────────────────
 model Project {
   id        String   @id @default(cuid())
-  slug      String   @unique   // 'cisiamo' | 'ramificazioni'
+  slug      String   @unique // 'cisiamo' | 'ramificazioni'
   content   Json     @default("{}")
   updatedAt DateTime @updatedAt
 }
@@ -202,27 +212,80 @@ model CommitteeMember {
   role      String
   role_en   String?
   email     String?
-  photoKey  String?  // img/<sha256>.<ext>
+  photoKey  String? // img/<sha256>.<ext>
   order     Int      @default(0)
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-// ── Shop (solo vetrina: nessun pagamento online) ──────────────────────────
+// ── Shop: catalogo; ordini con ritiro al Conservatorio (ShopOrder) ────────
 model ShopItem {
-  id             String   @id @default(cuid())
+  id             String          @id @default(cuid())
   name           String
   name_en        String?
-  description    String?  @db.Text
-  description_en String?  @db.Text
-  priceCents     Int      // prezzo in centesimi di CHF
-  images         String[] @default([])
-  orderUrl       String?  // facoltativo, solo http/https; altrimenti si ordina per email
-  published      Boolean  @default(false)
-  soldOut        Boolean  @default(false)
-  order          Int      @default(0)
-  active         Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  description    String?         @db.Text
+  description_en String?         @db.Text
+  priceCents     Int // prezzo in centesimi di CHF
+  images         String[]        @default([])
+  variants       String[]        @default([]) // taglie o colori: chi compra ne sceglie una
+  stock          Int? // pezzi disponibili; null = senza limite
+  orderUrl       String? // non più usato dal V5 (c'è il carrello); la colonna resta
+  published      Boolean         @default(false)
+  soldOut        Boolean         @default(false)
+  order          Int             @default(0)
+  active         Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  orderLines     ShopOrderLine[]
+}
+
+// ── Ordini dello shop (V5): ritiro al Conservatorio; carta (Stripe, solo test) o TWINT/bonifico con ricevuta ──
+model ShopOrder {
+  id              String          @id @default(cuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id])
+  status          ShopOrderStatus @default(PENDING_PAYMENT)
+  method          ShopPayMethod
+  totalCents      Int // ricalcolato dal server con i prezzi del DB
+  currency        String          @default("CHF")
+  stripeSessionId String?         @unique
+  receiptKey      String? // shop-receipts/<userId>/<orderId>_<rand>.<ext>
+  note            String? // motivo del rifiuto della ricevuta (lo vede chi ha ordinato)
+  cancelReason    String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  paidAt          DateTime?
+  pickedUpAt      DateTime?
+  lines           ShopOrderLine[]
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
+model ShopOrderLine {
+  id        String    @id @default(cuid())
+  orderId   String
+  order     ShopOrder @relation(fields: [orderId], references: [id])
+  itemId    String
+  item      ShopItem  @relation(fields: [itemId], references: [id])
+  name      String // nome e prezzo al momento dell'ordine
+  variant   String?
+  qty       Int
+  unitCents Int
+
+  @@index([orderId])
+}
+
+enum ShopOrderStatus {
+  PENDING_PAYMENT // creato, in attesa di pagamento (carta o ricevuta)
+  RECEIPT_SUBMITTED // ricevuta caricata, da verificare
+  PAID // pagato: non torna mai indietro
+  PICKED_UP // ritirato al Conservatorio
+  CANCELLED // annullato (pezzi restituiti)
+}
+
+enum ShopPayMethod {
+  STRIPE
+  MANUAL
 }
