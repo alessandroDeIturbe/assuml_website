@@ -57,7 +57,7 @@ export async function projectMetadata(slug) {
 // ponytail: cache di 1 ora e timeout di 4 s, nessun tetto alla dimensione del feed (host fisso: youtube.com)
 async function episodes(feed) {
   if (!feed) return null
-  const r = await fetch(feed, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }).catch(() => null)
+  const r = await fetch(feed, { next: { revalidate: 3600 }, redirect: 'error', signal: AbortSignal.timeout(4000) }).catch(() => null)
   const xml = r?.ok ? await r.text().catch(() => '') : ''
   return parseYoutubeFeed(xml)
 }
@@ -116,7 +116,7 @@ export default async function ProjectPage({ slug }) {
                   <li key={ep.id}>
                     <a href={ep.url} target="_blank" rel="noopener noreferrer" className={`group block hover:opacity-90 transition ${focus}`}>
                       <img src={ep.thumb} alt="" loading="lazy" className="w-full aspect-video object-cover bg-neutral-200 dark:bg-neutral-800" />
-                      {ep.date && <span className="block pt-3 text-xs font-mono">{ep.date}</span>}
+                      {ep.date && <span className="block pt-3 text-xs font-mono">{dateIt(ep.date, lang)}</span>}
                       <span className="block text-sm font-semibold leading-snug line-clamp-2 text-neutral-900 dark:text-white">{ep.title}</span>
                     </a>
                   </li>
@@ -189,7 +189,7 @@ export default async function ProjectPage({ slug }) {
             <ul className="mt-8 space-y-3">
               {links.map((l, k) => (
                 <li key={k}>
-                  <a href={l.url} {...ext(l.url)} className={`inline-flex min-h-11 items-center text-lg underline underline-offset-4 text-neutral-900 dark:text-white ${focus}`}>{L(l, 'label')}{/^https?:/.test(l.url) && ' ↗'}</a>
+                  <a href={l.url} {...ext(l.url)} className={`inline-flex max-w-full [overflow-wrap:anywhere] min-h-11 items-center text-lg underline underline-offset-4 text-neutral-900 dark:text-white ${focus}`}>{L(l, 'label')}{/^https?:/.test(l.url) && ' ↗'}</a>
                 </li>
               ))}
             </ul>
