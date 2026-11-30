@@ -1,7 +1,8 @@
 // Retention 30 giorni promessa dall'informativa privacy: ricevute di pagamento, backup, log ruotati.
 // Uso: node --env-file=deploy/env/<env>.env deploy/retention.mjs [--apply]
 // SENZA --apply non cancella nulla: stampa cosa farebbe. Lo lancia l'agente giornaliero `logrotate` (bg.sh, 04:15) con --apply.
-// Regole: una ricevuta ancora PENDING_APPROVAL NON si cancella (si segnala); si azzera Purchase.receiptKey PRIMA di cancellare l'oggetto;
+// Regole: una ricevuta ancora da verificare (appunti PENDING_APPROVAL, shop RECEIPT_SUBMITTED) NON si cancella (si segnala);
+// si azzera Purchase.receiptKey / ShopOrder.receiptKey PRIMA di cancellare l'oggetto;
 // gli oggetti senza acquisto (orfani) dopo 30 giorni si cancellano; dei backup restano SEMPRE i 3 più recenti.
 // ponytail: i log ATTIVI ruotano per dimensione (BG_LOG_MAX_MB), quindi con poco traffico possono contenere righe più vecchie di 30 giorni;
 //   si cancellano solo le generazioni ruotate (*.log.1/.2/.3). Upgrade: rotazione per età dei log attivi.
@@ -17,7 +18,8 @@ export function planReceipts(objs, statusByKey, now, days = 30) {
   const cutoff = now - days * DAY, out = { del: [], keep: [], warn: [] }
   for (const o of objs) {
     if (+new Date(o.LastModified) >= cutoff) out.keep.push(o.Key)
-    else if (statusByKey.get(o.Key) === 'PENDING_APPROVAL') out.warn.push(o.Key)
+    // ricevuta ancora da verificare: appunti (PENDING_APPROVAL) o shop (RECEIPT_SUBMITTED) -> si segnala, non si cancella
+    else if (['PENDING_APPROVAL', 'RECEIPT_SUBMITTED'].includes(statusByKey.get(o.Key))) out.warn.push(o.Key)
     else out.del.push(o.Key)
   }
   return out
@@ -68,6 +70,20 @@ async function main() {
       if (apply) { await prisma.purchase.updateMany({ where: { receiptKey: k }, data: { receiptKey: null } }); await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: k })) }
     }
     say(`riepilogo ricevute: ${plan.del.length} da cancellare, ${plan.warn.length} da verificare, ${plan.keep.length} recenti`)
+
+    // 4) ricevute dello shop (V5): stesse regole; anche quelle rifiutate (ordine di nuovo PENDING_PAYMENT) o sostituite (orfane).
+    //    Si azzera ShopOrder.receiptKey PRIMA di cancellare l'oggetto.
+    const sobjs = []; token = undefined
+    do { const r = await s3.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: 'shop-receipts/', ContinuationToken: token })); sobjs.push(...(r.Contents ?? [])); token = r.NextContinuationToken } while (token)
+    const sold = sobjs.filter(o => +new Date(o.LastModified) < now - days * DAY)
+    const srows = sold.length ? await prisma.shopOrder.findMany({ where: { receiptKey: { in: sold.map(o => o.Key) } }, select: { receiptKey: true, status: true } }) : []
+    const splan = planReceipts(sobjs, new Map(srows.map(r => [r.receiptKey, r.status])), now, days)
+    for (const k of splan.warn) say('ATTENZIONE ricevuta shop >30 giorni ancora da verificare (non cancellata):', k)
+    for (const k of splan.del) {
+      say('ricevuta shop', k)
+      if (apply) { await prisma.shopOrder.updateMany({ where: { receiptKey: k }, data: { receiptKey: null } }); await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: k })) }
+    }
+    say(`riepilogo ricevute shop: ${splan.del.length} da cancellare, ${splan.warn.length} da verificare, ${splan.keep.length} recenti`)
   } finally { await prisma.$disconnect() }
 }
 

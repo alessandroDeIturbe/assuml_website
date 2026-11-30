@@ -31,7 +31,7 @@ export default async function AssociazionePage() {
 
       {/* Visione */}
       <section className="band-ink py-14 md:py-20">
-        <h2>{t('associazione.vision')}</h2>
+        <h2 className="text-2xl md:text-3xl break-words">{t('associazione.vision')}</h2>
         <blockquote className="pull-quote mt-8">{t('associazione.quote')}</blockquote>
         <div className="space-y-4 text-white text-base leading-relaxed mt-8">
           <p>{t('associazione.visionText')}</p>
@@ -40,7 +40,7 @@ export default async function AssociazionePage() {
 
       {/* Statuto */}
       <section className="py-16 border-b border-neutral-200 dark:border-neutral-800">
-        <h2>{t('associazione.statute')}</h2>
+        <h2 className="text-2xl md:text-3xl break-words">{t('associazione.statute')}</h2>
         <div className="mt-8 text-sm leading-relaxed space-y-3 max-w-2xl">
           <p>{t('associazione.statuteText')}</p>
           {statuto ? (
@@ -57,7 +57,7 @@ export default async function AssociazionePage() {
           2 da 768, 3 da 1024: spazio utile ≥ 283 px, l'email più lunga (40 caratteri) ne misura circa 275. <wbr> per andare a capo alla @ se serve. */}
       <section className="py-16" aria-labelledby="comitato">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="comitato">{t('associazione.committee', { year: new Date().getFullYear() })}</h2>
+          <h2 id="comitato" className="text-2xl md:text-3xl break-words">{t('associazione.committee', { year: new Date().getFullYear() })}</h2>
           {committee.length > 0 && <p className="text-sm font-semibold tabular-nums">{t('associazione.committeeCount', { n: committee.length })}</p>}
         </div>
         {committee.length === 0 ? (

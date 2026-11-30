@@ -59,7 +59,7 @@ export default async function EventoPage({ params }) {
 
       {ev.address?.trim() && (
         <section className="py-12 border-b border-neutral-200 dark:border-neutral-800" aria-labelledby="ev-where">
-          <h2 id="ev-where">{t('eventi.where')}</h2>
+          <h2 id="ev-where" className="text-2xl md:text-3xl break-words">{t('eventi.where')}</h2>
           <p className="mt-4 text-lg break-words">{[ev.luogo, ev.address].filter(Boolean).join(' · ')}</p>
           <div className="mt-6 max-w-3xl">
             <MapEmbed address={ev.address} title={t('eventi.mapTitle', { address: ev.address })} showLabel={t('eventi.mapShow')} notice={t('eventi.mapNotice')} openLabel={t('eventi.mapOpen')} newTabSr={t('eventi.mapNewTab')} />
@@ -69,10 +69,12 @@ export default async function EventoPage({ params }) {
 
       {imgs.length > 0 && (
         <section className="py-12 border-b border-neutral-200 dark:border-neutral-800">
-          <ul className="grid gap-4 sm:grid-cols-2">
+          {/* Foto intere nelle loro proporzioni (spesso sono locandine): la prima a tutta larghezza, le altre su 2 colonne CSS
+              (nessun vuoto tra foto di altezze diverse). Tetto 80svh: una locandina verticale resta intera nello schermo. */}
+          <ul className="sm:columns-2 sm:gap-4">
             {imgs.map((src, i) => (
-              <li key={src} className={i === 0 ? 'sm:col-span-2' : ''}>
-                <img src={src} alt={t('eventi.photo', { title, n: i + 1 })} loading={i === 0 ? 'eager' : 'lazy'} className="w-full aspect-[16/9] object-cover bg-neutral-100 dark:bg-neutral-800" />
+              <li key={src} className={`mb-4 break-inside-avoid ${i === 0 ? '[column-span:all]' : ''}`}>
+                <img src={src} alt={t('eventi.photo', { title, n: i + 1 })} loading={i === 0 ? 'eager' : 'lazy'} className="block w-full h-auto max-h-[80svh] object-contain bg-[#F5F5F5] dark:bg-[#1A1A1A]" />
               </li>
             ))}
           </ul>
@@ -87,7 +89,7 @@ export default async function EventoPage({ params }) {
 
       {others.length > 0 && (
         <section className="py-16" aria-labelledby="ev-more">
-          <h2 id="ev-more">{t('eventi.more')}</h2>
+          <h2 id="ev-more" className="text-2xl md:text-3xl break-words">{t('eventi.more')}</h2>
           <ul className="rule-grid mt-8 sm:grid-cols-3">
             {others.map(o => (
               <li key={o.id}>

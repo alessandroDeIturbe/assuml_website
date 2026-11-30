@@ -66,7 +66,7 @@ export default async function EventiPage() {
 
       {!next ? (
         <section className="py-16" aria-labelledby="ev-empty">
-          <h2 id="ev-empty">{t('eventi.empty')}</h2>
+          <h2 id="ev-empty" className="text-2xl md:text-3xl break-words">{t('eventi.empty')}</h2>
           <p className="mt-4 max-w-xl">{t('eventi.emptyHint')}</p>
           {projects.length > 0 && (
             <>
@@ -103,7 +103,7 @@ export default async function EventiPage() {
 
       {months.length > 0 && (
         <section className="py-16" aria-labelledby="ev-program">
-          <h2 id="ev-program">{t('eventi.program')}</h2>
+          <h2 id="ev-program" className="text-2xl md:text-3xl break-words">{t('eventi.program')}</h2>
           {months.map(g => (
             <div key={g.k} className="mt-10">
               <h3 className="pb-2 text-sm font-semibold uppercase tracking-wide border-b-2 border-[#0A0A0A] dark:border-white">{g.k}</h3>
@@ -137,7 +137,7 @@ export default async function EventiPage() {
       {past.length > 0 && (
         <section className="py-16">
           <details>
-            <summary className={`min-h-11 flex items-center cursor-pointer ${focus}`}><h2 className="text-2xl">{t('eventi.past', { n: past.length })}</h2></summary>
+            <summary className={`min-h-11 flex items-center cursor-pointer ${focus}`}><h2 className="text-2xl md:text-3xl">{t('eventi.past', { n: past.length })}</h2></summary>
             <ul className="mt-6">
               {past.map(ev => (
                 <li key={ev.id} className="border-t border-neutral-300 dark:border-neutral-700">
