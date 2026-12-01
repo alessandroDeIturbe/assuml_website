@@ -11,6 +11,7 @@ fi
 check_s3cfg
 dc up -d >/dev/null
 wait_ready 60 || die "stack $1 non pronto (Postgres o storage non rispondono a una richiesta reale)"
+[ "${STORAGE:-}" != minio ] || dc exec -T storage sh -s < "$D/minio-init.sh" || die "MinIO: utente app/policy non configurati (deploy/minio-init.sh)"
 [ "${INIT_BUCKET:-}" != 1 ] || node --env-file="$ENVF" "$D/init-bucket.mjs"   # creazione bucket SOLO esplicita (primo avvio di un env)
 [ "$(node --env-file="$ENVF" "$D/ready.mjs" 2>/dev/null)" != bucket-assente ] || echo "AVVISO: bucket $MINIO_BUCKET assente (volume perso?): /api/health sarà KO; primo avvio: INIT_BUCKET=1 deploy/start-stack.sh $1" >&2
 echo "stack $1 pronto"

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:00:00Z",
+  "title": "Design System: ASSUML",
+  "extensions": {
+    "colorMeta": {
+      "logo-red": { "role": "primary", "displayName": "Logo Red", "canonical": "#FF4D4D", "tonalRamp": ["#3D0A0A", "#6B1414", "#991F1F", "#C62828", "#FF4D4D", "#FF7A7A", "#FFA8A8", "#FFD6D6"] },
+      "logo-cyan": { "role": "primary", "displayName": "Logo Cyan", "canonical": "#00CFCF", "tonalRamp": ["#002B2C", "#00494B", "#00696B", "#008F90", "#00CFCF", "#5CE0E0", "#A3EEEE", "#D6F8F8"] },
+      "logo-acid": { "role": "primary", "displayName": "Logo Acid", "canonical": "#AAFF00", "tonalRamp": ["#1F2E00", "#364A00", "#4D6B00", "#7AA300", "#AAFF00", "#C4FF55", "#DDFF99", "#F0FFCC"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#0A0A0A", "tonalRamp": ["#0A0A0A", "#262626", "#404040", "#6B6B6B", "#888888", "#B0B0B0", "#E0E0E0", "#F5F5F5"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#FFFFFF", "tonalRamp": ["#121212", "#1A1A1A", "#2A2A2A", "#6B6B6B", "#B0B0B0", "#E0E0E0", "#F5F5F5", "#FFFFFF"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home hero and closing donation heading." },
+      "headline": { "displayName": "Headline", "purpose": "Door panel titles at md and up." },
+      "title": { "displayName": "Title", "purpose": "Door panel titles on mobile." },
+      "body": { "displayName": "Body", "purpose": "All copy, Work Sans." },
+      "label": { "displayName": "Label", "purpose": "Buttons and arrow links." }
+    },
+    "shadows": [
+      { "name": "chrome-dropdown", "value": "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)", "purpose": "Navbar and account dropdowns only; content surfaces are flat." }
+    ],
+    "motion": [
+      { "name": "state-transition", "value": "150ms colour transition", "purpose": "Hover inversion on buttons and door panels." },
+      { "name": "fade-in", "value": "0.18s cubic-bezier(0.22,1,0.36,1) both", "purpose": "Dropdown and drawer entrance (4px rise); disabled under reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Ink block action; the main call on the white ground.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Sfoglia appunti</a>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:#0A0A0A;color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:background-color .15s}.ds-btn-primary:hover{background:#404040}.ds-btn-primary:focus-visible{outline:2px solid #FF4D4D;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "custom",
+      "refersTo": "button-secondary",
+      "description": "Outlined companion action with a 2px ink border.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">Sostienici</a>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid #0A0A0A;color:#0A0A0A;font-size:14px;font-weight:600;text-decoration:none;transition:background-color .15s,color .15s}.ds-btn-secondary:hover{background:#0A0A0A;color:#fff}.ds-btn-secondary:focus-visible{outline:2px solid #FF4D4D;outline-offset:2px}"
+    },
+    {
+      "name": "Door Panel",
+      "kind": "card",
+      "refersTo": "door-panel-red",
+      "description": "Full-bleed colour field acting as navigation; inverts to ink on hover.",
+      "html": "<a class=\"ds-door\" href=\"#\"><div><h2>Appunti</h2><p>Dispense e appunti degli studenti.</p></div><span>Sfoglia</span></a>",
+      "css": ".ds-door{display:flex;flex-direction:column;justify-content:space-between;gap:64px;min-height:288px;padding:32px;background:#FF4D4D;color:#0A0A0A;text-decoration:none;border-bottom:2px solid #0A0A0A;transition:background-color .15s,color .15s}.ds-door h2{margin:0 0 16px;font-family:Archivo,Helvetica Neue,Arial,sans-serif;font-weight:800;font-variation-settings:'wdth' 108;font-size:36px;line-height:1.05;letter-spacing:-.025em}.ds-door p{margin:0;max-width:20rem;font-size:16px}.ds-door span{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}.ds-door:hover{background:#0A0A0A;color:#FF4D4D}.ds-door:focus-visible{outline:2px solid #0A0A0A;outline-offset:-8px}"
+    },
+    {
+      "name": "Closing Field",
+      "kind": "custom",
+      "refersTo": "button-closing",
+      "description": "Full-width acid donation block with display heading and ink button.",
+      "html": "<section class=\"ds-close\"><h2>Sostienici</h2><p>Sostieni gli studenti.</p><a href=\"#\">Dona</a></section>",
+      "css": ".ds-close{padding:64px 24px;background:#AAFF00;color:#0A0A0A}.ds-close h2{margin:0 0 24px;font-family:Archivo,Helvetica Neue,Arial,sans-serif;font-weight:800;font-variation-settings:'wdth' 108;font-size:56px;line-height:1.05;letter-spacing:-.025em}.ds-close p{margin:0 0 24px;font-size:18px;max-width:24rem}.ds-close a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:#0A0A0A;color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:background-color .15s}.ds-close a:hover{background:#404040}.ds-close a:focus-visible{outline:2px solid #0A0A0A;outline-offset:2px}"
+    },
+    {
+      "name": "Navigation Link",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Header link; the active page carries a 2px red underline.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Eventi</a><a href=\"#\">Shop</a></nav>",
+      "css": ".ds-nav{display:flex;gap:4px;height:56px;align-items:center;padding:0 24px;background:#fff;border-bottom:1px solid #E5E5E5}.ds-nav a{padding:6px 12px;font-size:14px;font-weight:500;color:#525252;text-decoration:none;transition:color .15s}.ds-nav a:hover{color:#0A0A0A}.ds-nav a[aria-current]{color:#0A0A0A;text-decoration:underline;text-decoration-color:#FF4D4D;text-decoration-thickness:2px;text-underline-offset:8px}.ds-nav a:focus-visible{outline:2px solid #FF4D4D;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Poster That Is the Menu",
+    "overview": "A Swiss International Typographic poster in the association's own colours. A flush-left Archivo headline sits on a white sheet, ruled with black 2px lines on a 12-column grid, and below it three full-width flat fields in the logo's red, cyan and acid act as the doors into the site: notes, podcast, events. The donation ask closes the page as a fourth full-field block. The user's brief is \"our Swiss style, but separate\": the discipline is Swiss, the identity is the logo gradient broken into flat fields, which the neighbouring Swiss conservatory associations do not use.\n\nColour carries identity, not ornament. Red, cyan and acid appear as large flat fields carrying black text. Type does the structural work: heavy wide Archivo for headings, Work Sans for everything else. Depth is flat; separation comes from rules and field changes.",
+    "keyCharacteristics": [
+      "White ground (#FFFFFF), near-black ink (#0A0A0A); dark mode swaps to #121212 ground with white rules and text.",
+      "2px black rules (white in dark mode) divide sections and panels.",
+      "Three logo colours as flat fields with ink text, never as text colour on the ground.",
+      "Square corners everywhere in the content; no gradients on type.",
+      "Work Sans for all text, Archivo (wdth 108, weight 800) for headings only."
+    ],
+    "rules": [
+      { "name": "The Field Not Text Rule", "body": "Red, cyan and acid are fields with black text on them. They are not text colours on the white ground; where a brand hue must be text, use its Ink variant.", "section": "colors" },
+      { "name": "The Black Ink Rule", "body": "Every text on a logo-colour field is #0A0A0A.", "section": "colors" },
+      { "name": "The Two Families Rule", "body": "Archivo for h1 to h6 only, Work Sans for the rest. No third family.", "section": "typography" },
+      { "name": "The Balanced Heading Rule", "body": "Headings use text-wrap: balance, paragraphs text-wrap: pretty; tracking is -0.025em on headings, 0 elsewhere.", "section": "typography" },
+      { "name": "The Rule Not Shadow Rule", "body": "Depth on content surfaces comes from a 2px rule or a colour field. Never a drop shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use the three logo colours as large flat fields with #0A0A0A text.",
+      "Do divide sections with 2px rules, and keep content corners square.",
+      "Do set headings in Archivo 800, width 108, tracking -0.025em, line-height 1.05.",
+      "Do keep touch targets at 44px or more and the #FF4D4D focus ring visible.",
+      "Do keep all motion short (150ms to 180ms) and honour prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't put red, cyan or acid text on a white ground; use the Ink variants.",
+      "Don't use gradients on text. The brand-gradient utility exists in the Tailwind config but is not used on the home page.",
+      "Don't add a third typeface or a monospace face.",
+      "Don't add shadows, rounded cards or glass to content surfaces.",
+      "Don't fabricate photos, numbers, partners or testimonials; leave a clear slot."
+    ]
+  }
+}

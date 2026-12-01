@@ -1,4 +1,6 @@
 import Link          from 'next/link'
+import { getLang } from '@/lib/lang'
+import { tFor } from '@/lib/dict'
 import { prisma }    from '@/lib/prisma'
 import { auth, isAdminSession } from '@/lib/auth'
 import AppuntiClient from './AppuntiClient'
@@ -31,6 +33,8 @@ async function getPurchasedIds(userId) {
 }
 
 export default async function AppuntiPage() {
+  const lang = await getLang()
+  const t = tFor(lang)
   const [notes, session] = await Promise.all([getNotes(), auth()])
   const userId  = session?.user?.id ?? null
   const isAdmin = isAdminSession(session)
@@ -38,24 +42,23 @@ export default async function AppuntiPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-6">
-      <section className="py-20 border-b border-neutral-200 dark:border-neutral-700">
-        <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D4D] mb-6" />
+      <section>
         <div className="flex items-end justify-between gap-8 flex-wrap">
-          <h1 className="font-black text-6xl tracking-tight text-neutral-900 dark:text-white leading-none">
-            Appunti<br />&amp; Dispense
+          <h1>
+            {t('appunti.title')}
           </h1>
           <Link
             href="/appunti/upload"
             className="shrink-0 px-5 py-2.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-semibold hover:opacity-75 transition"
           >
-            + Carica materiale
+            {t('appunti.carica')}
           </Link>
         </div>
-        <p className="mt-6 text-neutral-500 dark:text-neutral-400 text-base max-w-xl">
-          Materiale didattico condiviso dagli studenti. DRM integrato: visualizzazione solo in-app, nessun download.
+        <p className="mt-6 max-w-xl">
+          {t('appunti.intro')}
         </p>
       </section>
-      <section className="py-16">
+      <section className="border-b border-neutral-200 dark:border-neutral-700">
         <AppuntiClient notes={notes} isAdmin={isAdmin} purchasedIds={purchasedIds} />
       </section>
     </div>

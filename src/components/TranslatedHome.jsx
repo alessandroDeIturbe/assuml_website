@@ -1,59 +1,88 @@
 'use client'
 import Link from 'next/link'
 import { useLang } from '@/contexts/LanguageContext'
+import { SPECTRUM } from '@/lib/spectrum'
 
-export default function TranslatedHome() {
+// Il muro dello spettro: le nove pagine come nove strisce, nei nove toni del logo, nell'ordine della navbar
+const WALL = [
+  { tone: 0, href: '/associazione',  title: 'nav.chiSiamo',       desc: 'home.associazioneDesc',  cta: 'home.associazioneCta' },
+  { tone: 1, href: '/eventi',        title: 'home.eventiTitle',   desc: 'home.eventiDesc',        cta: 'home.eventiCta' },
+  { tone: 2, href: '/cisiamo',       title: 'home.podcastTitle',  desc: 'home.podcastDesc',       cta: 'home.podcastCta' },
+  { tone: 3, href: '/ramificazioni', title: 'nav.ramificazioni',  desc: 'home.ramificazioniDesc', cta: 'home.ramificazioniCta' },
+  { tone: 4, href: '/shop',          title: 'nav.shop',           desc: 'home.shopDesc',          cta: 'home.shopCta' },
+  { tone: 5, href: '/appunti',       title: 'home.appuntiTitle',  desc: 'home.appuntiDesc',       cta: 'home.appuntiCta', count: true },
+  { tone: 6, href: '/convenzioni',   title: 'nav.convenzioni',    desc: 'home.convenzioniDesc',   cta: 'home.convenzioniCta' },
+  { tone: 7, href: '/guida',         title: 'nav.guida',          desc: 'home.guidaDesc',         cta: 'home.guidaCta' },
+  { tone: 8, href: '/sostienici',    title: 'nav.sostienici',     desc: 'home.sostieniDesc',      cta: 'home.sostienicCta' },
+]
+
+export default function TranslatedHome({ noteCount = null }) {
   const { t } = useLang()
+  const words = t('home.hero').split(' ')
+  const cut = Math.ceil(words.length / 2)
+  const lines = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')]
   return (
     <>
-      {/* ── Hero ────────────────────────────────────────────────────── */}
-      <section className="py-32 border-b border-neutral-200 dark:border-neutral-800">
-        <p className="text-xs font-mono uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-8">
-          {t('home.tagline')}
-        </p>
-        <h1 className="font-black text-[clamp(3.5rem,10vw,8rem)] leading-none tracking-tight text-neutral-900 dark:text-white max-w-4xl">
-          {t('home.hero')}{' '}
-          <span style={{
-            background: 'linear-gradient(90deg,#FF4D4D,#00CFCF,#AAFF00)',
-            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-          }}>ASSUML</span>.
+      {/* ── Titolo: condensato nero, riga sfalsata come nei poster ──── */}
+      <section className="max-w-6xl mx-auto px-6 pt-10 pb-12 md:pt-16 md:pb-16">
+        <h1 data-plain
+          className="font-display uppercase font-black leading-[0.86] tracking-[-0.02em] text-neutral-900 dark:text-white text-[clamp(3.25rem,13vw,9.5rem)] [font-variation-settings:'wdth'_62]">
+          {lines.map((l, i) => (
+            <span key={i} className="block" style={{ marginLeft: i ? '0.7em' : 0 }}>{l}</span>
+          ))}
         </h1>
-        <div className="mt-12 flex flex-wrap gap-4">
-          <Link href="/appunti"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-semibold hover:opacity-75 transition">
-            {t('home.ctaAppunti')} <span className="text-[#AAFF00]">→</span>
-          </Link>
-          <Link href="/cisiamo"
-            className="inline-flex items-center gap-2 px-6 py-3 border border-neutral-900 dark:border-neutral-200 text-sm font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-900 transition">
-            {t('home.ctaPodcast')} <span className="text-[#00CFCF]">→</span>
-          </Link>
+        <div className="mt-8 md:mt-12 grid md:grid-cols-12 gap-6 items-end">
+          <p className="md:col-span-4 text-base text-neutral-800 dark:text-neutral-200 max-w-xs">{t('home.tagline')}</p>
+          <div className="md:col-span-8 flex flex-wrap gap-3 md:justify-end">
+            <Link href="/appunti"
+              className="inline-flex items-center min-h-12 px-6 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-semibold transition-colors duration-150 hover:bg-neutral-700 dark:hover:bg-neutral-200">
+              {t('home.ctaAppunti')}
+            </Link>
+            <Link href="/sostienici"
+              className="inline-flex items-center min-h-12 px-6 border-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white text-sm font-semibold transition-colors duration-150 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900">
+              {t('nav.sostienici')}
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* ── Sezioni ─────────────────────────────────────────────────── */}
-      {[
-        { titleKey: 'home.appuntiTitle', descKey: 'home.appuntiDesc', ctaKey: 'home.appuntiCta', href: '/appunti',    accent: '#FF4D4D' },
-        { titleKey: 'home.podcastTitle', descKey: 'home.podcastDesc', ctaKey: 'home.podcastCta', href: '/cisiamo',   accent: '#00CFCF' },
-        { titleKey: 'home.sostieniTitle',descKey: 'home.sostieniDesc',ctaKey: 'home.sostienicCta',href:'/sostienici', accent: '#AAFF00' },
-      ].map(({ titleKey, descKey, ctaKey, href, accent }, i, arr) => (
-        <section key={titleKey}
-          className={`py-24 grid md:grid-cols-[1fr_2fr] gap-16 items-start ${i < arr.length-1 ? 'border-b border-neutral-200 dark:border-neutral-800' : ''}`}>
-          <div>
-            <span className="inline-block w-2 h-2 rounded-full mb-4" style={{ background: accent }} />
-            <h2 className="font-bold text-4xl tracking-tight text-neutral-900 dark:text-white leading-tight"
-              dangerouslySetInnerHTML={{ __html: t(titleKey).replace(' & ', '<br />&amp; ') }} />
-          </div>
-          <div className="space-y-6">
-            <p className="text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-prose">{t(descKey)}</p>
-            <Link href={href}
-              className="text-sm font-mono underline underline-offset-4 text-neutral-900 dark:text-neutral-100 transition"
-                onMouseEnter={e => (e.currentTarget.style.color = accent)}
-              onMouseLeave={e => (e.currentTarget.style.color = '')}>
-              {t(ctaKey)}
+      {/* ── Muro dello spettro: nove strisce, una per pagina ────────── */}
+      <section aria-label="ASSUML"
+        className="flex flex-col md:flex-row md:h-[78vh] md:min-h-[34rem] border-y-2 border-neutral-900 dark:border-white">
+        {WALL.map(({ tone, href, title, desc, cta, count }) => (
+          <Link key={href} href={href} style={{ background: SPECTRUM[tone] }}
+            className="mm-grain group relative flex flex-col justify-end gap-2 p-5 min-h-[8.5rem] md:min-h-0 md:flex-1 md:hover:flex-[3.4] md:focus-visible:flex-[3.4] md:transition-[flex] md:duration-300 motion-reduce:transition-none text-neutral-900 border-b-2 md:border-b-0 md:border-r-2 border-neutral-900 last:border-0 focus-visible:outline-neutral-900 focus-visible:outline-offset-[-6px]">
+            <h2 className="font-display uppercase font-black leading-none text-4xl md:text-[2.6rem] md:absolute md:left-4 md:top-5 md:[writing-mode:vertical-rl] md:rotate-180 [font-variation-settings:'wdth'_62]">
+              {t(title)}
+            </h2>
+            <div className="md:absolute md:bottom-5 md:left-16 md:w-60 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 md:transition-opacity md:duration-300 motion-reduce:transition-none">
+              <p className="text-sm max-w-xs">{t(desc)}</p>
+              {count && noteCount > 0 && <p className="mt-1 text-sm font-semibold tabular-nums">{noteCount} {t('home.noteCount')}</p>}
+              <span className="mt-2 inline-block text-sm font-semibold underline underline-offset-4 decoration-2">{t(cta)}</span>
+            </div>
+          </Link>
+        ))}
+      </section>
+
+      {/* ── Chiusura: donazione su nero, due cerchi che si sovrappongono ─ */}
+      <section className="relative isolate overflow-hidden bg-neutral-900 text-white">
+        <span aria-hidden="true" className="hidden md:block absolute -right-24 -top-32 w-80 h-80 rounded-full"
+          style={{ background: SPECTRUM[8], mixBlendMode: 'screen' }} />
+        <span aria-hidden="true" className="hidden md:block absolute -right-52 -top-12 w-80 h-80 rounded-full"
+          style={{ background: SPECTRUM[6], mixBlendMode: 'screen' }} />
+        <div className="relative max-w-6xl mx-auto px-6 py-16 md:py-28 grid md:grid-cols-12 gap-x-6 gap-y-8 items-end">
+          <h2 className="md:col-span-8 font-display uppercase font-black leading-[0.86] tracking-[-0.02em] text-[clamp(3rem,12vw,8rem)] [font-variation-settings:'wdth'_62]">
+            {t('home.sostieniTitle')}
+          </h2>
+          <div className="md:col-span-4 space-y-5">
+            <p className="text-lg max-w-sm">{t('home.sostieniDesc')}</p>
+            <Link href="/sostienici"
+              className="inline-flex items-center min-h-12 px-6 bg-[#AAFF00] text-neutral-900 text-sm font-semibold transition-colors duration-150 hover:bg-white">
+              {t('home.sostienicCta')}
             </Link>
           </div>
-        </section>
-      ))}
+        </div>
+      </section>
     </>
   )
 }

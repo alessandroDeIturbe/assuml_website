@@ -5,6 +5,7 @@
     "progetti": "Projects",
     "cisiamoPodcast": "CiSiamo Podcast",
     "ramificazioni": "Ramificazioni",
+    "tuttiProgetti": "All projects",
     "shop": "Shop",
     "risorse": "Resources",
     "appunti": "Notes",
@@ -30,14 +31,32 @@
     "podcastCta": "Listen to episodes →",
     "sostieniTitle": "Support Us",
     "sostieniDesc": "Free donations and supporter memberships to fund events, productions and scholarships.",
-    "sostienicCta": "Make a donation →"
+    "sostienicCta": "Make a donation →",
+    "eventiTitle": "Events",
+    "eventiDesc": "Concerts, meetings and the Ramificazioni festival: the association's calendar.",
+    "eventiCta": "See the calendar →",
+    "noteCount": "notes available",
+    "associazioneDesc": "The association that represents the students of the Conservatorio della Svizzera Italiana.",
+    "associazioneCta": "Discover ASSUML →",
+    "ramificazioniDesc": "A festival of contemporary music, electroacoustics and sound arts, co-produced by ASSUML.",
+    "ramificazioniCta": "Go to the festival →",
+    "shopDesc": "Official ASSUML merchandise. Every purchase supports the association.",
+    "shopCta": "Go to the shop →",
+    "convenzioniDesc": "Discounts and benefits for ASSUML members at external partners.",
+    "convenzioniCta": "See the partners →",
+    "guidaDesc": "Everything you need to find your way around the Conservatorio and ASSUML.",
+    "guidaCta": "Open the guide →"
   },
   "appunti": {
     "title": "Notes & Materials",
     "subtitle": "Study materials shared by students. Every file is DRM-protected.",
     "carica": "+ Upload material",
     "gratis": "Free",
-    "visualizza": "View"
+    "visualizza": "View",
+    "empty": "No notes available yet.",
+    "intro": "Study materials shared by students. Built-in DRM: viewing in-app only, no downloads.",
+    "confirmDelete": "Remove this note from the public list?",
+    "anonymous": "Anonymous"
   },
   "notes": {
     "buyBtn": "Buy",

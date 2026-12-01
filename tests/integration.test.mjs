@@ -24,7 +24,8 @@ const evt = (type, obj) => ({ id: 'evt_' + Math.random().toString(36).slice(2), 
 const sess = (o) => ({ id: 'cs_' + Math.random().toString(36).slice(2), mode: 'payment', payment_status: 'paid', currency: 'chf', amount_total: 1000, ...o })
 
 const ADMIN = [['POST', '/api/admin/events'], ['POST', '/api/admin/guida'], ['POST', '/api/admin/committee'], ['GET', '/api/admin/storage'], ['GET', '/api/admin/storage/presign'], ['GET', '/api/admin/storage/download?key=x'],
-  ['PATCH', '/api/admin/purchases/x'], ['PATCH', '/api/admin/notes/x/moderate'], ['DELETE', '/api/admin/events/x']]
+  ['PATCH', '/api/admin/purchases/x'], ['PATCH', '/api/admin/notes/x/moderate'], ['DELETE', '/api/admin/events/x'],
+  ['POST', '/api/admin/images'], ['POST', '/api/admin/shop'], ['PATCH', '/api/admin/shop/x'], ['PATCH', '/api/admin/events/x'], ['PATCH', '/api/admin/convenzioni/x']]
 let student, other, note, pw = 'pw-' + rid
 test.before(async () => {
   const hash = await bcrypt.hash(pw, 4)

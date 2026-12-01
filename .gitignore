@@ -69,6 +69,8 @@ ehthumbs.db
 # ==========================================
 *.md
 ! README.md
+!CLAUDE.md
+!AGENTS.md
 start.sh
 
 # Segreti generati da deploy/gen-secrets.sh

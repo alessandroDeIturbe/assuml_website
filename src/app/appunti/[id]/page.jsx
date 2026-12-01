@@ -3,8 +3,10 @@ import { useState, useEffect }      from 'react'
 import { useParams, useRouter }     from 'next/navigation'
 import { useSession }               from 'next-auth/react'
 import ProtectedNotesViewer         from '@/components/ProtectedNotesViewer'
+import { useLang } from '@/contexts/LanguageContext'
 
 export default function NoteViewerPage() {
+  const { t } = useLang()
   const { id }                      = useParams()
   const router                      = useRouter()
   const { data: session, status }   = useSession()
@@ -22,7 +24,7 @@ export default function NoteViewerPage() {
       .then(async r => {
         const data = await r.json()
         if (cancelled) return
-        if (!r.ok) throw new Error(data.error ?? `Errore ${r.status}`)
+        if (!r.ok) return setError(data.error ?? { key: 'nota.errStatus', status: r.status })
         setViewData({ noteTitle: data.noteTitle, streamUrl: `/api/notes/${id}/stream` })
       })
       .catch(e => { if (!cancelled) setError(e.message) })
@@ -34,7 +36,7 @@ export default function NoteViewerPage() {
   if (status === 'loading' || (!viewData && !error)) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <span className="text-sm font-mono text-neutral-400 animate-pulse">Caricamento…</span>
+        <span className="text-sm font-mono text-neutral-400 animate-pulse">{t('nota.loading')}</span>
       </div>
     )
   }
@@ -43,12 +45,12 @@ export default function NoteViewerPage() {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 px-6">
-        <p className="text-[#FF4D4D] font-mono text-sm text-center max-w-md">{error}</p>
+        <p className="text-[#FF4D4D] font-mono text-sm text-center max-w-md">{typeof error === 'string' ? error : t(error.key, { status: error.status })}</p>
         <button
           onClick={() => router.back()}
           className="px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold hover:opacity-75 transition"
         >
-          ← Indietro
+          {t('nota.back')}
         </button>
       </div>
     )
@@ -62,7 +64,7 @@ export default function NoteViewerPage() {
         streamUrl={viewData.streamUrl}
         userId={session.user.id}
         userEmail={session.user.email}
-        noteTitle={viewData.noteTitle ?? 'Documento'}
+        noteTitle={viewData.noteTitle ?? t('nota.docFallback')}
       />
     </div>
   )

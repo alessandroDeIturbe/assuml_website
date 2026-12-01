@@ -1,3 +1,5 @@
+import { getLang } from '@/lib/lang'
+import { tFor } from '@/lib/dict'
 export const metadata = { title: 'Informativa sulla privacy — ASSUML' }
 
 // Testo aggiornato secondo report_tecnico_normativo_privacy_assuml.md (28 nov 2026). Resta da far validare all'associazione/a un giurista.
@@ -8,13 +10,19 @@ const H2 = 'font-black text-2xl tracking-tight text-neutral-900 dark:text-white 
 const P  = 'mt-3 text-neutral-600 dark:text-neutral-300 leading-relaxed'
 const LI = 'mt-2 text-neutral-600 dark:text-neutral-300 leading-relaxed'
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const lang = await getLang()
+  const t = tFor(lang)
   return (
-    <div className="max-w-3xl mx-auto px-6 py-20">
-      <h1 className="font-black text-5xl tracking-tight text-neutral-900 dark:text-white leading-none">
+    <>
+    <section lang="it" className="max-w-6xl mx-auto px-6 py-20">
+      <h1>
         Informativa sulla privacy
       </h1>
-      <p className="mt-4 text-sm font-mono text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p>
+      {lang === 'en' && <p lang="en" className="mt-4 text-base font-semibold">{t('legal.notice')}</p>}
+      <p className="mt-4 text-sm font-mono text-neutral-600 dark:text-neutral-400">Ultimo aggiornamento: 1 dicembre 2026</p>
+    </section>
+    <div lang="it" className="max-w-3xl mx-auto px-6 py-12">
       <p className={P}>
         Questa pagina spiega quali dati personali tratta il sito di ASSUML, perché, con chi li condivide e quali sono i tuoi diritti.
         Si applica la Legge federale svizzera sulla protezione dei dati (nLPD) e, in via prudenziale per gli studenti residenti nell&apos;Unione europea, il GDPR.
@@ -33,13 +41,14 @@ export default function PrivacyPage() {
         <li className={LI}><strong>Account.</strong> Accedi con il tuo account Google: riceviamo nome, indirizzo email e foto del profilo. L&apos;accesso è consentito solo con indirizzi @conservatorio.ch e @assuml.ch.</li>
         <li className={LI}><strong>Materiali caricati.</strong> File PDF, titolo, descrizione e prezzo che scegli di pubblicare, collegati al tuo account.</li>
         <li className={LI}><strong>Pagamenti tra studenti.</strong> Se vendi un materiale, le tue coordinate di pagamento (IBAN o numero Twint) non sono pubbliche: vengono mostrate esclusivamente agli utenti autenticati che avviano la procedura d&apos;acquisto del tuo materiale per completarla, cioè per poterti pagare. Se acquisti, carichi una ricevuta di pagamento (PDF o immagine) che viene esaminata dagli amministratori per sbloccare l&apos;accesso: ti invitiamo a oscurare eventuali dati non pertinenti prima del caricamento (ad esempio il saldo del conto o altre transazioni).</li>
+        <li className={LI}><strong>Ordini dello shop.</strong> Se ordini un articolo dello shop di ASSUML registriamo articoli, quantità, importo, metodo di pagamento e stato dell&apos;ordine (pagamento e ritiro al Conservatorio). Se paghi con TWINT o bonifico carichi una ricevuta di pagamento (PDF o immagine) che viene esaminata dagli amministratori per confermare l&apos;ordine: ti invitiamo a oscurare eventuali dati non pertinenti prima del caricamento. Se paghi con carta (quando disponibile), i dati della carta sono gestiti direttamente da Stripe e non passano dai nostri sistemi.</li>
         <li className={LI}><strong>Donazioni</strong> (quando attive). Importo ed eventuali nome ed email indicati da te. I dati della carta sono gestiti direttamente da Stripe e non passano dai nostri sistemi.</li>
         <li className={LI}><strong>Dati tecnici.</strong> Indirizzo IP e informazioni di accesso, usati per sicurezza e per limitare gli abusi (ad esempio troppi tentativi di accesso o troppi invii).</li>
       </ul>
 
       <h2 className={H2}>3. Perché li trattiamo</h2>
       <ul className="list-disc pl-6 mt-3">
-        <li className={LI}>Permetterti di accedere, caricare e consultare materiali e gestire gli acquisti tra studenti.</li>
+        <li className={LI}>Permetterti di accedere, caricare e consultare materiali, gestire gli acquisti tra studenti e gli ordini dello shop.</li>
         <li className={LI}>Verificare le ricevute e moderare i contenuti.</li>
         <li className={LI}>Ricevere e rendicontare le donazioni.</li>
         <li className={LI}>Proteggere il sito da abusi e garantirne il funzionamento.</li>
@@ -61,8 +70,9 @@ export default function PrivacyPage() {
         <li className={LI}><strong>Infrastruttura di hosting e database:</strong> attualmente ospitati su server privato dedicato in Svizzera (fase di anteprima); in produzione potranno essere migrati verso un fornitore cloud situato in Svizzera o nello Spazio economico europeo.</li>
         <li className={LI}><strong>Fornitore di posta elettronica:</strong> per l&apos;invio delle notifiche di servizio, quando attive (Google o Infomaniak, in fase di finalizzazione).</li>
         <li className={LI}><strong>Google</strong>, per l&apos;autenticazione tramite account istituzionale.</li>
+        <li className={LI}><strong>Google Maps</strong>, solo se nella pagina di un evento scegli di mostrare la mappa: Google riceve il tuo indirizzo IP e può impostare cookie. Senza il tuo clic la mappa non viene caricata.</li>
         <li className={LI}><strong>Cloudflare</strong>, per l&apos;instradamento e la protezione del traffico di rete.</li>
-        <li className={LI}><strong>Stripe</strong>, per l&apos;elaborazione delle donazioni con carta (quando attive).</li>
+        <li className={LI}><strong>Stripe</strong>, per l&apos;elaborazione dei pagamenti con carta delle donazioni e degli ordini dello shop (quando attivi).</li>
         <li className={LI}><strong>Gli altri utenti</strong>, limitatamente a titolo, descrizione e prezzo dei materiali pubblicati, e alle coordinate di pagamento del venditore, esclusivamente per gli utenti che avviano la procedura d&apos;acquisto per completarla.</li>
         <li className={LI}><strong>Gli amministratori di ASSUML</strong>, per la moderazione dei contenuti e la verifica delle ricevute.</li>
       </ul>
@@ -78,8 +88,9 @@ export default function PrivacyPage() {
       <h2 className={H2}>7. Per quanto tempo conserviamo i dati</h2>
       <ul className="list-disc pl-6 mt-3">
         <li className={LI}><strong>Account e materiali pubblicati:</strong> conservati finché l&apos;account rimane attivo o fino alla richiesta di cancellazione da parte dell&apos;utente.</li>
-        <li className={LI}><strong>Ricevute di pagamento:</strong> conservate esclusivamente per il tempo strettamente necessario alla verifica da parte degli amministratori e comunque cancellate entro 30 giorni dal caricamento (salvo contestazioni in corso).</li>
+        <li className={LI}><strong>Ricevute di pagamento (acquisti tra studenti e ordini dello shop):</strong> usate solo per la verifica da parte degli amministratori, conservate al massimo 30 giorni dal caricamento e poi cancellate automaticamente; una ricevuta ancora in attesa di verifica resta fino alla verifica (salvo contestazioni in corso).</li>
         <li className={LI}><strong>Dati tecnici e log di sicurezza:</strong> conservati per un massimo di 30 giorni (o fino a 90 giorni in caso di indagini su abusi o incidenti di sicurezza).</li>
+        <li className={LI}><strong>Ordini dello shop:</strong> conservati secondo gli obblighi contabili previsti dal diritto svizzero (10 anni); la ricevuta di pagamento allegata segue invece la regola dei 30 giorni indicata sopra.</li>
         <li className={LI}><strong>Dati relativi alle donazioni:</strong> conservati secondo gli obblighi contabili previsti dal diritto svizzero (10 anni).</li>
         <li className={LI}><strong>Backup:</strong> cifrati e sovrascritti ciclicamente entro 30 giorni.</li>
       </ul>
@@ -103,5 +114,6 @@ export default function PrivacyPage() {
         <a className="underline underline-offset-4" href="/termini">Termini e condizioni</a>.
       </p>
     </div>
+    </>
   )
 }

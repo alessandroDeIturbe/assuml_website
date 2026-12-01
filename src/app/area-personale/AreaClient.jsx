@@ -1,19 +1,22 @@
 'use client'
 import { useState } from 'react'
+import { useLang } from '@/contexts/LanguageContext'
+import { dateLocale } from '@/lib/i18n.mjs'
 import Link          from 'next/link'
 
 const STATUS_LABEL = {
-  PENDING_APPROVAL: { label: 'In revisione',  color: '#D4AF37' },
-  APPROVED:         { label: 'Approvato',      color: '#AAFF00' },
-  REJECTED:         { label: 'Rifiutato',      color: '#FF4D4D' },
+  PENDING_APPROVAL: { label: 'area.statusPending',  color: '#D4AF37' },
+  APPROVED:         { label: 'area.statusApproved',      color: '#AAFF00' },
+  REJECTED:         { label: 'area.statusRejected',      color: '#FF4D4D' },
 }
 const PURCHASE_STATUS = {
-  ACTIVE:           { label: 'Accesso attivo',      color: '#AAFF00' },
-  PENDING_APPROVAL: { label: 'In verifica admin',   color: '#D4AF37' },
-  PENDING_RECEIPT:  { label: 'Ricevuta richiesta',  color: '#FF4D4D' },
+  ACTIVE:           { label: 'area.purchaseActive',      color: '#AAFF00' },
+  PENDING_APPROVAL: { label: 'area.purchaseVerify',   color: '#D4AF37' },
+  PENDING_RECEIPT:  { label: 'area.purchaseReceipt',  color: '#FF4D4D' },
 }
 
 export default function AreaClient({ user, myNotes, myPurchases }) {
+  const { t, lang } = useLang()
   const [payInfo,   setPayInfo]   = useState(user?.paymentInfo ?? '')
   const [saving,    setSaving]    = useState(false)
   const [saveOk,    setSaveOk]    = useState(false)
@@ -36,7 +39,7 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
       {/* Header profilo */}
       <section className="py-16 border-b border-neutral-200 dark:border-neutral-800 flex items-center gap-6">
         {user?.image ? (
-          <img src={user.image} alt="Avatar" referrerPolicy="no-referrer"
+          <img src={user.image} alt={t('area.avatar')} referrerPolicy="no-referrer"
             className="w-16 h-16 rounded-full object-cover border border-neutral-200 dark:border-neutral-700"
             onError={e => { e.currentTarget.style.display='none' }} />
         ) : (
@@ -45,29 +48,29 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
           </div>
         )}
         <div>
-          <h1 className="font-bold text-2xl text-neutral-900 dark:text-white">{user?.name ?? 'Utente'}</h1>
-          <p className="text-sm font-mono text-neutral-400">{user?.email}</p>
+          <h1 className="font-bold text-2xl text-neutral-900 dark:text-white">{user?.name ?? t('area.user')}</h1>
+          <p className="text-sm font-mono text-neutral-600 dark:text-neutral-400">{user?.email}</p>
         </div>
       </section>
 
       {/* Coordinate di pagamento P2P */}
       <section className="py-12 border-b border-neutral-200 dark:border-neutral-800">
-        <h2 className="font-bold text-xl text-neutral-900 dark:text-white mb-2">Coordinate di pagamento</h2>
+        <h2 className="font-bold text-xl text-neutral-900 dark:text-white mb-2">{t('area.payTitle')}</h2>
         <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-6 max-w-lg">
-          Il tuo IBAN, numero Twint o altri riferimenti bancari. Visibili agli studenti che vogliono acquistare i tuoi appunti.
+          {t('area.payIntro')}
         </p>
         <form onSubmit={savePaymentInfo} className="space-y-3 max-w-lg">
           <textarea
             rows={3}
             value={payInfo}
             onChange={e => setPayInfo(e.target.value)}
-            placeholder={`Es.\nIBAN: CH56 0483 5012 3456 7800 9\nTwint: +41 79 123 45 67`}
+            placeholder={t('area.payPlaceholder')}
             className="w-full border-b border-neutral-300 dark:border-neutral-700 bg-transparent py-2 text-sm font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-white transition resize-none"
           />
-          {saveOk && <p className="text-[#AAFF00] text-xs font-mono">✓ Salvato.</p>}
+          {saveOk && <p className="text-[#AAFF00] text-xs font-mono">{t('area.paySaved')}</p>}
           <button type="submit" disabled={saving}
             className="px-5 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold hover:opacity-75 transition disabled:opacity-40">
-            {saving ? 'Salvataggio…' : 'Salva coordinate'}
+            {saving ? t('area.paySaving') : t('area.paySave')}
           </button>
         </form>
       </section>
@@ -75,13 +78,13 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
       {/* Appunti caricati */}
       <section className="py-12 border-b border-neutral-200 dark:border-neutral-800">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="font-bold text-xl text-neutral-900 dark:text-white">Appunti caricati</h2>
+          <h2 className="font-bold text-xl text-neutral-900 dark:text-white">{t('area.notesTitle')}</h2>
           <Link href="/appunti/upload" className="text-xs font-mono underline underline-offset-4 hover:text-[#FF4D4D] transition">
-            + Carica nuovo
+            {t('area.uploadNew')}
           </Link>
         </div>
         {myNotes.length === 0 ? (
-          <p className="text-sm text-neutral-400 font-mono">Nessun materiale caricato.</p>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400 font-mono">{t('area.noNotes')}</p>
         ) : (
           <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
             {myNotes.map(n => {
@@ -90,14 +93,14 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
                 <div key={n.id} className="py-5 flex items-center justify-between gap-4">
                   <div>
                     <p className="text-sm font-semibold text-neutral-900 dark:text-white">{n.title}</p>
-                    <p className="text-xs font-mono text-neutral-400 mt-0.5">
-                      {new Date(n.createdAt).toLocaleDateString('it-IT')} ·{' '}
-                      {n.price === 0 ? 'Gratuito' : `${n.price} ${n.currency}`}
+                    <p className="text-xs font-mono text-neutral-600 dark:text-neutral-400 mt-0.5">
+                      {new Date(n.createdAt).toLocaleDateString(dateLocale(lang))} ·{' '}
+                      {n.price === 0 ? t('area.free') : `${n.price} ${n.currency}`}
                     </p>
                   </div>
                   <span className="text-[11px] font-mono px-2 py-0.5 border shrink-0"
                     style={{ color: s.color, borderColor: s.color + '55' }}>
-                    {s.label}
+                    {t(s.label)}
                   </span>
                 </div>
               )
@@ -108,26 +111,35 @@ export default function AreaClient({ user, myNotes, myPurchases }) {
 
       {/* Acquisti */}
       <section className="py-12">
-        <h2 className="font-bold text-xl text-neutral-900 dark:text-white mb-8">Appunti acquistati</h2>
+        <h2 className="font-bold text-xl text-neutral-900 dark:text-white mb-8">{t('area.purchasesTitle')}</h2>
         {myPurchases.length === 0 ? (
-          <p className="text-sm text-neutral-400 font-mono">Nessun acquisto effettuato.</p>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400 font-mono">{t('area.noPurchases')}</p>
         ) : (
           <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
             {myPurchases.map(p => {
               const ps = PURCHASE_STATUS[p.purchaseStatus] ?? { label: p.purchaseStatus, color: '#888' }
+              // ricevuta rifiutata dall'admin: stato PENDING_RECEIPT con il motivo dell'ultimo rifiuto
+              const rejected = p.purchaseStatus === 'PENDING_RECEIPT' && !!p.rejectReason
               return (
                 <div key={p.id} className="py-5 flex items-center justify-between gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-semibold text-neutral-900 dark:text-white">{p.note.title}</p>
                     <span className="text-[11px] font-mono px-2 py-0.5 border mt-1 inline-block"
                       style={{ color: ps.color, borderColor: ps.color + '55' }}>
-                      {ps.label}
+                      {t(rejected ? 'area.purchaseRejected' : ps.label)}
                     </span>
+                    {rejected && <p className="mt-2 text-sm text-neutral-900 dark:text-white break-words">{t('area.purchaseRejectedWhy', { reason: p.rejectReason })}</p>}
                   </div>
+                  {p.purchaseStatus === 'PENDING_RECEIPT' && (
+                    <Link href="/appunti"
+                      className="text-xs font-mono underline underline-offset-4 hover:text-[#00CFCF] transition shrink-0">
+                      {t('area.newReceipt')}
+                    </Link>
+                  )}
                   {p.purchaseStatus === 'ACTIVE' && (
                     <Link href={`/appunti/${p.note.id}`}
                       className="text-xs font-mono underline underline-offset-4 hover:text-[#00CFCF] transition shrink-0">
-                      Leggi →
+                      {t('area.read')}
                     </Link>
                   )}
                 </div>

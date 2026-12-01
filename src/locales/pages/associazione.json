@@ -1,0 +1,30 @@
+{
+  "it": {
+    "title": "Chi siamo",
+    "intro": "ASSUML è l'associazione che rappresenta gli studenti del Conservatorio della Svizzera Italiana. Promuove la vita culturale, studentesca e professionale all'interno e all'esterno del Conservatorio.",
+    "vision": "Visione",
+    "quote": "Crediamo in una comunità musicale inclusiva, internazionale e interdisciplinare. Il nostro obiettivo è connettere gli studenti tra loro e con il tessuto culturale della Svizzera Italiana.",
+    "visionText": "Attraverso il portale ASSUML, il podcast CiSiamo e gli eventi organizzati durante l'anno accademico, costruiamo uno spazio di condivisione e crescita professionale.",
+    "statute": "Statuto",
+    "statuteText": "Lo statuto ufficiale dell'associazione regola la governance, i diritti e i doveri dei soci.",
+    "download": "Scarica lo statuto (PDF, versione del {date}) →",
+    "read": "Leggi lo statuto (PDF) →",
+    "committee": "Comitato {year}",
+    "committeeEmpty": "Informazioni sul comitato in aggiornamento.",
+    "committeeCount": "{n} membri"
+  },
+  "en": {
+    "title": "Who We Are",
+    "intro": "ASSUML is the association that represents the students of the Conservatorio della Svizzera Italiana. It promotes cultural, student and professional life inside and outside the Conservatory.",
+    "vision": "Vision",
+    "quote": "We believe in an inclusive, international and interdisciplinary music community. Our goal is to connect students with each other and with the cultural life of Italian-speaking Switzerland.",
+    "visionText": "Through the ASSUML portal, the CiSiamo podcast and the events organised during the academic year, we build a space for sharing and professional growth.",
+    "statute": "Statute",
+    "statuteText": "The association's official statute sets out its governance and the rights and duties of its members.",
+    "download": "Download the statute (PDF in Italian, version of {date}) →",
+    "read": "Read the statute (PDF in Italian) →",
+    "committee": "Committee {year}",
+    "committeeEmpty": "Committee information is being updated.",
+    "committeeCount": "{n} members"
+  }
+}

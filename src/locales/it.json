@@ -5,6 +5,7 @@
     "progetti": "Progetti",
     "cisiamoPodcast": "CiSiamo Podcast",
     "ramificazioni": "Ramificazioni",
+    "tuttiProgetti": "Tutti i progetti",
     "shop": "Shop",
     "risorse": "Risorse",
     "appunti": "Appunti",
@@ -30,14 +31,32 @@
     "podcastCta": "Ascolta gli episodi →",
     "sostieniTitle": "Sostienici",
     "sostieniDesc": "Donazioni libere e quote sostenitore per finanziare eventi, produzioni e borse di studio.",
-    "sostienicCta": "Fai una donazione →"
+    "sostienicCta": "Fai una donazione →",
+    "eventiTitle": "Eventi",
+    "eventiDesc": "Concerti, incontri e il festival Ramificazioni: il calendario dell'associazione.",
+    "eventiCta": "Vedi il calendario →",
+    "noteCount": "dispense disponibili",
+    "associazioneDesc": "L'associazione che rappresenta gli studenti del Conservatorio della Svizzera Italiana.",
+    "associazioneCta": "Scopri ASSUML →",
+    "ramificazioniDesc": "Festival di musica contemporanea, elettroacustica e arti sonore, coprodotto da ASSUML.",
+    "ramificazioniCta": "Vai al festival →",
+    "shopDesc": "Gadget ufficiali ASSUML. Ogni acquisto contribuisce ai fondi dell'associazione.",
+    "shopCta": "Vai allo shop →",
+    "convenzioniDesc": "Agevolazioni e sconti per i soci ASSUML presso i partner esterni.",
+    "convenzioniCta": "Vedi le convenzioni →",
+    "guidaDesc": "Tutto quello che serve per orientarti al Conservatorio e in ASSUML.",
+    "guidaCta": "Apri la guida →"
   },
   "appunti": {
     "title": "Appunti & Dispense",
     "subtitle": "Materiale didattico condiviso dagli studenti. Ogni file è protetto da DRM.",
     "carica": "+ Carica materiale",
     "gratis": "Gratis",
-    "visualizza": "Visualizza"
+    "visualizza": "Visualizza",
+    "empty": "Nessun appunto disponibile al momento.",
+    "intro": "Materiale didattico condiviso dagli studenti. DRM integrato: visualizzazione solo in-app, nessun download.",
+    "confirmDelete": "Eliminare questo appunto dalla lista pubblica?",
+    "anonymous": "Anonimo"
   },
   "notes": {
     "buyBtn": "Acquista",

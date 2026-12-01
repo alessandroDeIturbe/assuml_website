@@ -1,0 +1,7 @@
+# Override attivo quando l'env definisce STORAGE_CONSOLE_PORT (vedi dc() in lib.sh): pubblica l'interfaccia web del filer SeaweedFS
+# (porta 8888 del container) SOLO su 127.0.0.1 del Mac. Il filer NON ha autenticazione: chiunque sul Mac, anche una pagina web
+# aperta nel browser del Mac, può leggerlo e scriverci. Attivarlo solo quando serve; in produzione è una scelta manuale.
+services:
+  storage:
+    ports:
+      - '127.0.0.1:${STORAGE_CONSOLE_PORT}:8888'

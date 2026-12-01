@@ -1,0 +1,14 @@
+{
+  "it": {
+    "title": "Guida per lo Studente",
+    "intro": "Tutto quello che devi sapere per orientarti al Conservatorio della Svizzera Italiana e in ASSUML.",
+    "empty": "Nessuna sezione pubblicata al momento.",
+    "photo": "{title}, foto {n}"
+  },
+  "en": {
+    "title": "Student Guide",
+    "intro": "Everything you need to know to find your way around the Conservatorio della Svizzera Italiana and ASSUML.",
+    "empty": "No sections published at the moment.",
+    "photo": "{title}, photo {n}"
+  }
+}

@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
+import { useLang } from '@/contexts/LanguageContext'
 
 /**
  * Modale P2P: mostra IBAN/Twint del venditore e richiede upload ricevuta.
@@ -8,6 +9,7 @@ import { useState, useRef, useEffect } from 'react'
  * @param {Function} onSuccess   - callback dopo upload ricevuta OK
  */
 export default function PayModal({ note, onClose, onSuccess }) {
+  const { t } = useLang()
   const [file,    setFile]    = useState(null)
   const [status,  setStatus]  = useState('idle') // idle | uploading | done | error
   const [errMsg,  setErrMsg]  = useState('')
@@ -19,7 +21,7 @@ export default function PayModal({ note, onClose, onSuccess }) {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!file) { setErrMsg('Allega la ricevuta di pagamento.'); return }
+    if (!file) { setErrMsg(t('pay.errAttach')); return }
     setStatus('uploading')
     setErrMsg('')
 
@@ -29,7 +31,7 @@ export default function PayModal({ note, onClose, onSuccess }) {
     try {
       const res  = await fetch(`/api/notes/${note.id}/pay`, { method: 'POST', body: form })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Errore')
+      if (!res.ok) throw new Error(data.error ?? t('pay.errGeneric'))
       setStatus('done')
       setTimeout(() => { onSuccess?.(); onClose() }, 2000)
     } catch (e) {
@@ -47,7 +49,7 @@ export default function PayModal({ note, onClose, onSuccess }) {
 
         {/* Header */}
         <div>
-          <p className="text-xs font-mono uppercase tracking-widest text-[#FF4D4D] mb-2">Acquisto P2P</p>
+          <p className="text-xs font-mono uppercase tracking-widest text-[#FF4D4D] mb-2">{t('pay.kicker')}</p>
           <h2 className="font-bold text-xl text-neutral-900 dark:text-white leading-tight">{note.title}</h2>
           <p className="text-sm font-mono font-bold text-neutral-900 dark:text-white mt-1">
             {note.price} {note.currency}
@@ -57,7 +59,7 @@ export default function PayModal({ note, onClose, onSuccess }) {
         {/* Coordinate del venditore */}
         <div className="border border-neutral-200 dark:border-neutral-800 p-4 space-y-2">
           <p className="text-xs font-mono uppercase tracking-widest text-neutral-500">
-            Coordinate di pagamento — {seller?.name ?? note.author?.name ?? 'Venditore'}
+            {t('pay.sellerTitle', { name: seller?.name ?? note.author?.name ?? t('pay.sellerFallback') })}
           </p>
           {seller?.paymentInfo ? (
             <p className="text-sm font-mono text-neutral-900 dark:text-white whitespace-pre-wrap break-all">
@@ -65,8 +67,7 @@ export default function PayModal({ note, onClose, onSuccess }) {
             </p>
           ) : (
             <p className="text-xs text-neutral-400 font-mono italic">
-              Il venditore non ha ancora inserito le coordinate di pagamento.
-              Contattalo direttamente.
+              {t('pay.noInfo')}
             </p>
           )}
         </div>
@@ -75,7 +76,7 @@ export default function PayModal({ note, onClose, onSuccess }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <p className="text-xs font-mono uppercase tracking-widest text-neutral-500 mb-2">
-              Carica ricevuta di pagamento *
+              {t('pay.receiptLabel')}
             </p>
             <div
               onClick={() => fileRef.current?.click()}
@@ -87,18 +88,17 @@ export default function PayModal({ note, onClose, onSuccess }) {
                 onChange={e => setFile(e.target.files?.[0] ?? null)} />
               {file
                 ? <p className="text-xs font-mono font-bold text-neutral-900 dark:text-white">{file.name}</p>
-                : <p className="text-xs text-neutral-400">PDF, JPG o PNG · Trascina o clicca</p>
+                : <p className="text-xs text-neutral-400">{t('pay.fileHint')}</p>
               }
             </div>
             <p className="text-[10px] text-neutral-400 font-mono mt-2">
-              La ricevuta verrà verificata dall'admin ASSUML prima di sbloccare l'accesso al file.
-              Oscura i dati non pertinenti (saldo del conto, altre transazioni) prima di caricarla.
+              {t('pay.disclaimer')}
             </p>
           </div>
 
           {errMsg && <p className="text-[#FF4D4D] text-xs font-mono">{errMsg}</p>}
           {status === 'done' && (
-            <p className="text-[#AAFF00] text-xs font-mono">✓ Ricevuta inviata. In attesa di verifica admin.</p>
+            <p className="text-[#AAFF00] text-xs font-mono">{t('pay.done')}</p>
           )}
 
           <button
@@ -106,7 +106,7 @@ export default function PayModal({ note, onClose, onSuccess }) {
             disabled={status === 'uploading' || status === 'done'}
             className="w-full py-3 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-semibold hover:opacity-75 transition disabled:opacity-40"
           >
-            {status === 'uploading' ? 'Invio in corso…' : 'Invia ricevuta e richiedi accesso'}
+            {status === 'uploading' ? t('pay.sending') : t('pay.submit')}
           </button>
         </form>
       </div>

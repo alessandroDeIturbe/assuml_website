@@ -1,84 +1,97 @@
 import { prisma } from '@/lib/prisma'
+import { STATUTO_SLUG, parseStatuto, currentVersion } from '@/lib/statuto.mjs'
+import { getLang } from '@/lib/lang'
+import { tFor } from '@/lib/dict'
+import { pickLang, dateLocale } from '@/lib/i18n.mjs'
+import { imageUrl, initials } from '@/lib/collections.mjs'
+import { SPECTRUM } from '@/lib/spectrum'
 
 export const metadata = { title: 'Associazione — ASSUML' }
 export const dynamic = 'force-dynamic'
 
+const linkCls = 'inline-block text-sm font-mono underline underline-offset-4 hover:text-[#00CFCF] transition'
+
 export default async function AssociazionePage() {
+  const lang = await getLang()
+  const t = tFor(lang)
   const committee = await prisma.committeeMember
     .findMany({ where: { active: true }, orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] })
     .catch(() => [])
+  const statutoRow = await prisma.project.findUnique({ where: { slug: STATUTO_SLUG }, select: { content: true } }).catch(() => null)
+  const statuto = currentVersion(parseStatuto(statutoRow?.content))
+  const statutoDate = statuto ? new Date(statuto.uploadedAt).toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' }) : ''
 
   return (
     <div className="max-w-6xl mx-auto px-6">
 
-      <section className="py-20 border-b border-neutral-200 dark:border-neutral-800">
-        <span className="inline-block w-2 h-2 rounded-full mb-6" style={{ background: '#00CFCF' }} />
-        <h1 className="font-black text-6xl tracking-tight text-neutral-900 dark:text-white leading-none">
-          Chi siamo
-        </h1>
-        <p className="mt-6 text-neutral-600 dark:text-neutral-300 text-lg max-w-2xl leading-relaxed">
-          ASSUML è l'associazione che rappresenta gli studenti del Conservatorio della Svizzera Italiana.
-          Promuove la vita culturale, studentesca e professionale all'interno e all'esterno del Conservatorio.
-        </p>
+      <section className="py-20">
+        <h1>{t('associazione.title')}</h1>
+        <p className="mt-6 text-lg max-w-2xl leading-relaxed">{t('associazione.intro')}</p>
       </section>
 
       {/* Visione */}
-      <section className="py-16 border-b border-neutral-200 dark:border-neutral-800 grid md:grid-cols-[1fr_2fr] gap-16">
-        <h2 className="font-bold text-2xl tracking-tight text-neutral-900 dark:text-white">Visione</h2>
-        <div className="space-y-4 text-neutral-600 dark:text-neutral-300 text-base leading-relaxed">
-          <p>
-            Crediamo in una comunità musicale inclusiva, internazionale e interdisciplinare.
-            Il nostro obiettivo è connettere gli studenti tra loro e con il tessuto culturale della Svizzera Italiana.
-          </p>
-          <p>
-            Attraverso il portale ASSUML, il podcast CiSiamo e gli eventi organizzati durante l'anno accademico,
-            costruiamo uno spazio di condivisione e crescita professionale.
-          </p>
+      <section className="band-ink py-14 md:py-20">
+        <h2 className="text-2xl md:text-3xl break-words">{t('associazione.vision')}</h2>
+        <blockquote className="pull-quote mt-8">{t('associazione.quote')}</blockquote>
+        <div className="space-y-4 text-white text-base leading-relaxed mt-8">
+          <p>{t('associazione.visionText')}</p>
         </div>
       </section>
 
       {/* Statuto */}
-      <section className="py-16 border-b border-neutral-200 dark:border-neutral-800 grid md:grid-cols-[1fr_2fr] gap-16">
-        <h2 className="font-bold text-2xl tracking-tight text-neutral-900 dark:text-white">Statuto</h2>
-        <div className="text-neutral-600 dark:text-neutral-300 text-sm leading-relaxed space-y-3">
-          <p>Lo statuto ufficiale dell'associazione regola la governance, i diritti e i doveri dei soci.</p>
-          <a
-            href="/documents/statuto_AS_v151208_def.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block text-sm font-mono underline underline-offset-4 hover:text-[#00CFCF] transition"
-          >
-            Leggi lo statuto (PDF) →
-          </a>
+      <section className="py-16 border-b border-neutral-200 dark:border-neutral-800">
+        <h2 className="text-2xl md:text-3xl break-words">{t('associazione.statute')}</h2>
+        <div className="mt-8 text-sm leading-relaxed space-y-3 max-w-2xl">
+          <p>{t('associazione.statuteText')}</p>
+          {statuto ? (
+            <a href="/api/statuto" className={linkCls}>{t('associazione.download', { date: statutoDate })}</a>
+          ) : (
+            <a href="/documents/statuto_AS_v151208_def.pdf" target="_blank" rel="noopener noreferrer" className={linkCls}>{t('associazione.read')}</a>
+          )}
         </div>
       </section>
 
-      {/* Comitato */}
-      <section className="py-16">
-        <h2 className="font-bold text-2xl tracking-tight text-neutral-900 dark:text-white mb-10">
-          Comitato {new Date().getFullYear()}
-        </h2>
+      {/* Comitato: griglia a filetti a tutta larghezza, celle tutte uguali (nessuna carica più grande delle altre).
+          Ritratti 4:5 al naturale; senza foto: iniziali su campo di tono con mezzitoni.
+          Email su una riga (V7): 13 px su tutta la larghezza della cella; 1 colonna sotto 768 px (ritratto 128 px accanto al nome),
+          2 da 768, 3 da 1024: spazio utile ≥ 283 px, l'email più lunga (40 caratteri) ne misura circa 275. <wbr> per andare a capo alla @ se serve. */}
+      <section className="py-16" aria-labelledby="comitato">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="comitato" className="text-2xl md:text-3xl break-words">{t('associazione.committee', { year: new Date().getFullYear() })}</h2>
+          {committee.length > 0 && <p className="text-sm font-semibold tabular-nums">{t('associazione.committeeCount', { n: committee.length })}</p>}
+        </div>
         {committee.length === 0 ? (
-          <p className="text-sm font-mono text-neutral-400">Informazioni sul comitato in aggiornamento.</p>
+          <p className="text-sm mt-8">{t('associazione.committeeEmpty')}</p>
         ) : (
-          <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
-            {committee.map(m => (
-              <div key={m.id} className="py-5 flex items-center justify-between">
-                <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 dark:text-neutral-500">
-                  {m.role}
-                </span>
-                <div className="text-right">
-                  <span className="text-sm font-semibold text-neutral-900 dark:text-white block">{m.name}</span>
-                  {m.email && (
-                    <a href={`mailto:${m.email}`}
-                      className="text-[11px] font-mono text-neutral-400 hover:text-[#00CFCF] transition">
-                      {m.email}
-                    </a>
+          <ul className="rule-grid mt-10 md:grid-cols-2 lg:grid-cols-3">
+            {committee.map((m, i) => {
+              const photo = imageUrl(m.photoKey)
+              return (
+                <li key={m.id} className="grid grid-cols-[8rem_minmax(0,1fr)] md:flex md:flex-col">
+                  {photo ? (
+                    <div className="relative aspect-[4/5] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+                      <img src={photo} alt="" loading={i < 4 ? 'eager' : 'lazy'} className="absolute inset-0 w-full h-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className="mm-dots relative aspect-[4/5] overflow-hidden" style={{ background: SPECTRUM[(i * 2) % SPECTRUM.length] }}>
+                      <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display font-black uppercase leading-none text-[#0A0A0A] [font-variation-settings:'wdth'_62] text-[clamp(3rem,11vw,6rem)]">{initials(m.name)}</span>
+                    </div>
                   )}
-                </div>
-              </div>
-            ))}
-          </div>
+                  <div className="min-w-0 self-center p-4 md:self-auto md:p-5 space-y-1">
+                    <p className="text-[13px] font-semibold uppercase tracking-wide">{pickLang(m, 'role', lang)}</p>
+                    <p className="font-display font-extrabold leading-tight break-words text-neutral-900 dark:text-white text-lg md:text-xl">{m.name}</p>
+                  </div>
+                  {m.email && (
+                    <p className="col-span-2 px-4 pb-4 md:mt-auto md:px-5 md:pb-5">
+                      <a href={`mailto:${m.email}`} className="inline-flex min-h-11 items-center text-[13px] underline underline-offset-4 [overflow-wrap:anywhere] hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-2">
+                        <span>{m.email.split('@')[0]}<wbr />@{m.email.split('@').slice(1).join('@')}</span>
+                      </a>
+                    </p>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
         )}
       </section>
 

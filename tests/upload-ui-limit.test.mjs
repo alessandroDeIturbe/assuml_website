@@ -16,6 +16,7 @@ function selectionHarness() {
     setTitle: title => { state.title = title; context.title = title },
     title: '',
     fileRef: { current: state.input },
+    t: (key, vars) => key + " " + (vars?.max ?? ""),
   }
   vm.createContext(context)
   const select = vm.runInContext(`${limitDeclaration}; (${handler})`, context)

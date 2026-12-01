@@ -1,0 +1,24 @@
+{
+  "it": {
+    "title": "Contatti",
+    "intro": "Scrivici per collaborazioni, sponsor, press o per qualsiasi domanda sull'associazione.",
+    "studenti": "Studenti",
+    "studentiText": "Per domande su upload di materiali, acquisti, account o problemi tecnici.",
+    "sponsor": "Sponsor & Partner",
+    "sponsorText": "Per proposte di sponsorizzazione, partnership istituzionali e collaborazioni con festival.",
+    "press": "Press & Media",
+    "pressText": "Per richieste di interviste, materiale stampa e comunicati ufficiali.",
+    "sede": "Sede"
+  },
+  "en": {
+    "title": "Contact",
+    "intro": "Write to us for collaborations, sponsorship, press or any question about the association.",
+    "studenti": "Students",
+    "studentiText": "For questions about uploading material, purchases, accounts or technical problems.",
+    "sponsor": "Sponsors & Partners",
+    "sponsorText": "For sponsorship proposals, institutional partnerships and collaborations with festivals.",
+    "press": "Press & Media",
+    "pressText": "For interview requests, press material and official statements.",
+    "sede": "Location"
+  }
+}

@@ -1,0 +1,26 @@
+# Override MinIO, attivo quando l'env definisce STORAGE=minio (vedi dc() in lib.sh): sostituisce SeaweedFS nel servizio storage.
+# Volume NUOVO minio_data: il volume SeaweedFS s3_data non viene toccato (rollback: togliere STORAGE=minio dall'env e `dc up -d`).
+# Console ufficiale SOLO su 127.0.0.1:${MINIO_CONSOLE_PORT}, con login (MINIO_ROOT_USER/MINIO_ROOT_PASSWORD dell'env).
+# Utente app e policy: deploy/minio-init.sh, eseguito da start-stack.sh a ogni avvio.
+services:
+  storage:
+    image: ${MINIO_IMAGE:-pgsty/minio@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372}
+    command: server /data --console-address :9001
+    environment: !override
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: ${MINIO_BUCKET}
+      S3_APP_KEY: ${S3_APP_KEY}
+      S3_APP_SECRET: ${S3_APP_SECRET}
+    volumes: !override
+      - minio_data:/data
+    ports: !override
+      - '127.0.0.1:${MINIO_PORT}:9000'
+      - '127.0.0.1:${MINIO_CONSOLE_PORT:?MINIO_CONSOLE_PORT mancante}:9001'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:9000/minio/health/live']
+      interval: 5s
+      retries: 10
+
+volumes:
+  minio_data:

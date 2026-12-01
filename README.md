@@ -1,212 +1,94 @@
-# ASSUML — Portale Studenti CSI
+# ASSUML — Portale Studenti
 
-Portale web dell'Associazione Studenti del Conservatorio della Svizzera Italiana.  
-Next.js 15 · PostgreSQL 16 · MinIO · next-auth v5 · Prisma 5 · Stripe.
+Portale web di ASSUML, l'Associazione Studenti del Conservatorio della Svizzera Italiana (Lugano): compravendita di appunti tra studenti, bacheca, eventi, convenzioni, progetti (CiSiamo, Ramificazioni…), shop, donazioni e area admin. Interfaccia in italiano, con versione inglese.
+
+Aggiornato al 30 novembre 2026. Le regole di lavoro e l'operatività completa stanno in `CLAUDE.md`; `ARCHITECTURE.md` descrive l'app al 26 novembre 2026 ed è superato per sicurezza e deploy.
 
 ---
 
 ## Stack
 
-| Layer | Tecnologia |
-|-------|-----------|
-| Frontend | Next.js 15 (App Router), React 18, Tailwind CSS |
-| Auth | next-auth v5 beta (JWT strategy, Google OAuth + Credentials) |
-| ORM | Prisma 5 + PostgreSQL 16 |
-| Storage | MinIO (S3-compatible) |
-| Pagamenti | Stripe Checkout / webhook |
-| DRM PDF | pdf.js su Canvas con stream proxy server-side + watermark |
+| Livello | Tecnologia |
+|---|---|
+| App | Next.js 16 (App Router, JSX, niente TypeScript), React 18 nel `package.json` (il runtime di `app/` è il React 19 incluso in Next), Tailwind CSS 3 |
+| Auth | Auth.js v5 (`next-auth` beta): Google, solo domini `conservatorio.ch` e `assuml.ch`; ruoli `STUDENT` / `ADMIN` |
+| Dati | Prisma 5 + PostgreSQL |
+| Storage | S3-compatibile: SeaweedFS (default) oppure MinIO per ambiente (`STORAGE=minio`) |
+| Pagamenti | Stripe Checkout per donazioni e ordini dello shop (solo chiavi test; live disabilitato); TWINT/IBAN con ricevuta confermata da un admin |
+| Viewer PDF | `pdfjs-dist` su canvas, stream autenticato e filigrana |
+| Admin | editor foto Filerobot (MIT), riordino per trascinamento con dnd-kit |
+| Runtime | Node 22 (`.nvmrc`) |
 
 ---
 
-## Architettura locale
+## Funzionalità
 
-```
-Mac host  :3000   →  Next.js (npm run dev)
-Docker    :5432   →  PostgreSQL 16  (assuml_db)
-Docker    :9000   →  MinIO API
-Docker    :9001   →  MinIO Console
-```
-
-I comandi `npm install`, `prisma migrate` e `npm run dev` vanno eseguiti **sull'host Mac**, non dentro i container. Prisma raggiunge il DB tramite la porta esposta.
+- **Appunti tra studenti**: upload solo PDF (quota 5 in attesa / 10 al giorno per utente, max 25 MiB, controllo dei magic bytes, oggetto immutabile); moderazione admin; acquisto P2P con IBAN/TWINT del venditore e ricevuta sbloccata da un admin; lettura nel viewer protetto (`/api/notes/[id]/stream`, l'URL dello storage non arriva mai al browser).
+- **Shop**: catalogo da DB, varianti e pezzi disponibili, carrello nel browser, cassa con login; pagamento con Stripe oppure TWINT/bonifico con ricevuta; solo ritiro al Conservatorio. Prezzi e disponibilità ricalcolati sempre dal server. Coda admin `/admin/ordini`.
+- **Sostienici**: donazioni Stripe e quote sostenitore con pop-up esplicativo, entrambe modificabili da `/admin/sostienici`.
+- **Contenuti**: bacheca, eventi (programma, prossimo appuntamento, archivio, legame con i progetti), convenzioni (indirizzo su Google Maps, ordinabili), comitato, guida dello studente, statuto, progetti con pagina propria e menu "Progetti" generato dal DB.
+- **Admin** (`/admin`): code Appunti, Ricevute e Ordini con anteprima, pannelli per ogni contenuto con foto (editor integrato) e riordino per trascinamento, impostazioni shop, browser dello storage. Doppia barriera: Cloudflare Access su `/admin` e `/api/admin`, più il ruolo ADMIN verificato da ogni rotta.
+- **Lingue**: italiano e inglese (cookie `lang`, dizionari in `src/locales`, campi `*_en` nel DB). Privacy e termini solo in italiano.
+- **Privacy**: ricevute, backup e log ruotati cancellati dopo 30 giorni da `deploy/retention.mjs`.
 
 ---
 
-## Setup rapido
+## Mappa del repo
 
-### 1. Clona e installa
+| Percorso | Contenuto |
+|---|---|
+| `src/app/` | pagine pubbliche (accedi, appunti, area-personale, associazione, cisiamo, contatti, convenzioni, eventi, guida, privacy, progetti, ramificazioni, shop, sostienici, termini) e `admin/` |
+| `src/app/api/` | rotte: `admin/*`, `auth`, `donate/{checkout,webhook}` (anche gli ordini shop pagati con carta), `health`, `img`, `notes/*`, `shop/orders/*`, `storage/proxy`, `user/payment-info` |
+| `src/lib/` | auth, Prisma, storage S3, Stripe, rate limit, tipi file, logica pura (shop, riordino, collezioni, progetti) testata offline |
+| `src/components/` | Navbar, Footer, viewer PDF, pagina progetto, `admin/` (code, pannelli, `ImageEditor`, `SortableList`), `shop/` (carrello, cassa, ricevute) |
+| `prisma/` | `schema.prisma` e migrazioni (solo additive) |
+| `tests/` | test offline `*.test.mjs` (`node --test`); `integration` e `privileges` richiedono i servizi |
+| `deploy/` | operatività locale su Mac: release blue-green, proxy, launchd, tunnel Cloudflare, backup cifrati, retention, migrazioni |
+| `deploy/env/` | variabili e credenziali per ambiente: ignorato da Git, permessi 600 |
+
+---
+
+## Sviluppo locale
 
 ```bash
-git clone <repo-url> assuml_website
-cd assuml_website
-npm install
+nvm use                 # Node 22
+npm ci
+cp .env.example .env    # compilare i valori (vedi sotto)
+npm run db:migrate      # migrazioni Prisma
+npm run dev             # http://localhost:3000
 ```
 
-### 2. Variabili d'ambiente
+Variabili (nomi in `.env.example`): `DATABASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`, `STRIPE_SECRET_KEY` (solo `sk_test_`), `STRIPE_WEBHOOK_SECRET`, `STRIPE_NOTE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BASE_URL`. Le variabili `NEXT_PUBLIC_*` sono incorporate al build. Nessun segreto va committato.
 
-Copia `.env.example` in `.env` e compila i valori:
+Webhook Stripe in locale (Stripe CLI, chiave test):
 
 ```bash
-cp .env.example .env
+stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired --forward-to http://127.0.0.1:<porta>/api/donate/webhook
 ```
 
-| Variabile | Descrizione |
-|-----------|-------------|
-| `DATABASE_URL` | `postgresql://assuml:assuml_pass@localhost:5432/assuml_db` |
-| `NEXTAUTH_SECRET` | `openssl rand -base64 32` |
-| `NEXTAUTH_URL` | `http://localhost:3000` |
-| `GOOGLE_CLIENT_ID` | OAuth app Google (opzionale) |
-| `GOOGLE_CLIENT_SECRET` | OAuth app Google (opzionale) |
-| `MINIO_ENDPOINT` | `http://storage:9000` |
-| `MINIO_ACCESS_KEY` | `assuml_admin` |
-| `MINIO_SECRET_KEY` | `supersecret` |
-| `MINIO_BUCKET` | `assuml-notes` |
-| `STRIPE_SECRET_KEY` | `sk_test_...` |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_...` |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | `pk_test_...` |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:3000` |
-| `NEXT_PUBLIC_MINIO_CONSOLE` | `http://localhost:9001` |
-
-### 3. Avvia i container Docker
+## Test
 
 ```bash
-docker compose up -d db storage createbucket
-```
-
-Il servizio `createbucket` crea automaticamente il bucket `assuml-notes` e configura CORS per `localhost:3000`.
-
-### 4. Migra il database
-
-```bash
-npx prisma migrate dev --name init
-```
-
-### 5. Avvia il dev server
-
-```bash
-npm run dev
-```
-
-Il portale è disponibile su [http://localhost:3000](http://localhost:3000).
-
----
-
-## Struttura directory
-
-```
-src/
-├── app/
-│   ├── page.jsx                  # Home
-│   ├── accedi/                   # Login
-│   ├── area-personale/           # Profilo utente
-│   ├── appunti/                  # Marketplace appunti
-│   │   ├── [id]/                 # Viewer PDF DRM
-│   │   └── upload/               # Upload materiale
-│   ├── associazione/             # Comitato ASSUML
-│   ├── cisiamo/                  # Hub CiSiamo Podcast
-│   ├── contatti/
-│   ├── convenzioni/
-│   ├── eventi/
-│   ├── guida/                    # Guida dello studente
-│   ├── ramificazioni/            # Festival Ramificazioni
-│   ├── shop/
-│   ├── sostienici/               # Donazioni
-│   └── admin/                    # Pannello admin (ADMIN only)
-│       ├── page.jsx
-│       ├── AdminClient.jsx
-│       └── projects/[slug]/      # Editor schede CiSiamo / Ramificazioni
-├── components/
-│   ├── ProtectedNotesViewer.jsx  # Canvas DRM con watermark
-│   ├── TranslatedHome.jsx
-│   ├── Bacheca.jsx
-│   └── AdminEditLink.jsx
-├── contexts/
-│   └── LanguageContext.jsx       # i18n IT/EN via React Context
-├── lib/
-│   ├── auth.js                   # next-auth config
-│   ├── prisma.js
-│   └── minio.js                  # S3Client + listObjects + presign
-└── locales/
-    ├── it.json
-    └── en.json
+node --test tests/<file>.test.mjs        # offline, un file alla volta (esclusi integration e privileges)
+sh deploy/test-gate.sh                    # gate di release
+sh deploy/test-app.sh p05                 # integrazione su un ambiente di collaudo
 ```
 
 ---
 
-## Funzionalità principali
+## Ambienti e rilascio (Mac, tutto locale)
 
-### Marketplace Appunti
+- Ogni ambiente (`prod`, `p05` collaudo, `loc`…) ha il proprio stack Docker (Postgres + storage) e il proprio file in `deploy/env/`.
+- L'app gira in release immutabili `~/.assuml-deploy/releases/<env>/<id>` con due slot (blue/green) dietro `deploy/proxy.mjs` in ascolto su 127.0.0.1.
+- Rilascio: `BG_ENV=<env> BG_REQUIRE_COMMITTED=1 sh deploy/bg.sh build` (release = commit) → `start` sullo slot libero → `switch` → controlli → `commit`; `rollback` per tornare indietro, `status` per lo stato.
+- Migrazioni: `sh deploy/migrate.sh <env>`, sempre dopo un backup (`sh deploy/backup.sh <env>`, cifrato, fail-closed).
+- Pubblicazione: Worker Cloudflare → tunnel → proxy locale (`sh deploy/tunnel.sh start|stop|status`; avviare il tunnel significa pubblicare il sito).
+- Servizi persistenti: agenti launchd `ch.assuml.<env>.*` (`sh deploy/launchd.sh install <env>`).
 
-- Gli studenti caricano PDF via presigned URL diretta a MinIO (bucket privato)
-- Ogni appunto entra con `status: PENDING_APPROVAL`; visibile solo dopo approvazione admin
-- Prezzo libero in CHF/EUR; acquisto P2P con upload ricevuta di pagamento
-- Stripe Checkout per pagamenti diretti (opzionale)
-
-### DRM PDF (stream proxy)
-
-- Il browser **non riceve mai** l'URL MinIO: pdf.js scarica il PDF da `/api/notes/[id]/stream`
-- L'endpoint `/stream` verifica auth + acquisto server-side, poi proxya i byte da MinIO
-- Rendering su `<canvas>` con `pointer-events-none`
-- Watermark dinamico tiled obliquo (−30°) con email utente + data
-- Blocco tasto destro, shortcut screenshot (`PrintScreen`, `Cmd+Shift+3/4/5`), stampa (`@media print`)
-- Blur su `visibilitychange` (anti-Alt-Tab capture)
-
-### Pannello Admin
-
-- Gestione annunci bacheca istituzionale
-- Approvazione / rifiuto appunti con nota di rifiuto
-- Gestione comitato (CRUD `CommitteeMember`)
-- Guida studente editabile (CRUD `GuidaSection`)
-- Editor schede progetto CiSiamo e Ramificazioni (JSON in `Project.content`)
-- Storage browser MinIO: sfoglia bucket, preview presigned (120s TTL), link diretto alla console
-
-### i18n IT/EN
-
-Il toggle lingua è disponibile in Navbar. Tradotte: Home, Appunti, CiSiamo, Ramificazioni, Navbar.  
-Pagine server-only (Guida, Associazione, Convenzioni, Contatti) rimangono in italiano — limitazione strutturale del Context-based i18n con Server Components.
+Dettagli, porte, trappole note e punti aperti: `CLAUDE.md`.
 
 ---
 
-## Script npm
+## Design
 
-```bash
-npm run dev          # Next.js dev server
-npm run build        # Build produzione
-npm run lint         # ESLint
-npm run db:migrate   # prisma migrate dev
-npm run db:generate  # prisma generate
-npm run db:studio    # Prisma Studio su :5555
-```
-
----
-
-## Modelli Prisma
-
-| Modello | Descrizione |
-|---------|-------------|
-| `User` | Utenti con ruolo `STUDENT` / `ADMIN` |
-| `Note` | Appunti con status `PENDING_APPROVAL` / `APPROVED` / `REJECTED` |
-| `Purchase` | Acquisti con status `PENDING_RECEIPT` / `PENDING_APPROVAL` / `ACTIVE` |
-| `Donation` | Donazioni Stripe |
-| `Event` | Calendario eventi |
-| `Convention` | Convenzioni partner |
-| `Announcement` | Bacheca istituzionale |
-| `GuidaSection` | Sezioni della Guida dello Studente (editabile da admin) |
-| `Project` | Contenuto JSON delle schede progetto (`cisiamo`, `ramificazioni`) |
-| `CommitteeMember` | Membri del comitato ASSUML |
-
----
-
-## Design System
-
-- Layout editoriale, asimmetrico, minimalista (stile svizzero)
-- Light Mode come default; Dark Mode confinato alla sezione Podcast
-- Logo `quadrata.jpg` in Navbar (onda nera su fondo bianco)
-- Gradiente attivo/hover/CTA: `#FF4D4D → #00CFCF → #AAFF00`
-
----
-
-## Note di deployment
-
-- I container Docker sono pensati per uso locale. In produzione sostituire MinIO con AWS S3 (o Cloudflare R2) e aggiornare `MINIO_ENDPOINT`.
-- `NEXTAUTH_SECRET` deve essere un segreto forte (≥ 32 byte) e diverso per ogni ambiente.
-- Il webhook Stripe richiede `STRIPE_WEBHOOK_SECRET`; in locale usare la Stripe CLI: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
+Griglia svizzera (Archivo per i titoli, Work Sans per il testo) con materiali mixed media (mezzitoni, grana, sovrastampa, pentagramma, annotazioni a mano); palette dei 9 toni del gradiente del logo (`src/lib/spectrum.js`); tema chiaro e scuro. Sistema completo in `DESIGN.md` (file locale).

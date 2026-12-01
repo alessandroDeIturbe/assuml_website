@@ -76,6 +76,7 @@ test('R6-3: /api/auth/* corpo > 64 KB = 413 (Content-Length e chunked), upstream
     r = await post(p.pp, A, { body: 'x'.repeat(65_536), headers: { 'content-length': '65536' } }); assert.equal(r.status, 200, 'esattamente 64 KB passa')
     r = await post(p.pp, '/api/auth/session', { body: 'x'.repeat(65_537), headers: { 'content-length': '65537' } }); assert.equal(r.status, 413)
     r = await post(p.pp, '/api/storage/proxy?key=k', { body: 'x'.repeat(1_000_000), headers: { 'content-length': '1000000' } }); assert.equal(r.status, 200, 'upload 1 MB su /api/storage/proxy passa')
+    r = await post(p.pp, '/api/admin/images', { body: 'x'.repeat(2_000_000), headers: { 'content-length': '2000000' } }); assert.equal(r.status, 200, 'foto 2 MB su /api/admin/images passa')
     r = await post(p.pp, '/api/storage/proxy?key=k', { headers: { 'content-length': String(26 * 1024 * 1024 + 1) } }); assert.ok(r.status === 413 || r.status === 'reset', 'oltre 26 MB rifiutato')
     r = await get(p.pp, A.replace('callback/credentials', 'providers')); assert.equal(r.status, 200, 'GET invariato')
   } finally { p.stop() }
@@ -87,7 +88,7 @@ test('R7-1: limiti PER ROTTA (webhook/donazioni 256 KB, JSON generico 1 MB, rice
     const big = (path, n) => post(p.pp, path, { body: Buffer.alloc(n, 97), headers: cl(n) })
     const KB = 1024, MB = 1024 * KB
     for (const [path, ok, over] of [['/api/notes/webhook', 256 * KB, 256 * KB + 1], ['/api/donate/webhook', 256 * KB, 256 * KB + 1], ['/api/donate/checkout', 256 * KB, 256 * KB + 1],
-                                    ['/api/notes/upload', 1 * MB, 1 * MB + 1], ['/api/user/payment-info', 1 * MB, 1 * MB + 1], ['/api/admin/projects/home', 1 * MB, 1 * MB + 1], ['/api/notes/abc123/pay', 11 * MB, 11 * MB + 1],
+                                    ['/api/notes/upload', 1 * MB, 1 * MB + 1], ['/api/user/payment-info', 1 * MB, 1 * MB + 1], ['/api/admin/projects/home', 1 * MB, 1 * MB + 1], ['/api/notes/abc123/pay', 11 * MB, 11 * MB + 1], ['/api/shop/orders/abc123/receipt', 11 * MB, 11 * MB + 1], ['/api/shop/orders', 1 * MB, 1 * MB + 1],
                                     ['/api/storage/proxy?key=k', 26 * MB, 26 * MB + 1]]) {
       assert.equal((await big(path, ok)).status, 200, `${path}: ${ok} byte passano`)
       const r = await post(p.pp, path, { headers: cl(over) }); assert.ok(r.status === 413 || r.status === 'reset', `${path}: ${over} byte rifiutati (${r.status})`)

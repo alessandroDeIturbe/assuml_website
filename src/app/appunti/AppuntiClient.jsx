@@ -14,7 +14,7 @@ export default function AppuntiClient({ notes: initial, isAdmin, purchasedIds = 
   const { data: session }       = useSession()
 
   async function handleDelete(id) {
-    if (!confirm('Eliminare questo appunto dalla lista pubblica?')) return
+    if (!confirm(t('appunti.confirmDelete'))) return
     const res = await fetch(`/api/notes/delete?id=${id}`, { method: 'DELETE' })
     if (res.ok) setNotes(ns => ns.filter(n => n.id !== id))
   }
@@ -33,7 +33,7 @@ export default function AppuntiClient({ notes: initial, isAdmin, purchasedIds = 
           body:    JSON.stringify({ noteId: note.id }),
         })
         const data = await res.json()
-        if (!res.ok) throw new Error(data.error ?? 'Errore')
+        if (!res.ok) throw new Error(data.error ?? t('common.error'))
         if (data.sim) { setDevMsg(data.message); setTimeout(() => setDevMsg(null), 4000) }
         if (data.redirect) window.location.href = data.redirect
       } catch (e) { alert(e.message) }
@@ -48,7 +48,7 @@ export default function AppuntiClient({ notes: initial, isAdmin, purchasedIds = 
   if (notes.length === 0) return (
     <div className="py-24 text-center">
       <p className="text-neutral-400 dark:text-neutral-600 font-mono text-sm">
-        {t('appunti.empty') ?? 'Nessun appunto disponibile al momento.'}
+        {t('appunti.empty')}
       </p>
       <Link href="/appunti/upload"
         className="mt-4 inline-block text-sm font-semibold underline underline-offset-4 hover:text-[#FF4D4D] transition">
@@ -89,7 +89,7 @@ export default function AppuntiClient({ notes: initial, isAdmin, purchasedIds = 
                   <p className="text-sm text-neutral-500 dark:text-neutral-500 truncate max-w-lg">{note.description}</p>
                 )}
                 <p className="text-xs text-neutral-400 dark:text-neutral-600 font-mono">
-                  {note.author?.name ?? 'Anonimo'}
+                  {note.author?.name ?? t('appunti.anonymous')}
                 </p>
               </div>
 

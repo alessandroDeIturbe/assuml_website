@@ -10,15 +10,16 @@
     --color-muted:   #6B6B6B;
     --color-border:  #E0E0E0;
     --color-surface: #F5F5F5;
+    --tone:          #00CFCF;
+    --tone2:         #13DEC1;
   }
 
   html {
-    @apply scroll-smooth;
+    @apply scroll-pt-16;
   }
 
-  .dark body, body {
-    background-color: var(--color-bg);
-    color:            var(--color-text);
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
 
   .dark {
@@ -32,19 +33,106 @@
   body {
     background-color: var(--color-bg);
     color:            var(--color-text);
-    font-family:      Inter, 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+    font-family:      var(--font-sans), 'Helvetica Neue', Arial, sans-serif;
     font-size:        16px;
     line-height:      1.6;
     -webkit-font-smoothing:  antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html, body { overflow-x: clip; }
+  main { overflow-x: clip; }
+
   /* Tipografia editoriale */
   h1, h2, h3, h4, h5, h6 {
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 800;
+    font-variation-settings: 'wdth' 108;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
+
+  p { text-wrap: pretty; }
+
+  /* Testata di pagina: la <section> che contiene l'h1 diventa un campo piatto a tutta larghezza nel tono
+     della pagina, con titolo condensato nero e un manifesto astratto a destra (--poster) */
+  main section:has(h1:not([data-plain])) {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(2.5rem, 7vw, 5.5rem);
+    background: var(--tone);
+    box-shadow: 0 0 0 100vmax var(--tone);
+    clip-path: inset(0 -100vmax);
+    border-bottom: 0;
+    color: #0A0A0A;
+  }
+  main section:has(h1:not([data-plain]))::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: calc(50% - 50vw);
+    width: min(46vw, 28rem);
+    z-index: -1;
+    pointer-events: none;
+    background: var(--poster) right center / 100% auto no-repeat;
+  }
+  main section:has(h1:not([data-plain]))::after {
+    content: '';
+    position: absolute;
+    inset: 0 -100vmax;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+    opacity: 0.12;
+  }
+  main section:has(h1:not([data-plain])) p,
+  main section:has(h1:not([data-plain])) a:not([class*="bg-"]) { color: #0A0A0A; }
+  @media (min-width: 768px) {
+    main section:has(h1:not([data-plain])) > * { max-width: calc(100% - 24rem); }
+  }
+  @media (max-width: 767px) {
+    main section:has(h1:not([data-plain]))::before { opacity: 0.28; }
+  }
+  /* solo gli h1 delle testate a tono (dentro una <section>): un h1 fuori da una section segue il tema e le classi della pagina */
+  main section h1:not([data-plain]) {
+    font-size: clamp(3rem, 11.5vw, 6.25rem) !important;
+    line-height: 0.88 !important;
+    letter-spacing: -0.02em !important;
+    font-weight: 900 !important;
+    font-variation-settings: 'wdth' 62 !important;
+    text-transform: uppercase;
+    color: #0A0A0A !important;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    text-wrap: balance;
+  }
+  /* i titoli di sezione seguono la stessa famiglia, un po' meno stretti */
+  main h2 {
+    font-variation-settings: 'wdth' 78;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+  /* filetti di sezione: 2px d'inchiostro */
+  main section.border-b { border-bottom-width: 2px; border-bottom-color: #0A0A0A; }
+  .dark main section.border-b { border-bottom-color: #FFFFFF; }
+  /* l'ultima sezione filettata della pagina non disegna il filetto: subito sotto c'è la barra spettro del footer (V5) */
+  main > section.border-b:last-child,
+  main > :last-child > section.border-b:last-child,
+  main > :last-child > :last-child > section.border-b:last-child { border-bottom-width: 0; }
+
+  /* Area admin (contenitore [data-admin] in src/app/admin/layout.jsx): titoli di sezione non maiuscoli né condensati,
+     niente footer del sito. Gli h1 dell'admin hanno data-plain, quindi non diventano testate a poster. */
+  [data-admin] h2, [data-admin] h3 {
+    font-variation-settings: 'wdth' 108;
+    text-transform: none;
+    letter-spacing: -0.025em;
+  }
+  body:has([data-admin]) footer { display: none; }
+  /* lo spazio della barra di scorrimento verticale resta riservato: passando tra pagine corte e lunghe il contenuto non si sposta */
+  html:has([data-admin]) { scrollbar-gutter: stable; }
 
   /* Selezione testo con colore brand */
   ::selection {
@@ -61,23 +149,114 @@
 
 /* ── Utility custom ────────────────────────────────────────────────────── */
 @layer utilities {
-  /* Testo con gradiente brand */
-  .text-brand {
-    background: linear-gradient(90deg, #FF4D4D 0%, #00CFCF 50%, #AAFF00 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  /* Barra spettro: i 9 toni a gradini netti, nessun sfumato */
+  .spectrum-bar {
+    height: 6px;
+    background: linear-gradient(90deg,
+      #FF4D4D 0 11.11%, #DB8809 0 22.22%, #ADAD00 0 33.33%, #53C97C 0 44.44%, #00CFCF 0 55.55%,
+      #13DEC1 0 66.66%, #0CEFA7 0 77.77%, #61FA78 0 88.88%, #AAFF00 0 100%);
   }
 
-  /* Bordo con gradiente brand */
-  .border-brand {
-    border-image: linear-gradient(90deg, #FF4D4D, #00CFCF, #AAFF00) 1;
+  /* Materiali misti: grana di carta e mezzitoni di stampa, dietro il testo, mai interattivi */
+  .mm-grain, .mm-halftone { position: relative; isolation: isolate; overflow: hidden; }
+  .mm-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+    opacity: 0.22;
   }
+  .mm-halftone::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 70%;
+    height: 70%;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(circle, #0A0A0A 1.5px, transparent 2px);
+    background-size: 9px 9px;
+    opacity: 0.5;
+    -webkit-mask-image: radial-gradient(circle at 100% 0, #000, transparent 72%);
+    mask-image: radial-gradient(circle at 100% 0, #000, transparent 72%);
+  }
+  .mm-halftone-flip::before {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    -webkit-mask-image: radial-gradient(circle at 0 100%, #000, transparent 72%);
+    mask-image: radial-gradient(circle at 0 100%, #000, transparent 72%);
+  }
+  /* Foto reali (quando arrivano): bianco e nero che prende il tono del campo dietro */
+  .mm-photo { filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
+  /* Mezzitoni sopra una foto o un campo di tono: punti d'inchiostro in moltiplica, decorativi (V5) */
+  .mm-dots { position: relative; isolation: isolate; }
+  .mm-dots::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgba(10, 10, 10, 0.5) 1px, transparent 1.7px);
+    background-size: 6px 6px;
+    mix-blend-mode: multiply;
+  }
+  /* Sovrastampa a registro sfalsato: il testo ripetuto nel secondo tono della pagina, spostato di qualche pixel */
+  .mm-misregister { text-shadow: 0.05em 0.045em 0 var(--tone2); }
+  /* Griglia a filetti: celle separate da 2px d'inchiostro (bianco in tema scuro); le celle hanno il fondo della pagina */
+  /* filetti 2px disegnati dalle celle (outline nel gap): le celle mancanti dell'ultima riga restano vuote, non nere */
+  .rule-grid { display: grid; gap: 2px; padding: 2px; }
+  .rule-grid > * { background: #FFFFFF; outline: 2px solid #0A0A0A; }
+  .dark .rule-grid > * { background: #121212; outline-color: #FFFFFF; }
+
+  /* Fasce a tutta larghezza (da usare su una <section>) */
+  .band-ink, .band-tone, .band-tone2 {
+    position: relative;
+    isolation: isolate;
+    clip-path: inset(0 -100vmax);
+  }
+  .band-ink  { background: #0A0A0A; color: #FFFFFF; box-shadow: 0 0 0 100vmax #0A0A0A; }
+  .band-tone { background: var(--tone); color: #0A0A0A; box-shadow: 0 0 0 100vmax var(--tone); }
+  .band-tone2 { background: var(--tone2); color: #0A0A0A; box-shadow: 0 0 0 100vmax var(--tone2); }
+  /* Citazione grande: una frase gia presente nella pagina, in condensato nero */
+  .pull-quote {
+    font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 900;
+    font-variation-settings: 'wdth' 62;
+    text-transform: uppercase;
+    font-size: clamp(1.75rem, 4.8vw, 3.25rem);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* testo sempre leggibile nei campi di tono e nelle fasce, anche con le classi dark: delle pagine */
+  main section:has(h1:not([data-plain])) :where(h1, h2, h3, h4, p, li, span, label, small, dt, dd):not(a[class*="bg-"], a[class*="bg-"] *),
+  .band-tone :where(h1, h2, h3, h4, p, li, span, label, small, dt, dd, a, input, textarea):not(a[class*="bg-"], a[class*="bg-"] *),
+  .band-tone2 :where(h1, h2, h3, h4, p, li, span, label, small, dt, dd, a, input, textarea):not(a[class*="bg-"], a[class*="bg-"] *) { color: #0A0A0A !important; }
+  .band-ink :where(h1, h2, h3, h4, p, li, span, label, small, dt, dd, a, input, textarea):not(a[class*="bg-"], a[class*="bg-"] *) { color: #FFFFFF !important; }
+  .band-ink ::placeholder { color: rgba(255, 255, 255, 0.6); }
+  .band-tone ::placeholder, .band-tone2 ::placeholder { color: rgba(10, 10, 10, 0.6); }
 
   /* Griglia editoriale asimmetrica */
   .grid-editorial {
     display: grid;
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: 1fr;
     gap: 1px;
+  }
+  @media (min-width: 768px) {
+    .grid-editorial { grid-template-columns: 1fr 2fr; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

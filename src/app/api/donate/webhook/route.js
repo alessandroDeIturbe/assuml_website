@@ -2,6 +2,7 @@
 import { NextResponse }          from 'next/server'
 import { prisma }                from '@/lib/prisma'
 import { verifyWebhook, webhookError } from '@/lib/stripe'
+import { shopWebhook } from '@/lib/shoporders'
 
 export async function POST(req) {
   const rawBody = await req.text()
@@ -13,6 +14,12 @@ export async function POST(req) {
   }
 
   const session    = event.data.object
+  // ordini dello shop (V5): stesso endpoint e stesso segreto delle donazioni; idempotente
+  if (session?.metadata?.shopOrderId) {
+    // fail-closed come il webhook delle note: se non riconcilia Stripe riprova e l'evento resta visibile in dashboard
+    if ((await shopWebhook(prisma, event)) === 'mismatch') return NextResponse.json({ error: 'not reconciled' }, { status: 409 })
+    return NextResponse.json({ received: true })
+  }
   const donationId = session.metadata?.donationId
   if (!donationId) return NextResponse.json({ received: true })
 

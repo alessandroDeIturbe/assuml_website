@@ -1,3 +1,5 @@
+import { getLang } from '@/lib/lang'
+import { tFor } from '@/lib/dict'
 export const metadata = { title: 'Termini e condizioni — ASSUML' }
 
 // BOZZA richiesta da report_tecnico_normativo_privacy_assuml.md (ASSUML = solo intermediario tecnico/bacheca).
@@ -7,13 +9,13 @@ const H2 = 'font-black text-2xl tracking-tight text-neutral-900 dark:text-white 
 const P  = 'mt-3 text-neutral-600 dark:text-neutral-300 leading-relaxed'
 const LI = 'mt-2 text-neutral-600 dark:text-neutral-300 leading-relaxed'
 
-export default function TerminiPage() {
+export default async function TerminiPage() {
+  const lang = await getLang()
+  const t = tFor(lang)
   return (
-    <div className="max-w-3xl mx-auto px-6 py-20">
-      <h1 className="font-black text-5xl tracking-tight text-neutral-900 dark:text-white leading-none">
-        Termini e condizioni
-      </h1>
-      <p className="mt-4 text-sm font-mono text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p>
+    <>
+    <section lang="it" className="max-w-6xl mx-auto px-6 py-20"><h1>Termini e condizioni</h1>{lang === 'en' && <p lang="en" className="mt-4 text-base font-semibold">{t('legal.notice')}</p>}<p className="mt-4 text-sm font-mono text-neutral-600 dark:text-neutral-400">Ultimo aggiornamento: 28 novembre 2026</p></section>
+    <div lang="it" className="max-w-3xl mx-auto px-6 py-12">
       <p className={P}>
         Usando il portale di ASSUML (Associazione Studenti Conservatorio della Svizzera Italiana) accetti queste condizioni.
         Come trattiamo i tuoi dati è spiegato nell&apos;<a className="underline underline-offset-4" href="/privacy">informativa sulla privacy</a>.
@@ -74,5 +76,6 @@ export default function TerminiPage() {
         Domande: <a className="underline underline-offset-4" href="mailto:studenti@conservatorio.ch">studenti@conservatorio.ch</a>.
       </p>
     </div>
+    </>
   )
 }

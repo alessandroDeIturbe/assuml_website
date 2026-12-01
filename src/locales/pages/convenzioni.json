@@ -1,0 +1,20 @@
+{
+  "it": {
+    "title": "Convenzioni",
+    "intro": "Agevolazioni e sconti attivi per i soci ASSUML presso i partner esterni. Mostra la tessera o l'email istituzionale per usufruirne.",
+    "empty": "Nessuna convenzione attiva al momento.",
+    "emptyHint": "Le nuove convenzioni compaiono qui appena sono attive.",
+    "add": "Per aggiungere una convenzione:",
+    "photo": "{title}, foto {n}",
+    "mapSr": "(apre Google Maps in una nuova scheda)"
+  },
+  "en": {
+    "title": "Agreements",
+    "intro": "Discounts and benefits for ASSUML members at external partners. Show your membership card or institutional email to use them.",
+    "empty": "No active agreements at the moment.",
+    "emptyHint": "New agreements appear here as soon as they are active.",
+    "add": "To add an agreement:",
+    "photo": "{title}, photo {n}",
+    "mapSr": "(opens Google Maps in a new tab)"
+  }
+}

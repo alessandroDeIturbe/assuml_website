@@ -1,22 +1,37 @@
 'use client'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useId } from 'react'
+
+const FIELD_LABELS = { name: 'Nome', role: 'Ruolo', href: 'Link', titolo: 'Titolo', desc: 'Descrizione', luogo: 'Luogo' }
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D4D] focus-visible:outline-offset-2'
+const GROUP_LABEL = 'text-sm font-semibold text-neutral-700 dark:text-neutral-300'
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 function Field({ label, value, onChange, multiline = false, hint }) {
-  const cls = "w-full border-b border-neutral-300 dark:border-neutral-700 bg-transparent py-1.5 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white transition resize-none"
+  const id = useId()
+  const cls = `w-full border-b border-neutral-300 dark:border-neutral-700 bg-transparent py-1.5 text-sm focus:border-neutral-900 dark:focus:border-white transition resize-none ${FOCUS}${multiline ? '' : ' min-h-11'}`
   return (
     <div className="space-y-1">
-      <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">{label}</label>
-      {hint && <p className="text-[10px] font-mono text-neutral-400">{hint}</p>}
+      <label htmlFor={id} className={GROUP_LABEL}>{label}</label>
+      {hint && <p id={`${id}-hint`} className="text-xs text-neutral-600 dark:text-neutral-400">{hint}</p>}
       {multiline
-        ? <textarea rows={4} value={value} onChange={e => onChange(e.target.value)} className={cls} />
-        : <input type="text" value={value} onChange={e => onChange(e.target.value)} className={cls} />
+        ? <textarea id={id} rows={4} value={value} onChange={e => onChange(e.target.value)}
+            aria-describedby={hint ? `${id}-hint` : undefined} className={cls} />
+        : <input id={id} type="text" value={value} onChange={e => onChange(e.target.value)}
+            aria-describedby={hint ? `${id}-hint` : undefined} className={cls} />
       }
     </div>
   )
 }
 
 function ArrayField({ label, items, onChange, fields }) {
+  const baseId = useId()
+  const [armed, setArmed] = useState(null) // indice in attesa di conferma rimozione
+  useEffect(() => {
+    if (armed === null) return
+    const t = setTimeout(() => setArmed(null), 4000)
+    return () => clearTimeout(t)
+  }, [armed])
+
   const add = () => {
     const blank = Object.fromEntries(fields.map(f => [f, '']))
     onChange([...items, blank])
@@ -25,8 +40,10 @@ function ArrayField({ label, items, onChange, fields }) {
     const next = items.map((item, idx) => idx === i ? { ...item, [key]: val } : item)
     onChange(next)
   }
-  const remove = i => onChange(items.filter((_, idx) => idx !== i))
+  const remove = i => { setArmed(null); onChange(items.filter((_, idx) => idx !== i)) }
+  const press = i => (armed === i ? remove(i) : setArmed(i))
   const move = (i, dir) => {
+    setArmed(null)
     const next = [...items]
     const j = i + dir
     if (j < 0 || j >= next.length) return
@@ -37,29 +54,39 @@ function ArrayField({ label, items, onChange, fields }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">{label}</label>
-        <button type="button" onClick={add}
-          className="text-[10px] font-mono px-2 py-1 border border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-900 dark:hover:border-white transition">
+        <span className={GROUP_LABEL}>{label}</span>
+        <button type="button" onClick={add} aria-label="Aggiungi elemento"
+          className={`min-h-11 px-3 inline-flex items-center text-sm border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-900 dark:hover:border-white transition ${FOCUS}`}>
           + Aggiungi
         </button>
       </div>
       {items.length === 0 && (
-        <p className="text-[10px] font-mono text-neutral-400">Nessun elemento.</p>
+        <p className="text-xs text-neutral-600 dark:text-neutral-400">Nessun elemento.</p>
       )}
       {items.map((item, i) => (
         <div key={i} className="border border-neutral-200 dark:border-neutral-800 p-4 space-y-3 relative">
           <div className="absolute top-2 right-2 flex gap-1">
-            <button type="button" onClick={() => move(i, -1)} className="text-[10px] font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white px-1 transition">↑</button>
-            <button type="button" onClick={() => move(i, +1)} className="text-[10px] font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white px-1 transition">↓</button>
-            <button type="button" onClick={() => remove(i)} className="text-[10px] font-mono text-neutral-400 hover:text-[#FF4D4D] px-1 transition">✕</button>
+            <button type="button" aria-label="Sposta su" onClick={() => move(i, -1)}
+              className={`min-h-11 min-w-11 inline-flex items-center justify-center text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white px-1 transition ${FOCUS}`}>↑</button>
+            <button type="button" aria-label="Sposta giù" onClick={() => move(i, +1)}
+              className={`min-h-11 min-w-11 inline-flex items-center justify-center text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white px-1 transition ${FOCUS}`}>↓</button>
+            <button type="button" aria-label={armed === i ? 'Conferma rimozione' : 'Rimuovi elemento'} onClick={() => press(i)}
+              className={armed === i
+                ? `min-h-11 min-w-11 px-3 inline-flex items-center justify-center text-sm font-semibold bg-[#FF4D4D] text-neutral-900 transition ${FOCUS}`
+                : `min-h-11 min-w-11 inline-flex items-center justify-center text-sm text-neutral-600 dark:text-neutral-400 hover:text-[#FF4D4D] px-1 transition ${FOCUS}`}>
+              {armed === i ? 'Conferma' : '✕'}
+            </button>
           </div>
-          {fields.map(f => (
-            <div key={f} className="space-y-1">
-              <label className="text-[10px] font-mono uppercase tracking-widest text-neutral-400">{f}</label>
-              <input type="text" value={item[f] ?? ''} onChange={e => update(i, f, e.target.value)}
-                className="w-full border-b border-neutral-200 dark:border-neutral-700 bg-transparent py-1 text-xs focus:outline-none focus:border-neutral-900 dark:focus:border-white transition" />
-            </div>
-          ))}
+          {fields.map(f => {
+            const fid = `${baseId}-${i}-${f}`
+            return (
+              <div key={f} className="space-y-1">
+                <label htmlFor={fid} className="text-xs text-neutral-600 dark:text-neutral-400">{FIELD_LABELS[f] ?? f}</label>
+                <input id={fid} type="text" value={item[f] ?? ''} onChange={e => update(i, f, e.target.value)}
+                  className={`w-full min-h-11 border-b border-neutral-200 dark:border-neutral-700 bg-transparent py-1 text-xs focus:border-neutral-900 dark:focus:border-white transition ${FOCUS}`} />
+              </div>
+            )
+          })}
         </div>
       ))}
     </div>
@@ -67,24 +94,39 @@ function ArrayField({ label, items, onChange, fields }) {
 }
 
 function StringArrayField({ label, items, onChange }) {
+  const baseId = useId()
+  const [armed, setArmed] = useState(null) // indice in attesa di conferma rimozione
+  useEffect(() => {
+    if (armed === null) return
+    const t = setTimeout(() => setArmed(null), 4000)
+    return () => clearTimeout(t)
+  }, [armed])
+
   const add = () => onChange([...items, ''])
   const update = (i, val) => onChange(items.map((v, idx) => idx === i ? val : v))
-  const remove = i => onChange(items.filter((_, idx) => idx !== i))
+  const remove = i => { setArmed(null); onChange(items.filter((_, idx) => idx !== i)) }
+  const press = i => (armed === i ? remove(i) : setArmed(i))
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-mono uppercase tracking-widest text-neutral-500">{label}</label>
-        <button type="button" onClick={add}
-          className="text-[10px] font-mono px-2 py-1 border border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-900 dark:hover:border-white transition">
+        <span className={GROUP_LABEL}>{label}</span>
+        <button type="button" onClick={add} aria-label="Aggiungi elemento"
+          className={`min-h-11 px-3 inline-flex items-center text-sm border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-900 dark:hover:border-white transition ${FOCUS}`}>
           + Aggiungi
         </button>
       </div>
       {items.map((v, i) => (
         <div key={i} className="flex gap-2 items-center">
-          <input type="text" value={v} onChange={e => update(i, e.target.value)}
-            className="flex-1 border-b border-neutral-200 dark:border-neutral-700 bg-transparent py-1 text-xs focus:outline-none focus:border-neutral-900 dark:focus:border-white transition" />
-          <button type="button" onClick={() => remove(i)}
-            className="text-[10px] font-mono text-neutral-400 hover:text-[#FF4D4D] transition">✕</button>
+          <input id={`${baseId}-${i}`} type="text" value={v} onChange={e => update(i, e.target.value)}
+            aria-label={`${label} ${i + 1}`}
+            className={`flex-1 min-h-11 border-b border-neutral-200 dark:border-neutral-700 bg-transparent py-1 text-xs focus:border-neutral-900 dark:focus:border-white transition ${FOCUS}`} />
+          <button type="button" onClick={() => press(i)}
+            aria-label={armed === i ? 'Conferma rimozione' : 'Rimuovi elemento'}
+            className={armed === i
+              ? `min-h-11 min-w-11 px-3 inline-flex items-center justify-center text-sm font-semibold bg-[#FF4D4D] text-neutral-900 transition ${FOCUS}`
+              : `min-h-11 min-w-11 inline-flex items-center justify-center text-sm text-neutral-600 dark:text-neutral-400 hover:text-[#FF4D4D] transition ${FOCUS}`}>
+            {armed === i ? 'Conferma' : '✕'}
+          </button>
         </div>
       ))}
     </div>
@@ -146,7 +188,18 @@ function RamificazioniForm({ content, onChange }) {
 // ── Editor principale ─────────────────────────────────────────────────────
 export default function ProjectEditor({ slug, initialContent }) {
   const [content, setContent] = useState(initialContent)
+  const [saved,   setSaved]   = useState(initialContent)
   const [status,  setStatus]  = useState('idle') // idle | saving | saved | error
+
+  const update = setContent
+  const dirty = content !== saved // confronto per riferimento: ogni modifica crea un nuovo oggetto
+
+  useEffect(() => {
+    if (!dirty) return
+    const h = e => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', h)
+    return () => window.removeEventListener('beforeunload', h)
+  }, [dirty])
 
   const handleSave = useCallback(async () => {
     setStatus('saving')
@@ -157,6 +210,7 @@ export default function ProjectEditor({ slug, initialContent }) {
         body:    JSON.stringify(content),
       })
       if (!res.ok) throw new Error()
+      setSaved(content)
       setStatus('saved')
       setTimeout(() => setStatus('idle'), 2500)
     } catch {
@@ -168,19 +222,22 @@ export default function ProjectEditor({ slug, initialContent }) {
   return (
     <form onSubmit={e => { e.preventDefault(); handleSave() }} className="space-y-10">
 
-      {slug === 'cisiamo'       && <CisiamoForm       content={content} onChange={setContent} />}
-      {slug === 'ramificazioni' && <RamificazioniForm content={content} onChange={setContent} />}
+      {slug === 'cisiamo'       && <CisiamoForm       content={content} onChange={update} />}
+      {slug === 'ramificazioni' && <RamificazioniForm content={content} onChange={update} />}
 
-      <div className="pt-6 border-t border-neutral-200 dark:border-neutral-800 flex items-center gap-4">
+      <div className="pt-6 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center gap-4">
         <button type="submit" disabled={status === 'saving'}
-          className="px-6 py-2.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-semibold hover:opacity-75 transition disabled:opacity-40">
+          className={`min-h-11 px-6 py-2.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-semibold hover:opacity-75 transition disabled:opacity-40 inline-flex items-center ${FOCUS}`}>
           {status === 'saving' ? 'Salvataggio…' : 'Salva modifiche'}
         </button>
+        {dirty && (
+          <span className="text-sm font-semibold">Modifiche non salvate</span>
+        )}
         {status === 'saved' && (
-          <span className="text-xs font-mono text-[#AAFF00]">✓ Salvato. Ricarica la pagina pubblica per vedere le modifiche.</span>
+          <span role="status" className="text-ink-acid dark:text-brand-acid text-sm font-semibold">✓ Salvato. Ricarica la pagina pubblica per vedere le modifiche.</span>
         )}
         {status === 'error' && (
-          <span className="text-xs font-mono text-[#FF4D4D]">Errore nel salvataggio.</span>
+          <span role="alert" className="text-ink-red dark:text-brand-red text-sm font-semibold">Non salvato: riprova.</span>
         )}
       </div>
 
